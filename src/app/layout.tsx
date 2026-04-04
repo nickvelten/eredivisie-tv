@@ -17,6 +17,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://eredivisie.tv'),
   title: {
     default: 'Eredivisie.tv — Wedstrijden & TV Gids | Eredivisie op TV',
     template: '%s | Eredivisie.tv',
