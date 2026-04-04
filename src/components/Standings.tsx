@@ -1,5 +1,10 @@
+'use client'
+
 import Image from 'next/image'
+import Link from 'next/link'
 import { StandingEntry } from '@/data/types'
+import { useFavoriteClub } from './FavoriteClubProvider'
+import { slugToEspnId } from '@/data/club-mapping'
 
 function positionStyle(pos: number): string {
   if (pos === 1) return 'border-l-3 border-yellow-400 bg-yellow-50/50'
@@ -11,9 +16,12 @@ function positionStyle(pos: number): string {
 }
 
 export function Standings({ standings }: { standings: StandingEntry[] }) {
+  const { favoriteSlug } = useFavoriteClub()
+  const favoriteEspnId = favoriteSlug ? slugToEspnId[favoriteSlug] : null
+
   if (standings.length === 0) {
     return (
-      <section id="stand" className="mx-auto w-full max-w-5xl px-4 py-10">
+      <section className="mx-auto w-full max-w-5xl px-4 py-10">
         <h2 className="mb-4 text-2xl font-extrabold text-foreground">Eredivisie Stand</h2>
         <p className="text-sm text-muted">Stand niet beschikbaar.</p>
       </section>
@@ -21,7 +29,7 @@ export function Standings({ standings }: { standings: StandingEntry[] }) {
   }
 
   return (
-    <section id="stand" className="mx-auto w-full max-w-5xl px-4 py-10">
+    <section className="mx-auto w-full max-w-5xl px-4 py-10">
       <h2 className="mb-6 text-2xl font-extrabold text-foreground">Eredivisie Stand</h2>
       <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-black/5">
         <table className="w-full text-sm">
@@ -40,31 +48,36 @@ export function Standings({ standings }: { standings: StandingEntry[] }) {
             </tr>
           </thead>
           <tbody>
-            {standings.map((entry) => (
-              <tr
-                key={entry.club.id}
-                className={`border-b border-black/5 transition-colors hover:bg-background ${positionStyle(entry.position)}`}
-              >
-                <td className="px-4 py-3 font-bold text-muted">{entry.position}</td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2.5">
-                    <Image src={entry.club.logo} alt={entry.club.name} width={22} height={22} />
-                    <span className="font-semibold text-foreground">{entry.club.name}</span>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-center text-muted">{entry.played}</td>
-                <td className="px-4 py-3 text-center text-muted">{entry.won}</td>
-                <td className="px-4 py-3 text-center text-muted">{entry.drawn}</td>
-                <td className="px-4 py-3 text-center text-muted">{entry.lost}</td>
-                <td className="px-4 py-3 text-center text-muted hidden sm:table-cell">{entry.goalsFor}</td>
-                <td className="px-4 py-3 text-center text-muted hidden sm:table-cell">{entry.goalsAgainst}</td>
-                <td className="px-4 py-3 text-center text-muted hidden sm:table-cell">
-                  {entry.goalsFor - entry.goalsAgainst > 0 ? '+' : ''}
-                  {entry.goalsFor - entry.goalsAgainst}
-                </td>
-                <td className="px-4 py-3 text-center text-base font-extrabold text-foreground">{entry.points}</td>
-              </tr>
-            ))}
+            {standings.map((entry) => {
+              const isFavorite = favoriteEspnId === entry.club.id
+              return (
+                <tr
+                  key={entry.club.id}
+                  className={`border-b border-black/5 transition-colors hover:bg-background ${positionStyle(entry.position)} ${
+                    isFavorite ? 'bg-accent-light/40' : ''
+                  }`}
+                >
+                  <td className="px-4 py-3 font-bold text-muted">{entry.position}</td>
+                  <td className="px-4 py-3">
+                    <Link href={`/club/${entry.club.slug ?? entry.club.id}`} className="flex items-center gap-2.5 hover:text-accent transition-colors">
+                      <Image src={entry.club.logo} alt={entry.club.name} width={22} height={22} />
+                      <span className={`font-semibold ${isFavorite ? 'text-accent' : 'text-foreground'}`}>{entry.club.name}</span>
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3 text-center text-muted">{entry.played}</td>
+                  <td className="px-4 py-3 text-center text-muted">{entry.won}</td>
+                  <td className="px-4 py-3 text-center text-muted">{entry.drawn}</td>
+                  <td className="px-4 py-3 text-center text-muted">{entry.lost}</td>
+                  <td className="px-4 py-3 text-center text-muted hidden sm:table-cell">{entry.goalsFor}</td>
+                  <td className="px-4 py-3 text-center text-muted hidden sm:table-cell">{entry.goalsAgainst}</td>
+                  <td className="px-4 py-3 text-center text-muted hidden sm:table-cell">
+                    {entry.goalsFor - entry.goalsAgainst > 0 ? '+' : ''}
+                    {entry.goalsFor - entry.goalsAgainst}
+                  </td>
+                  <td className="px-4 py-3 text-center text-base font-extrabold text-foreground">{entry.points}</td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
