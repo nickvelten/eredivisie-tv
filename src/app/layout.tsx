@@ -1,6 +1,9 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import { FavoriteClubProvider } from '@/components/FavoriteClubProvider'
+import { BackToTop } from '@/components/BackToTop'
+import { Header } from '@/components/Header'
 import './globals.css'
 
 const geistSans = Geist({
@@ -14,7 +17,10 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Eredivisie.tv — Wedstrijden & TV Gids | Eredivisie op TV',
+  title: {
+    default: 'Eredivisie.tv — Wedstrijden & TV Gids | Eredivisie op TV',
+    template: '%s | Eredivisie.tv',
+  },
   description:
     'Bekijk alle Eredivisie wedstrijden en ontdek waar je ze live kunt zien op TV en online. Compleet programma, uitslagen, stand en TV gids voor de Nederlandse Eredivisie.',
   keywords:
@@ -53,7 +59,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="nl" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-background">{children}</body>
+      <body className="min-h-full flex flex-col bg-background">
+        <FavoriteClubProvider>
+          <Header />
+          {children}
+          <footer className="border-t border-black/5 bg-white py-8">
+            <div className="mx-auto max-w-5xl px-4 text-center">
+              <p className="text-sm font-medium text-muted mb-1">eredivisie.tv</p>
+              <p className="text-xs text-muted-light">Niet officieel gelieerd aan de Eredivisie</p>
+            </div>
+          </footer>
+          <BackToTop />
+        </FavoriteClubProvider>
+      </body>
       {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
     </html>
   )
