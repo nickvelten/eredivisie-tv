@@ -54,3 +54,19 @@ export type Provider = {
   url: string
   channels: string[]
 }
+
+export type TopScorer = {
+  position: number
+  name: string
+  goals: number
+  matches: number
+  flag?: string
+}
+
+export type TopAssister = {
+  position: number
+  name: string
+  assists: number
+  matches: number
+  flag?: string
+}

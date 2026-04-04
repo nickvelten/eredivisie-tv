@@ -1,4 +1,5 @@
 import { Match, Matchweek, StandingEntry, Odds } from '@/data/types'
+import { enrichClubWithSlug } from '@/data/club-mapping'
 
 const ESPN_API = 'https://site.api.espn.com/apis'
 const LEAGUE = 'ned.1'
@@ -157,18 +158,18 @@ function transformEvent(event: ESPNEvent): Match {
 
   return {
     id: event.id,
-    homeTeam: {
+    homeTeam: enrichClubWithSlug({
       id: home.team.id,
       name: home.team.displayName,
       shortName: home.team.abbreviation,
       logo: getTeamLogo(home.team),
-    },
-    awayTeam: {
+    }),
+    awayTeam: enrichClubWithSlug({
       id: away.team.id,
       name: away.team.displayName,
       shortName: away.team.abbreviation,
       logo: getTeamLogo(away.team),
-    },
+    }),
     date: event.date,
     status,
     score:
@@ -192,12 +193,12 @@ function transformStandings(data: ESPNStandingsResponse): StandingEntry[] {
 
       return {
         position: 0, // assigned after sorting
-        club: {
+        club: enrichClubWithSlug({
           id: entry.team.id,
           name: entry.team.displayName,
           shortName: entry.team.abbreviation,
           logo: getTeamLogo(entry.team),
-        },
+        }),
         played: stat('gamesPlayed'),
         won: stat('wins'),
         drawn: stat('ties'),
