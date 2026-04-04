@@ -1,14 +1,22 @@
+'use client'
+
 import Image from 'next/image'
+import Link from 'next/link'
 import { Match } from '@/data/types'
 import { formatTime } from '@/lib/utils'
 import { BroadcastBadge } from './BroadcastBadge'
+import { useLiveScore } from './LiveScoreProvider'
 
 const UNIBET_URL = 'https://www.unibet.nl/betting/sports/filter/football/netherlands/eredivisie'
 
 export function MatchCard({ match }: { match: Match }) {
+  const liveData = useLiveScore(match.id)
+  const status = liveData?.status ?? match.status
+  const score = liveData?.score ?? match.score
+
   return (
     <div className="rounded-xl bg-white shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md">
-      <div className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-3.5">
+      <Link href={`/wedstrijd/${match.id}`} className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-3.5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <Image src={match.homeTeam.logo} alt={match.homeTeam.name} width={30} height={30} className="h-5 w-5 shrink-0 sm:h-[30px] sm:w-[30px]" />
           <span className="truncate text-xs font-bold text-foreground sm:text-sm">{match.homeTeam.name}</span>
@@ -17,16 +25,16 @@ export function MatchCard({ match }: { match: Match }) {
           <Image src={match.awayTeam.logo} alt={match.awayTeam.name} width={30} height={30} className="h-5 w-5 shrink-0 sm:h-[30px] sm:w-[30px]" />
         </div>
         <div className="shrink-0">
-          {match.status === 'finished' && match.score ? (
+          {status === 'finished' && score ? (
             <span className="rounded-md bg-foreground/5 px-2 py-0.5 text-xs font-bold text-foreground sm:px-2.5 sm:py-1 sm:text-sm">
-              {match.score.home} - {match.score.away}
+              {score.home} - {score.away}
             </span>
-          ) : match.status === 'live' ? (
+          ) : status === 'live' ? (
             <div className="flex items-center gap-1.5 sm:gap-2">
               <span className="animate-pulse rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white sm:px-2 sm:text-[10px]">Live</span>
-              {match.score && (
+              {score && (
                 <span className="text-xs font-bold text-foreground sm:text-sm">
-                  {match.score.home} - {match.score.away}
+                  {score.home} - {score.away}
                 </span>
               )}
             </div>
@@ -36,7 +44,7 @@ export function MatchCard({ match }: { match: Match }) {
             </span>
           )}
         </div>
-      </div>
+      </Link>
 
       <div className="flex items-center gap-2 border-t border-black/5 px-4 py-2 sm:px-5 sm:py-2.5">
         {match.broadcasts.length > 0 && (
@@ -48,12 +56,12 @@ export function MatchCard({ match }: { match: Match }) {
           </div>
         )}
 
-        {/* Unibet odds CTA */}
-        {match.odds && match.status === 'scheduled' ? (
+        {match.odds && status === 'scheduled' ? (
           <a
             href={UNIBET_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
             className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-[#147B45] px-2 py-1 text-[9px] font-bold text-white shadow-sm transition-all hover:bg-[#00531D] hover:shadow-md sm:gap-2 sm:px-3 sm:text-[11px]"
           >
             <span className="flex items-center gap-1 border-r border-white/20 pr-1 sm:gap-1.5 sm:pr-2">
@@ -77,6 +85,7 @@ export function MatchCard({ match }: { match: Match }) {
             href={UNIBET_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => e.stopPropagation()}
             className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-[#147B45] px-2 py-1 text-[9px] font-bold text-white shadow-sm transition-all hover:bg-[#00531D] hover:shadow-md sm:gap-1.5 sm:px-3 sm:text-[11px]"
           >
             Zet in bij{' '}
