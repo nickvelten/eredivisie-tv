@@ -31,11 +31,11 @@ export function ClubFilter({
 }
 
 // Helper to filter matches by favourite club
-export function filterByClub(
-  matches: Array<{ homeTeam: { id: string }; awayTeam: { id: string } }>,
+export function filterByClub<T extends { homeTeam: { id: string }; awayTeam: { id: string } }>(
+  matches: T[],
   favoriteSlug: string | null,
   filterEnabled: boolean
-) {
+): T[] {
   if (!filterEnabled || !favoriteSlug) return matches
   const espnId = slugToEspnId[favoriteSlug]
   if (!espnId) return matches
