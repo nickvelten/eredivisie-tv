@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { Matchweek } from '@/data/types'
 import { formatDutchDate, groupMatchesByDate } from '@/lib/utils'
 import { MatchCard } from './MatchCard'
+import { ClubFilter, filterByClub } from './ClubFilter'
+import { useFavoriteClub } from './FavoriteClubProvider'
 
 export function MatchSchedule({ matchweeks }: { matchweeks: Matchweek[] }) {
   const [weekIndex, setWeekIndex] = useState(() => {
@@ -12,10 +14,12 @@ export function MatchSchedule({ matchweeks }: { matchweeks: Matchweek[] }) {
     )
     return idx >= 0 ? idx : matchweeks.length - 1
   })
+  const [clubFilterEnabled, setClubFilterEnabled] = useState(false)
+  const { favoriteSlug } = useFavoriteClub()
 
   if (matchweeks.length === 0) {
     return (
-      <section id="programma" className="mx-auto w-full max-w-5xl px-4 py-10">
+      <section className="mx-auto w-full max-w-5xl px-4 py-10">
         <h2 className="mb-4 text-2xl font-extrabold text-foreground">Programma</h2>
         <p className="text-sm text-muted">Geen wedstrijden beschikbaar.</p>
       </section>
@@ -23,10 +27,11 @@ export function MatchSchedule({ matchweeks }: { matchweeks: Matchweek[] }) {
   }
 
   const week = matchweeks[weekIndex]
-  const grouped = groupMatchesByDate(week.matches)
+  const filteredMatches = filterByClub(week.matches, favoriteSlug, clubFilterEnabled)
+  const grouped = groupMatchesByDate(filteredMatches)
 
   return (
-    <section id="programma" className="mx-auto w-full max-w-5xl px-4 py-10">
+    <section className="mx-auto w-full max-w-5xl px-4 py-10">
       <div className="mb-8 flex items-center justify-between">
         <button
           onClick={() => setWeekIndex((i) => Math.max(0, i - 1))}
@@ -37,7 +42,7 @@ export function MatchSchedule({ matchweeks }: { matchweeks: Matchweek[] }) {
         </button>
         <div className="text-center">
           <h2 className="text-2xl font-extrabold text-foreground">Speelronde {week.number}</h2>
-          <p className="text-xs text-muted-light">van {matchweeks.length > 0 ? matchweeks[matchweeks.length - 1].number : 0} speelrondes</p>
+          <p className="text-xs text-muted-light">van {matchweeks[matchweeks.length - 1].number} speelrondes</p>
         </div>
         <button
           onClick={() => setWeekIndex((i) => Math.min(matchweeks.length - 1, i + 1))}
@@ -46,6 +51,10 @@ export function MatchSchedule({ matchweeks }: { matchweeks: Matchweek[] }) {
         >
           Volgende →
         </button>
+      </div>
+
+      <div className="mb-6">
+        <ClubFilter enabled={clubFilterEnabled} onToggle={setClubFilterEnabled} />
       </div>
 
       <div className="flex flex-col gap-8">
@@ -65,6 +74,9 @@ export function MatchSchedule({ matchweeks }: { matchweeks: Matchweek[] }) {
             </div>
           </div>
         ))}
+        {filteredMatches.length === 0 && (
+          <p className="text-sm text-muted text-center py-8">Geen wedstrijden gevonden voor jouw club in deze speelronde.</p>
+        )}
       </div>
     </section>
   )
