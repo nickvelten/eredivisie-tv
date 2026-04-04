@@ -1,5 +1,6 @@
 export type Club = {
   id: string
+  slug?: string // URL slug for club pages — only set on enriched clubs
   name: string
   shortName: string
   logo: string
