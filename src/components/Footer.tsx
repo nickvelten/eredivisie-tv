@@ -13,6 +13,8 @@ const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: 'Op TV vandaag', href: '/eredivisie-op-tv-vandaag' },
       { label: 'Dit weekend', href: '/eredivisie-dit-weekend' },
+      { label: 'Toppers', href: '/toppers' },
+      { label: 'Europees voetbal', href: '/europees-voetbal' },
       { label: 'Programma', href: '/programma' },
       { label: 'Zenders', href: '/zender/espn-1' },
       { label: 'Eredivisie kijken', href: '/gids' },

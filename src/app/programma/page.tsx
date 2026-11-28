@@ -6,6 +6,8 @@ import { LeagueCalendarButtons } from '@/components/CalendarButtons'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { languageAlternates } from '@/lib/i18n'
+import Link from 'next/link'
+import { SEASON_MONTHS } from '@/lib/months'
 
 export const revalidate = 300
 
@@ -29,6 +31,12 @@ export default async function ProgrammaPage() {
       <div className="mt-4">
         <LeagueCalendarButtons />
       </div>
+      <nav aria-label="Programma per maand" className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm">
+        <span className="text-muted">Per maand:</span>
+        {SEASON_MONTHS.map((m) => (
+          <Link key={m.slug} href={`/programma/${m.slug}`} className="font-semibold capitalize text-accent hover:underline">{m.slug}</Link>
+        ))}
+      </nav>
       <RoundSchedule matchweeks={data.matchweeks} mode="upcoming" title="Eerstvolgende speelronde" showIndex />
     </PageShell>
   )

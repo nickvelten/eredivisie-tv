@@ -155,12 +155,18 @@ export function MatchCardClient({
   featured = false,
   showDate = false,
   link = true,
+  label,
+  watchNote = 'Ook in de ESPN Watch-app',
 }: {
   match: Match
   featured?: boolean
   showDate?: boolean
   /** Archived seasons have no match pages */
   link?: boolean
+  /** Replaces the round label, e.g. "Champions League" */
+  label?: string
+  /** Footer line for upcoming matches */
+  watchNote?: string
 }) {
   const { favoriteId } = useFavoriteClub()
   match = useLiveMatch(match)
@@ -176,11 +182,11 @@ export function MatchCardClient({
   const hasOdds = !!match.odds && match.status === 'scheduled' && SHOW_ODDS
   // One pattern everywhere: the small pill, and the wider Unibet band only on the topper
   const oddsStrip = hasOdds && featured
-  const contextLabel = showDate
+  const contextLabel = label ?? (showDate
     ? formatDutchDate(match.date)
     : match.round
       ? `Speelronde ${match.round}`
-      : 'Inhaalwedstrijd'
+      : 'Inhaalwedstrijd')
 
   return (
     <article
@@ -223,7 +229,7 @@ export function MatchCardClient({
         ) : match.status === 'finished' ? (
           link ? <span className="pointer-events-none ml-auto text-[11px] font-semibold text-muted-light">Verloop →</span> : null
         ) : (
-          <span className="pointer-events-none ml-auto whitespace-nowrap text-[11px] font-medium text-muted-light">Ook in de ESPN Watch-app</span>
+          <span className="pointer-events-none ml-auto whitespace-nowrap text-[11px] font-medium text-muted-light">{watchNote}</span>
         )}
       </div>
       {hasOdds && oddsStrip && <OddsBar odds={match.odds!} variant="strip" className="relative z-10 rounded-b-xl" />}
