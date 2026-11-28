@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    // The giveaway moved to its own site (switch to seizoenkaartwinnen.nl once DNS resolves)
-    return [{ source: '/winactie/:path*', destination: 'https://seizoenkaartwinnen.vercel.app/', permanent: false }]
+    // The giveaway moves to seizoenkaartwinnen.nl; until that site is live, old links go to the home page
+    return [{ source: '/winactie/:path*', destination: '/', permanent: false }]
   },
 };
 
