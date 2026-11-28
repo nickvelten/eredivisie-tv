@@ -92,6 +92,11 @@ export default async function MonthPage({ params }: Params) {
         <Link href="/programma" className="font-semibold text-accent hover:underline">programma per speelronde</Link>.
       </p>
 
+      {matches.some((m) => !known.has(m.id)) && (
+        <p className="mt-2 max-w-2xl text-xs text-muted">
+          Verder dan zes weken vooruit zijn datum en aftraptijd voorlopig: de Eredivisie legt ze per periode definitief vast, en ESPN deelt de zenders kort voor de speelronde in.
+        </p>
+      )}
       {days.length === 0 ? (
         <p className="py-8 text-sm text-muted">ESPN heeft het programma voor {label} nog niet gepubliceerd.</p>
       ) : (

@@ -81,6 +81,9 @@ export async function fetchEuropeData(): Promise<EuropeData> {
       if (ids.has(c.id) && !clubs.some((x) => x.id === c.id)) clubs.push(c)
     }
   }
+  // Champions League clubs first, then Europa League, then Conference League
+  const rank = (c: Club) => EUROPE_COMPETITIONS.findIndex((x) => x.slug === currentCompetitionOf(c, dutch)?.slug)
+  clubs.sort((a, b) => rank(a) - rank(b))
   return { data, all, dutch, clubs }
 }
 
