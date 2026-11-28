@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Club } from '@/data/types'
 import { CONTACT_EMAIL } from './SiteNotices'
 import { ConsentSettingsButton } from './ConsentBanner'
+import { NetworkFooter } from './NetworkFooter'
 
 type FooterLink = { label: string; href: string; hrefLang?: string }
 
@@ -103,6 +104,9 @@ export function Footer({ clubs = [] }: { clubs?: Club[] }) {
             </p>
             <p>18+ | Wat kost gokken jou? Stop op tijd. <a href="https://www.loketkansspel.nl" target="_blank" rel="noopener noreferrer" className="underline transition-colors hover:text-foreground">loketkansspel.nl</a></p>
           </div>
+        </div>
+        <div className="mt-8">
+          <NetworkFooter />
         </div>
       </div>
     </footer>
