@@ -5,7 +5,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useFavoriteClub } from '@/lib/favorite-club'
 
-/** Prominent shortcut to the favourite club's page, shown in the nav row. */
+/**
+ * Shortcut to the favourite club's page at the start of the nav row. Desktop
+ * only and kept quiet: on phones the club already has its own tab below.
+ */
 export function FavoriteClubLink() {
   const { favorite } = useFavoriteClub()
   const pathname = usePathname()
@@ -18,17 +21,12 @@ export function FavoriteClubLink() {
       href={href}
       aria-current={active ? 'page' : undefined}
       title={`Naar de clubpagina van ${favorite.name}`}
-      className={`mr-1 inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-(--club-color) py-1.5 pl-2 pr-3 text-sm font-bold text-(--club-on) shadow-sm transition-all hover:shadow-md hover:brightness-110 ${
-        active ? 'ring-2 ring-(--club-color)/30' : ''
+      className={`mr-1 hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-lg py-1.5 pl-1.5 pr-3 text-sm font-semibold transition-colors sm:inline-flex ${
+        active ? 'bg-accent-light text-accent' : 'text-muted hover:bg-accent-light hover:text-accent'
       }`}
     >
-      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white p-0.5">
-        <Image src={favorite.logo} alt="" width={20} height={20} className="h-full w-full object-contain" />
-      </span>
-      <span>
-        <span className="hidden sm:inline">{favorite.shortName} </span>clubpagina
-      </span>
-      <span aria-hidden="true">→</span>
+      <Image src={favorite.logo} alt="" width={20} height={20} className="h-5 w-5 object-contain" />
+      {favorite.shortName}
     </Link>
   )
 }

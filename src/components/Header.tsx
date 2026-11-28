@@ -6,7 +6,6 @@ import { ClubMenu } from './ClubMenu'
 import { NavLinks, NavItem } from './NavLinks'
 import { FavoriteClubLink } from './FavoriteClubLink'
 import { HeaderOffset } from './HeaderOffset'
-import { FeedbackButton } from './SiteNotices'
 import { SearchBox } from './SearchBox'
 import { LanguageSwitch } from './LanguageSwitch'
 
@@ -24,7 +23,7 @@ export const NAV_ITEMS: NavItem[] = [
 ]
 
 /**
- * Two-row header: brand and utilities (search, club picker, ideas, theme) on
+ * Two-row header: brand and utilities (search, club picker, theme) on
  * top, page navigation below.
  */
 export function Header({ clubs = [] }: { clubs?: Club[] }) {
@@ -47,7 +46,6 @@ export function Header({ clubs = [] }: { clubs?: Club[] }) {
         <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
           <SearchBox />
           <ClubMenu clubs={clubs} />
-          <FeedbackButton />
           <ThemeToggle />
           <div className="ml-1 hidden sm:block">
             <LanguageSwitch />

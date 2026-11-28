@@ -127,24 +127,6 @@ body {
   }
 }
 
-/* Club colours on cards and table rows. --home/--away/--club are set inline
-   per element (light values), --home-d etc. are versions that stay visible
-   on the dark cards. */
-.club-stripe {
-  --stripe-home: var(--home, var(--border-color));
-  --stripe-away: var(--away, var(--border-color));
-}
-.dark .club-stripe {
-  --stripe-home: var(--home-d, var(--home, var(--border-color)));
-  --stripe-away: var(--away-d, var(--away, var(--border-color)));
-}
-.club-bar {
-  --bar: var(--club, var(--border-color));
-}
-.dark .club-bar {
-  --bar: var(--club-d, var(--club, var(--border-color)));
-}
-
 @keyframes score-pop {
   0% {
     transform: scale(1);
@@ -198,4 +180,21 @@ body {
   .more-label {
     display: none;
   }
+}
+
+/* Mini shirt in club colours, see KitShirt.tsx */
+.kit-shirt {
+  display: inline-block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.55));
+}
+.dark .kit-shirt {
+  filter: drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.5));
+}
+.kit-shirt > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M23 5 L13 8 L1 19 L9 30 L15 26 L15 60 L49 60 L49 26 L55 30 L63 19 L51 8 L41 5 C39 9 36 11 32 11 C28 11 25 9 23 5 Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M23 5 L13 8 L1 19 L9 30 L15 26 L15 60 L49 60 L49 26 L55 30 L63 19 L51 8 L41 5 C39 9 36 11 32 11 C28 11 25 9 23 5 Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }

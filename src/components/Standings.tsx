@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { StandingEntry, FormResult, SeasonInfo } from '@/data/types'
-import { clubBarStyle } from '@/lib/color'
+import { KitShirt } from './KitShirt'
 
 const formColors: Record<FormResult, string> = {
   W: 'bg-emerald-500',
@@ -91,10 +91,10 @@ export function Standings({
               return (
                 <tr
                   key={entry.club.id}
-                  style={clubBarStyle(entry.club.color)}
-                  className="club-bar border-b border-border transition-colors last:border-b-0 hover:bg-background"
+                 
+                  className="border-b border-border transition-colors last:border-b-0 hover:bg-background"
                 >
-                  <td className="px-3 py-3 shadow-[inset_4px_0_0_var(--bar)] sm:px-4">
+                  <td className="px-3 py-3 sm:px-4">
                     <div className="flex items-center gap-1.5">
                       <span className="w-5 font-bold text-muted">{entry.position}</span>
                       {dot ? (
@@ -106,6 +106,7 @@ export function Standings({
                   </td>
                   <td className="px-2 py-3 sm:px-4">
                     <Link href={`/club/${entry.club.slug}`} className="flex items-center gap-2.5 hover:text-accent">
+                      <KitShirt club={entry.club} size={18} />
                       <Image src={entry.club.logo} alt="" width={22} height={22} className="h-[22px] w-[22px] shrink-0" />
                       <span className="whitespace-nowrap font-semibold text-foreground sm:hidden">{entry.club.shortName}</span>
                       <span className="hidden whitespace-nowrap font-semibold text-foreground sm:inline">{entry.club.name}</span>
