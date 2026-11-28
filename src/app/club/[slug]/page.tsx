@@ -20,6 +20,7 @@ import { clubTheme } from '@/lib/color'
 import { remainingSchedule } from '@/lib/table'
 import type { CSSProperties } from 'react'
 import { languageAlternates } from '@/lib/i18n'
+import { competitionName, fetchEuropeData } from '@/lib/europe'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -121,6 +122,11 @@ export default async function ClubPage({ params }: Params) {
       })
   )
 
+  // Next European match (null: plays in Europe, nothing scheduled; undefined: not in Europe)
+  const europe = await fetchEuropeData()
+  const europeMatches = europe.dutch.filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
+  const europeNext = europeMatches.length === 0 ? undefined : (europeMatches.find((m) => m.status !== 'finished') ?? null)
+
   const clubMatches = data.allMatches
     .filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
@@ -212,6 +218,16 @@ export default async function ClubPage({ params }: Params) {
             </div>
           </div>
         </section>
+        {europeNext !== undefined && (
+          <p className="pb-2 text-sm text-muted">
+            <Link href={`/europees-voetbal/${club.slug}`} className="font-semibold text-accent hover:underline">
+              {club.name} in Europa
+            </Link>
+            {europeNext
+              ? `: ${europeNext.homeTeam.shortName} – ${europeNext.awayTeam.shortName} (${competitionName(europeNext.competition)}), ${formatDutchDate(europeNext.date)} om ${formatTime(europeNext.date)} op Ziggo Sport.`
+              : ': de Europese wedstrijden en uitslagen van dit seizoen.'}
+          </p>
+        )}
 
         {nextMatch && (
           <section className="w-full py-8">

@@ -11,6 +11,8 @@ import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL, FaqItem } from '@/lib/structured-data'
 import { formatDutchDate, formatTime, isToday } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
+import { fetchEuropeData } from '@/lib/europe'
+import { EuropeMatchList } from '@/components/EuropeMatches'
 
 export const revalidate = 300
 
@@ -26,8 +28,9 @@ export const metadata: Metadata = {
 }
 
 export default async function OpTvVandaagPage() {
-  const data = await fetchEredivisieData()
+  const [data, europe] = await Promise.all([fetchEredivisieData(), fetchEuropeData()])
   const today = data.allMatches.filter((m) => isToday(m.date))
+  const europeToday = europe.dutch.filter((m) => isToday(m.date))
   const next = data.allMatches
     .filter((m) => m.status === 'scheduled')
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
@@ -79,6 +82,15 @@ export default async function OpTvVandaagPage() {
           label="Deel het programma"
         />
       </div>
+      {europeToday.length > 0 && (
+        <section className="w-full pt-6">
+          <h2 className="text-2xl font-extrabold text-foreground">Vandaag in Europa</h2>
+          <p className="mt-1 text-sm text-muted">
+            Nederlandse clubs in Europa zijn live op Ziggo Sport. <Link href="/europees-voetbal" className="font-semibold text-accent hover:underline">Al het Europese voetbal</Link>
+          </p>
+          <EuropeMatchList matches={europeToday} heading="h3" />
+        </section>
+      )}
       <TodayHighlight matches={data.allMatches} standings={data.standings} />
       <ThreeDayGuide matches={data.allMatches} startOffset={1} />
       <Providers />

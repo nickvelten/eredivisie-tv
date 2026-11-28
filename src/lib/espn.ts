@@ -157,7 +157,7 @@ async function fetchScoreboardMonth(month: string, league: string = LEAGUE): Pro
   }
 }
 
-async function fetchEventsBetween(from: Date, to: Date, league: string = LEAGUE): Promise<ESPNEvent[]> {
+export async function fetchEventsBetween(from: Date, to: Date, league: string = LEAGUE): Promise<ESPNEvent[]> {
   const perMonth = await Promise.all(monthsBetween(from, to).map((m) => fetchScoreboardMonth(m, league)))
   const seen = new Set<string>()
   const events: ESPNEvent[] = []
@@ -345,7 +345,7 @@ function transformDetails(details: ESPNDetail[] | undefined): MatchEvent[] | und
   return events.length > 0 ? events : undefined
 }
 
-function transformEvent(event: ESPNEvent): Match {
+export function transformEvent(event: ESPNEvent): Match {
   const comp = event.competitions[0]
   const home = comp.competitors.find((c) => c.homeAway === 'home')!
   const away = comp.competitors.find((c) => c.homeAway === 'away')!
@@ -553,7 +553,7 @@ function assignChannels(matches: Match[], standings: StandingEntry[]): Match[] {
 
 // --- Main fetch function ---
 
-async function fetchSeasonYear(): Promise<number> {
+export async function fetchSeasonYear(): Promise<number> {
   const now = new Date()
   const fallback = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1
   try {

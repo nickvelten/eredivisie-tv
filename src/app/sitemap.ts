@@ -4,6 +4,9 @@ import { SITE_URL } from '@/lib/structured-data'
 import { CHANNELS } from '@/lib/channels'
 import { GUIDES } from '@/data/guides'
 import { enPathFor } from '@/lib/i18n'
+import { EUROPE_COMPETITIONS, fetchEuropeData } from '@/lib/europe'
+import { TOPPERS } from '@/data/toppers'
+import { SEASON_MONTHS } from '@/lib/months'
 
 // Main sitemap; players have their own at /speler/sitemap.xml.
 // Built per request (from cached ESPN data). A revalidate here was not
@@ -11,7 +14,7 @@ import { enPathFor } from '@/lib/i18n'
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ clubs, allMatches, matchweeks }, stadiums, seasons] = await Promise.all([fetchEredivisieData(), fetchStadiums(), seasonOptions()])
+  const [{ clubs, allMatches, matchweeks }, stadiums, seasons, europe] = await Promise.all([fetchEredivisieData(), fetchStadiums(), seasonOptions(), fetchEuropeData()])
   const finished = allMatches.filter((m) => m.status === 'finished')
   // The date of the most recent result: when standings, scorers and club pages last changed
   const lastResult = finished.reduce<Date>((latest, m) => {
@@ -60,6 +63,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/eerste-divisie`, lastModified: now },
     { url: `${SITE_URL}/knvb-beker`, lastModified: now },
     { url: `${SITE_URL}/widget-insluiten`, lastModified: lastResult },
+    { url: `${SITE_URL}/europees-voetbal`, lastModified: now },
+    ...EUROPE_COMPETITIONS.map((c) => ({ url: `${SITE_URL}/europees-voetbal/${c.slug}`, lastModified: now })),
+    ...europe.clubs.map((c) => ({ url: `${SITE_URL}/europees-voetbal/${c.slug}`, lastModified: now })),
+    { url: `${SITE_URL}/toppers`, lastModified: lastResult },
+    ...TOPPERS.filter((t) => t.clubs.filter((s) => clubs.some((c) => c.slug === s)).length >= 2).map((t) => ({ url: `${SITE_URL}/toppers/${t.slug}`, lastModified: lastResult })),
+    ...SEASON_MONTHS.map((m) => ({ url: `${SITE_URL}/programma/${m.slug}`, lastModified: lastResult })),
     ...matchweeks
       .filter((w) => w.round)
       .map((w) => ({
