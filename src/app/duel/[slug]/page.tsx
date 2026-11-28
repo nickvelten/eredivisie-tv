@@ -105,7 +105,7 @@ export default async function DuelPage({ params }: Params) {
 
       {next && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Volgende ontmoeting</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Volgende ontmoeting</h2>
           <MatchGrid>
             <MatchCard match={next} featured showDate />
           </MatchGrid>
@@ -114,7 +114,7 @@ export default async function DuelPage({ params }: Params) {
 
       {played.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Gespeeld dit seizoen</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Gespeeld dit seizoen</h2>
           <MatchGrid>
             {played.map((m) => (
               <MatchCard key={m.id} match={m} showDate />

@@ -27,7 +27,7 @@ export default async function ProgrammaPage() {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Programma', href: '/programma' }]} sidebarOptions={{ hideUpcoming: true }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie programma</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie programma</h1>
       <div className="mt-4">
         <LeagueCalendarButtons />
       </div>

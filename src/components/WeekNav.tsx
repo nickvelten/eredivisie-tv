@@ -25,7 +25,7 @@ export function WeekNav({
         ← <span className="hidden sm:inline">Vorige</span>
       </button>
       <div className="min-w-0 text-center">
-        <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
+        <h2 className="text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
         <p className="truncate text-xs text-muted-light">
           <span className="font-semibold text-muted">{roundLabel}</span> · {week.label}
         </p>

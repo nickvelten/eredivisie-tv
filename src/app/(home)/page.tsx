@@ -41,7 +41,7 @@ export default async function Home() {
     .flatMap(matchStructuredData)
 
   return (
-    <PageShell data={data}>
+    <PageShell data={data} sidebarOptions={{ showOnMobile: true }}>
         <div className="pt-6 sm:pt-10">
           <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">
             Eredivisie op TV: wedstrijden, zenders en stand

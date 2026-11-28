@@ -134,7 +134,7 @@ export default async function PlayerPage({ params }: Params) {
                 <Image src={club.logo} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-full bg-white p-0.5" />
                 {club.name}
               </Link>
-              <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h1 className="mt-1 text-[2rem] font-extrabold leading-[1.05] sm:text-5xl">
                 {player.jersey && <span className="mr-2 opacity-60">{player.jersey}</span>}
                 {player.name}
               </h1>
@@ -154,7 +154,7 @@ export default async function PlayerPage({ params }: Params) {
       </section>
 
       <section className="w-full py-8">
-        <h2 className="mb-2 text-2xl font-extrabold text-foreground">Seizoen {data.standingsSeason?.label ?? ''}</h2>
+        <h2 className="mb-2 text-3xl font-extrabold leading-tight text-foreground">Seizoen {data.standingsSeason?.label ?? ''}</h2>
         <p className="mb-4 max-w-2xl text-sm text-muted">
           {summary(player)}
           {stats.goals > 0 && goalsRank > 0 && goalsRank <= 25 && (
@@ -169,7 +169,7 @@ export default async function PlayerPage({ params }: Params) {
       </section>
 
       <section className="w-full py-8">
-        <h2 className="mb-4 text-2xl font-extrabold text-foreground">Profiel</h2>
+        <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Profiel</h2>
         <dl className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
           {facts
             .filter(([, v]) => v)
@@ -183,13 +183,13 @@ export default async function PlayerPage({ params }: Params) {
       </section>
 
       <section className="w-full py-8">
-        <h2 className="mb-3 text-2xl font-extrabold text-foreground">Vergelijk {player.name.split(' ').slice(-1)[0]}</h2>
+        <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Vergelijk {player.name.split(' ').slice(-1)[0]}</h2>
         <ComparePicker initialA={player.name} />
       </section>
 
       {nextMatches.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">{player.name.split(' ').slice(-1)[0]} op TV</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{player.name.split(' ').slice(-1)[0]} op TV</h2>
           <MatchGrid>
             {nextMatches.map((m) => (
               <MatchCard key={m.id} match={m} showDate />
@@ -200,7 +200,7 @@ export default async function PlayerPage({ params }: Params) {
 
       {teammates.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Andere {positionLabel(player)}s van {club.shortName}</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Andere {positionLabel(player)}s van {club.shortName}</h2>
           <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {teammates.map((p) => (
               <li key={p.id}>

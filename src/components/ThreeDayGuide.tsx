@@ -19,7 +19,7 @@ export function ThreeDayGuide({ matches, startOffset = 0 }: { matches: Match[]; 
     <>
       {days.map(({ offset, list }) => (
         <section key={offset} className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">
             {LABELS[offset]} <span className="text-base font-semibold text-muted">· {formatDutchDate(list[0].date)}</span>
           </h2>
           <MatchGrid>

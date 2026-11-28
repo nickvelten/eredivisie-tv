@@ -29,7 +29,7 @@ export default async function VergelijkPage() {
 
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Vergelijken', href: '/vergelijk' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Spelers vergelijken</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Spelers vergelijken</h1>
       <p className="mb-5 mt-2 max-w-2xl text-sm text-muted">Kies twee spelers en zie hun statistieken van dit seizoen naast elkaar.</p>
       <ComparePicker />
       {pairs.length > 0 && (

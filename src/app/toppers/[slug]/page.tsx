@@ -111,7 +111,7 @@ export default async function TopperPage({ params }: Params) {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Toppers', href: '/toppers' }, { label: topper.name, href: `/toppers/${topper.slug}` }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcoming.flatMap(matchStructuredData)) }} />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">{topper.name} op TV</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{topper.name} op TV</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">{topper.intro}</p>
       {next && (
         <p className="mt-2 max-w-2xl text-sm font-semibold text-foreground">
@@ -121,7 +121,7 @@ export default async function TopperPage({ params }: Params) {
 
       {upcoming.length > 0 && (
         <section className="w-full pt-8">
-          <h2 className="mb-3 text-2xl font-extrabold text-foreground">Komende wedstrijden</h2>
+          <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Komende wedstrijden</h2>
           <MatchGrid>
             {upcoming.map((m) => (
               <MatchCard key={m.id} match={m} showDate />
@@ -132,7 +132,7 @@ export default async function TopperPage({ params }: Params) {
 
       {playedNow.length > 0 && (
         <section className="w-full pt-8">
-          <h2 className="mb-3 text-2xl font-extrabold text-foreground">Dit seizoen gespeeld</h2>
+          <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Dit seizoen gespeeld</h2>
           <MatchGrid>
             {playedNow.map((m) => (
               <MatchCard key={m.id} match={m} showDate />
@@ -143,7 +143,7 @@ export default async function TopperPage({ params }: Params) {
 
       {record && (record.a + record.b + record.draws > 0) && (
         <section className="w-full pt-8">
-          <h2 className="mb-3 text-2xl font-extrabold text-foreground">Onderling</h2>
+          <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Onderling</h2>
           <div className="grid max-w-md grid-cols-3 rounded-xl bg-card text-center shadow-sm ring-1 ring-border">
             {[
               [clubName(topper.clubs[0]), record.a],
@@ -161,7 +161,7 @@ export default async function TopperPage({ params }: Params) {
 
       {history.length > 0 && (
         <section className="w-full pt-8">
-          <h2 className="mb-3 text-2xl font-extrabold text-foreground">Uitslagen vorige seizoenen</h2>
+          <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Uitslagen vorige seizoenen</h2>
           <ul className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
             {history.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">

@@ -53,7 +53,7 @@ export default async function EuropeesVoetbalPage() {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Europees voetbal', href: '/europees-voetbal' }]}>
       <EuropeNav clubs={clubs} />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Europees voetbal op TV</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Europees voetbal op TV</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Alle wedstrijden van Nederlandse clubs in de Champions League, Europa League en Conference League, met aftraptijd. Alles is live te zien op {EUROPE_BROADCASTER}.
         {clubs.length > 0 && ` Dit seizoen in Europa: ${clubs.map((c) => c.name).join(', ')}.`}
@@ -61,25 +61,25 @@ export default async function EuropeesVoetbalPage() {
 
       {today.length > 0 && (
         <section className="w-full pt-6">
-          <h2 className="text-2xl font-extrabold text-foreground">Vandaag op TV</h2>
+          <h2 className="text-3xl font-extrabold leading-tight text-foreground">Vandaag op TV</h2>
           <EuropeMatchList matches={today} heading="h3" />
         </section>
       )}
 
       <section className="w-full pt-8">
-        <h2 className="text-2xl font-extrabold text-foreground">Komende wedstrijden</h2>
+        <h2 className="text-3xl font-extrabold leading-tight text-foreground">Komende wedstrijden</h2>
         <EuropeMatchList matches={upcoming} heading="h3" empty="Er staan de komende weken geen Europese wedstrijden van Nederlandse clubs gepland." />
       </section>
 
       {played.length > 0 && (
         <section className="w-full pt-8">
-          <h2 className="text-2xl font-extrabold text-foreground">Laatste uitslagen</h2>
+          <h2 className="text-3xl font-extrabold leading-tight text-foreground">Laatste uitslagen</h2>
           <EuropeMatchList matches={played} heading="h3" />
         </section>
       )}
 
       <section className="w-full pt-8">
-        <h2 className="mb-3 text-2xl font-extrabold text-foreground">Per competitie</h2>
+        <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Per competitie</h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           {EUROPE_COMPETITIONS.map((c) => (
             <li key={c.slug}>

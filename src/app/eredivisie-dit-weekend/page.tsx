@@ -34,7 +34,7 @@ export default async function DitWeekendPage() {
     <PageShell data={data} breadcrumbs={[{ label: 'Dit weekend', href: '/eredivisie-dit-weekend' }]}>
       <DayTabs active="/eredivisie-dit-weekend" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(weekend.flatMap(matchStructuredData)) }} />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie dit weekend</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie dit weekend</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {weekend.length > 0
           ? `Dit weekend ${weekend.length === 1 ? 'staat 1 wedstrijd' : `staan ${weekend.length} wedstrijden`} op het programma${rounds.length === 1 ? `, speelronde ${rounds[0]}` : ''}. Alles is live op ESPN.`
@@ -47,7 +47,7 @@ export default async function DitWeekendPage() {
       </p>
       {perDay.map(({ day, list }) => (
         <section key={day} className="w-full py-6">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">{formatDutchDate(list[0].date)}</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{formatDutchDate(list[0].date)}</h2>
           <MatchGrid>
             {list.map((m) => (
               <MatchCard key={m.id} match={m} />

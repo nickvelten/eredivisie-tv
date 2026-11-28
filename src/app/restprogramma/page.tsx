@@ -32,7 +32,7 @@ export default async function RestprogrammaPage() {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Stand', href: '/stand' }, { label: 'Restprogramma', href: '/restprogramma' }]}>
       <StandTabs active="/restprogramma" />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Restprogramma Eredivisie</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Restprogramma Eredivisie</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Hoe zwaar is het programma dat nog komt? We nemen de huidige standpositie van elke tegenstander en middelen die: hoe lager het getal, hoe sterker de tegenstanders.
         {hardest && easiest && hardest !== easiest && (

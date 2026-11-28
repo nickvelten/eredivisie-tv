@@ -65,7 +65,7 @@ function Timeline({ match, slugs }: { match: Match; slugs: Map<string, string> }
   if (events.length === 0) return null
   return (
     <section className="w-full py-8">
-      <h2 className="mb-4 text-2xl font-extrabold text-foreground">Verloop</h2>
+      <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Verloop</h2>
       <ol className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
         {events.map((e, i) => {
           const isHome = e.teamId === match.homeTeam.id
@@ -131,7 +131,7 @@ function Preview({ match, data, players }: { match: Match; data: EredivisieData;
 
   return (
     <section className="w-full py-8">
-      <h2 className="mb-2 text-2xl font-extrabold text-foreground">Voorbeschouwing</h2>
+      <h2 className="mb-2 text-3xl font-extrabold leading-tight text-foreground">Voorbeschouwing</h2>
       <p className="mb-4 text-sm text-muted">{intro}</p>
       <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-border px-4 py-3 text-sm font-extrabold text-foreground">
@@ -284,7 +284,7 @@ export default async function MatchPage({ params }: Params) {
 
       {!archived && headToHead.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Onderlinge duels dit seizoen</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Onderlinge duels dit seizoen</h2>
           <MatchGrid>
             {headToHead.map((m) => (
               <MatchCard key={m.id} match={m} showDate />

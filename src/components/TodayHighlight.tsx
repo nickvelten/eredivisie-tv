@@ -42,7 +42,7 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
   if (displayMatches.length === 0) {
     return (
       <section id="vandaag" className="w-full py-10">
-        <h2 className="mb-4 text-2xl font-extrabold text-foreground">Vandaag</h2>
+        <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Vandaag</h2>
         <div className="rounded-xl border border-dashed border-border bg-card/50 px-5 py-8 text-center">
           <p className="text-sm font-semibold text-foreground">Geen wedstrijden in de planning</p>
           <p className="mt-1 text-sm text-muted">Zodra ESPN het nieuwe programma publiceert, zie je hier de eerstvolgende speeldag.</p>
@@ -73,7 +73,7 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
   return (
     <section id="vandaag" data-more className="w-full py-6 sm:py-10">
       <div className="mb-5 flex flex-wrap items-end gap-3">
-        <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
+        <h2 className="text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
         {subtitle && (
           <span className="mb-0.5 rounded-full bg-accent-light px-3 py-0.5 text-xs font-semibold text-accent">
             {subtitle}

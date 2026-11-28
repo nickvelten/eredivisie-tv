@@ -59,7 +59,7 @@ function StatsTable({ home, away, match }: { home: TeamStats; away: TeamStats; m
   if (rows.length === 0) return null
   return (
     <section className="w-full py-8">
-      <h2 className="mb-4 text-2xl font-extrabold text-foreground">Statistieken</h2>
+      <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Statistieken</h2>
       <div className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-border">
         <div className="mb-2 flex justify-between text-xs font-extrabold text-foreground">
           <span>{match.homeTeam.shortName}</span>
@@ -103,7 +103,7 @@ export function MatchDetailsView({ details, match, slugs }: { details: MatchDeta
       {showStats && <StatsTable home={homeStats} away={awayStats} match={match} />}
       {home && away && home.starters.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Opstellingen</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Opstellingen</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <LineupColumn lineup={home} club={match.homeTeam} slugs={slugs} />
             <LineupColumn lineup={away} club={match.awayTeam} slugs={slugs} />

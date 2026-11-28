@@ -34,7 +34,7 @@ export default async function StandcalculatorPage() {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Stand', href: '/stand' }, { label: 'Standcalculator', href: '/standcalculator' }]} sidebar={false}>
       <StandTabs active="/standcalculator" />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Standcalculator</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Standcalculator</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Wat als? Kies voor de komende wedstrijden een 1 (thuiswinst), X (gelijk) of 2 (uitwinst) en zie direct hoe de stand verandert. Een overwinning telt als 1-0. Je keuzes blijven bewaard in deze browser.
       </p>

@@ -20,7 +20,7 @@ export default async function EnTablePage() {
   return (
     <EnShell nlHref="/stand" active="/en/table">
       <EnTabs tabs={EN_TABLE_TABS} active="/en/table" label="Tables" />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie table {data.standingsSeason?.label ?? ''}</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie table {data.standingsSeason?.label ?? ''}</h1>
       {leader && second && (
         <p className="mt-2 max-w-2xl text-sm text-muted">
           {leader.club.name} lead with {leader.points} points from {leader.played} matches,{' '}

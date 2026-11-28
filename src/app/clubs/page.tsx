@@ -28,7 +28,7 @@ export default async function ClubsPage() {
 
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Clubs', href: '/clubs' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie-clubs</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie-clubs</h1>
       <p className="mt-2 text-sm text-muted">Alle 18 clubs met hun eerstvolgende wedstrijd en zender.</p>
       <ul className="grid gap-3 py-8 sm:grid-cols-2 xl:grid-cols-3">
         {data.clubs.map((club) => {

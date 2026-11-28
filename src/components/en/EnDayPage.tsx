@@ -19,7 +19,7 @@ export async function EnDayPage({ days, title, when, enPath, nlPath }: { days: s
   return (
     <EnShell nlHref={nlPath} active={enPath === '/en/today' ? '/en/today' : undefined}>
       <EnTabs tabs={EN_DAY_TABS} active={enPath} label="Day" />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">{title}</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{title}</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {matches.length > 0
           ? `${plural(matches.length, 'Eredivisie match', 'Eredivisie matches')} ${when}${rounds.length === 1 ? `, matchday ${rounds[0]}` : ''}. Every match is live on ESPN in the Netherlands; times are Amsterdam time, with your own time next to it when it differs.`

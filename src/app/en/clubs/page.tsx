@@ -22,7 +22,7 @@ export default async function EnClubs() {
 
   return (
     <EnShell nlHref="/clubs" active="/en/clubs">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie clubs</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie clubs</h1>
       <p className="mt-2 text-sm text-muted">All {data.clubs.length} clubs with their next match and TV channel.</p>
       <ul className="grid gap-3 py-8 sm:grid-cols-2 lg:grid-cols-3">
         {data.clubs.map((club) => {

@@ -22,12 +22,12 @@ export default async function EnResults() {
 
   return (
     <EnShell nlHref="/uitslagen" active="/en/results">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie results {data.standingsSeason?.label ?? ''}</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie results {data.standingsSeason?.label ?? ''}</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">The latest Eredivisie scores. Open a match for the goalscorers, or pick a matchday below.</p>
       {latest.length === 0 && <p className="pt-8 text-sm text-muted">No results yet this season.</p>}
       {latest.map((w) => (
         <section key={w.number} className="pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">
             {w.round ? <Link href={`/en/matchday/${w.round}`} className="hover:text-accent">Matchday {w.round}</Link> : 'Rescheduled matches'}
           </h2>
           <EnMatchList matches={w.matches.filter((m) => m.status !== 'scheduled')} />

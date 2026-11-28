@@ -9,6 +9,9 @@ export type SidebarOptions = {
   hideStandings?: boolean
   hideScorers?: boolean
   hideUpcoming?: boolean
+  /** Also show below the content on phones. Off by default: there it repeated
+   *  the same table and lists under every page, and the tab bar links to them. */
+  showOnMobile?: boolean
   highlightClubIds?: string[]
 }
 
@@ -34,7 +37,7 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
     .slice(0, 6)
 
   return (
-    <aside aria-label="Stand en topscorers" className="flex flex-col gap-5 pb-10 lg:pt-10">
+    <aside aria-label="Stand en topscorers" className={`${options.showOnMobile ? 'flex' : 'hidden lg:flex'} flex-col gap-5 pb-10 lg:pt-10`}>
       {!options.hideStandings && standings.length > 0 && (
         <section className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <WidgetHeader

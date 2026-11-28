@@ -34,7 +34,7 @@ export default async function OpTvMorgenPage() {
     <PageShell data={data} breadcrumbs={[{ label: 'Op TV morgen', href: '/eredivisie-op-tv-morgen' }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(tomorrow.flatMap(matchStructuredData)) }} />
       <DayTabs active="/eredivisie-op-tv-morgen" />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie op TV morgen</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie op TV morgen</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {tomorrow.length > 0
           ? `Morgen ${tomorrow.length === 1 ? 'is er 1 wedstrijd' : `zijn er ${tomorrow.length} wedstrijden`} live op ESPN.`

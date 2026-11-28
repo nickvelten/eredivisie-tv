@@ -119,29 +119,29 @@ export default async function EuropePage({ params }: Params) {
     return (
       <PageShell data={data} breadcrumbs={[{ label: 'Europees voetbal', href: '/europees-voetbal' }, { label: name, href: `/europees-voetbal/${slug}` }]}>
         <EuropeNav active={slug} clubs={clubs} />
-        <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">{name} op TV</h1>
+        <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{name} op TV</h1>
         <p className="mt-2 max-w-2xl text-sm text-muted">
           De {name}-wedstrijden van Nederlandse clubs en het programma van de speelronde, met aftraptijd. Alles is live op {EUROPE_BROADCASTER}.
         </p>
         {todayDutch.length > 0 && (
           <section className="w-full pt-6">
-            <h2 className="text-2xl font-extrabold text-foreground">Nederlandse clubs vandaag</h2>
+            <h2 className="text-3xl font-extrabold leading-tight text-foreground">Nederlandse clubs vandaag</h2>
             <EuropeMatchList matches={todayDutch} heading="h3" />
           </section>
         )}
         <section className="w-full pt-8">
-          <h2 className="text-2xl font-extrabold text-foreground">Nederlandse clubs: komende wedstrijden</h2>
+          <h2 className="text-3xl font-extrabold leading-tight text-foreground">Nederlandse clubs: komende wedstrijden</h2>
           <EuropeMatchList matches={upcomingDutch} heading="h3" empty={`Geen Nederlandse club in de ${name} de komende weken.`} />
         </section>
         {rest.length > 0 && (
           <section className="w-full pt-8">
-            <h2 className="text-2xl font-extrabold text-foreground">{today.length > 0 ? `Alle ${name}-wedstrijden vandaag` : `Volgende speelronde ${name}`}</h2>
+            <h2 className="text-3xl font-extrabold leading-tight text-foreground">{today.length > 0 ? `Alle ${name}-wedstrijden vandaag` : `Volgende speelronde ${name}`}</h2>
             <EuropeMatchList matches={rest} heading="h3" />
           </section>
         )}
         {playedDutch.length > 0 && (
           <section className="w-full pt-8">
-            <h2 className="text-2xl font-extrabold text-foreground">Uitslagen Nederlandse clubs</h2>
+            <h2 className="text-3xl font-extrabold leading-tight text-foreground">Uitslagen Nederlandse clubs</h2>
             <EuropeMatchList matches={playedDutch} heading="h3" />
           </section>
         )}
@@ -172,7 +172,7 @@ export default async function EuropePage({ params }: Params) {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Europees voetbal', href: '/europees-voetbal' }, { label: club.name, href: `/europees-voetbal/${slug}` }]}>
       <EuropeNav active={slug} clubs={clubs} />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">
         {club.name} {comp ? `in de ${comp.name}` : 'in Europa'} op TV
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
@@ -182,12 +182,12 @@ export default async function EuropePage({ params }: Params) {
         Voor de Eredivisie, zie <Link href={`/club/${club.slug}`} className="font-semibold text-accent hover:underline">{club.name} op TV</Link>.
       </p>
       <section className="w-full pt-8">
-        <h2 className="text-2xl font-extrabold text-foreground">Komende Europese wedstrijden</h2>
+        <h2 className="text-3xl font-extrabold leading-tight text-foreground">Komende Europese wedstrijden</h2>
         <EuropeMatchList matches={upcoming} heading="h3" empty="Nog geen nieuwe Europese wedstrijd gepland." />
       </section>
       {played.length > 0 && (
         <section className="w-full pt-8">
-          <h2 className="text-2xl font-extrabold text-foreground">Europese uitslagen dit seizoen</h2>
+          <h2 className="text-3xl font-extrabold leading-tight text-foreground">Europese uitslagen dit seizoen</h2>
           <EuropeMatchList matches={played} heading="h3" />
         </section>
       )}

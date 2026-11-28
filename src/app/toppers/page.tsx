@@ -31,7 +31,7 @@ export default async function ToppersPage() {
 
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Toppers', href: '/toppers' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Toppers en derby’s op TV</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Toppers en derby’s op TV</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">De grote wedstrijden van het Eredivisie-seizoen, met de eerstvolgende datum en zender.</p>
       <ul className="mt-6 divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
         {rows.map(({ t, next }) => (

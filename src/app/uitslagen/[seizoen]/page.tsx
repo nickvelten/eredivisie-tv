@@ -37,7 +37,7 @@ export default async function UitslagenArchivePage({ params }: Params) {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Uitslagen', href: '/uitslagen' }, { label: archive.label, href: `/uitslagen/${seizoen}` }]}>
       <SeasonSwitch options={options} active={archive.year} basePath="/uitslagen" />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Uitslagen Eredivisie {archive.label}</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Uitslagen Eredivisie {archive.label}</h1>
       <Results matchweeks={archive.matchweeks} title="Per speelronde" />
     </PageShell>
   )
