@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Matchweek } from '@/data/types'
 import { formatDutchDate, groupMatchesByDate } from '@/lib/utils'
 import { MatchCard, MatchGrid } from './MatchCard'
+import { MoreRest, MoreToggle } from './MobileMore'
 
 type Mode = 'upcoming' | 'results'
 
@@ -45,6 +46,7 @@ export function RoundSchedule({
   id,
   excludeIds = [],
   showIndex = false,
+  foldOnMobile = false,
 }: {
   matchweeks: Matchweek[]
   mode: Mode
@@ -54,6 +56,8 @@ export function RoundSchedule({
   excludeIds?: string[]
   /** Chips to every round below the matches */
   showIndex?: boolean
+  /** Phones show the first match day, the rest behind a toggle */
+  foldOnMobile?: boolean
 }) {
   const excluded = new Set(excludeIds)
   const picked = pickWeek(matchweeks, mode, excluded)
@@ -79,9 +83,26 @@ export function RoundSchedule({
   const roundLabel = week.isCatchUp ? 'Inhaalwedstrijden' : `${partial ? 'Verder in speelronde' : 'Speelronde'} ${week.round}`
   const grouped = groupMatchesByDate(week.matches)
   const rounds = matchweeks.filter((w) => w.round).map((w) => w.round!)
+  const groups = Array.from(grouped.values())
+  // On phones only the first match day shows; the rest of the round folds away
+  const fold = foldOnMobile && groups.length > 1
+  const renderGroup = (matches: Matchweek['matches']) => (
+    <div key={matches[0].id}>
+      <div className="mb-3 flex items-center gap-3">
+        <div className="h-px flex-1 bg-accent/20" />
+        <h3 className="text-sm font-bold uppercase tracking-widest text-accent">{formatDutchDate(matches[0].date)}</h3>
+        <div className="h-px flex-1 bg-accent/20" />
+      </div>
+      <MatchGrid>
+        {matches.map((match) => (
+          <MatchCard key={match.id} match={match} />
+        ))}
+      </MatchGrid>
+    </div>
+  )
 
   return (
-    <section id={sectionId} className="w-full py-10">
+    <section id={sectionId} data-more={fold ? '' : undefined} className="w-full py-10">
       <div className="mb-6 flex items-center justify-between gap-3">
         {prev ? (
           <Link href={`/speelronde/${prev}`} className={navClass} aria-label={`Speelronde ${prev}`}>
@@ -111,21 +132,10 @@ export function RoundSchedule({
       </div>
 
       <div className="flex flex-col gap-8">
-        {Array.from(grouped.entries()).map(([dateKey, matches]) => (
-          <div key={dateKey}>
-            <div className="mb-3 flex items-center gap-3">
-              <div className="h-px flex-1 bg-accent/20" />
-              <h3 className="text-xs font-bold uppercase tracking-widest text-accent">{formatDutchDate(matches[0].date)}</h3>
-              <div className="h-px flex-1 bg-accent/20" />
-            </div>
-            <MatchGrid>
-              {matches.map((match) => (
-                <MatchCard key={match.id} match={match} />
-              ))}
-            </MatchGrid>
-          </div>
-        ))}
+        {groups.slice(0, fold ? 1 : undefined).map(renderGroup)}
+        {fold && <MoreRest>{groups.slice(1).map(renderGroup)}</MoreRest>}
       </div>
+      {fold && <MoreToggle label={`Toon alle ${week.matches.length} wedstrijden`} />}
 
       {showIndex && rounds.length > 0 && (
         <nav aria-label="Alle speelrondes" className="mt-10">

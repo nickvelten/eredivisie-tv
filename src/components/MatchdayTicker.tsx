@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { EventIcon } from './Icons'
 import { Match } from '@/data/types'
@@ -11,6 +12,8 @@ import { useLiveUpdates } from '@/lib/live-scores'
  */
 export function MatchdayTicker({ matches }: { matches: Match[] }) {
   const updates = useLiveUpdates()
+  // Phones start with the feed folded; from sm it is always open
+  const [open, setOpen] = useState(false)
   const merged = matches.map((m) => (updates[m.id] ? { ...m, ...updates[m.id], score: updates[m.id].score ?? m.score } : m))
   const active = merged.filter((m) => m.status !== 'scheduled')
   if (active.length === 0) return null
@@ -26,10 +29,10 @@ export function MatchdayTicker({ matches }: { matches: Match[] }) {
   const liveCount = merged.filter((m) => m.status === 'live').length
 
   return (
-    <section aria-label="Wedstrijddag" className="w-full pt-6">
+    <section aria-label="Wedstrijddag" className="w-full pb-4 sm:pb-6">
       <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <h2 className="flex items-center gap-2 text-sm font-extrabold text-foreground">
+          <h2 className="flex items-center gap-2 text-base font-extrabold text-foreground">
             {liveCount > 0 && <span className="h-2 w-2 animate-pulse rounded-full bg-accent motion-reduce:animate-none" />}
             Wedstrijddag
           </h2>
@@ -47,8 +50,19 @@ export function MatchdayTicker({ matches }: { matches: Match[] }) {
             </Link>
           ))}
         </div>
+        {feed.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-semibold text-accent sm:hidden"
+          >
+            {open ? 'Verberg doelpunten en kaarten' : `Doelpunten en kaarten (${feed.length})`}
+            <span aria-hidden="true">{open ? '↑' : '↓'}</span>
+          </button>
+        )}
         {feed.length > 0 ? (
-          <ul className="divide-y divide-border">
+          <ul className={`divide-y divide-border border-t border-border sm:block sm:border-t-0 ${open ? 'block' : 'hidden'}`}>
             {feed.map(({ match, event }, i) => {
               const club = event.teamId === match.homeTeam.id ? match.homeTeam : match.awayTeam
               return (

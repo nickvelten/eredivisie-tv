@@ -1,5 +1,6 @@
 'use client'
 
+import { CSSProperties, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Match, Club } from '@/data/types'
@@ -9,6 +10,54 @@ import { useLiveMatch } from '@/lib/live-scores'
 import { BroadcastBadge } from './BroadcastBadge'
 import { OddsBar } from './OddsBar'
 import { SHOW_ODDS } from '@/lib/betting'
+import { stripeColors } from '@/lib/color'
+
+/** CSS variables for the club-colour stripe (see .club-stripe in globals.css). */
+function stripeStyle(match: Match): CSSProperties {
+  const home = stripeColors(match.homeTeam.color)
+  const away = stripeColors(match.awayTeam.color)
+  return {
+    ...(home && { '--home': home.light, '--home-d': home.dark }),
+    ...(away && { '--away': away.light, '--away-d': away.dark }),
+  } as CSSProperties
+}
+
+/** Minutes played from a clock like "67'" or "45'+2'", for the progress bar. */
+function minutesPlayed(clock?: string): number | null {
+  const n = parseInt(clock ?? '')
+  return Number.isFinite(n) ? Math.min(n, 90) : null
+}
+
+/**
+ * Bumps a counter whenever the score changes after the first render, so the
+ * score can play a short pop animation when a goal comes in via the live poll.
+ */
+function useScoreFlash(match: Match): number {
+  const key = match.score ? `${match.score.home}-${match.score.away}` : ''
+  const [seen, setSeen] = useState(key)
+  const [flash, setFlash] = useState(0)
+  if (seen !== key) {
+    setSeen(key)
+    if (seen) setFlash((f) => f + 1)
+  }
+  return flash
+}
+
+function LiveClock({ clock, small = false }: { clock?: string; small?: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full bg-accent font-bold tabular-nums text-white ${
+        small ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-xs'
+      }`}
+    >
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
+        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+      </span>
+      {clock ?? 'Live'}
+    </span>
+  )
+}
 
 
 function Team({ club, winner, large }: { club: Club; winner: boolean; large: boolean }) {
@@ -33,32 +82,30 @@ function Team({ club, winner, large }: { club: Club; winner: boolean; large: boo
   )
 }
 
-function Centre({ match }: { match: Match }) {
+function Centre({ match, flash, large }: { match: Match; flash: number; large: boolean }) {
   if (match.status === 'scheduled') {
     return (
       <div className="flex flex-col items-center gap-1">
-        <span className="rounded-lg bg-accent-light px-3 py-1 text-lg font-extrabold tabular-nums text-accent">
+        <span className={`rounded-lg bg-accent-light px-3 py-0.5 font-display font-bold tabular-nums text-accent ${large ? 'text-3xl' : 'text-2xl'}`}>
           {formatTime(match.date)}
         </span>
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-light">aftrap</span>
       </div>
     )
   }
+  const live = match.status === 'live'
   return (
-    <div className="flex flex-col items-center gap-1">
-      <span className="text-2xl font-extrabold tabular-nums tracking-tight text-foreground">
+    <div className="flex flex-col items-center gap-1.5">
+      <span
+        key={flash}
+        className={`font-display font-bold leading-none tabular-nums text-foreground ${large || live ? 'text-5xl' : 'text-4xl'} ${flash ? 'score-pop' : ''}`}
+      >
         {match.score?.home ?? 0}
-        <span className="mx-1 text-muted-light">–</span>
+        <span className="mx-1.5 text-muted-light">–</span>
         {match.score?.away ?? 0}
       </span>
-      {match.status === 'live' ? (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-white">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
-          </span>
-          {match.clock ?? 'Live'}
-        </span>
+      {live ? (
+        <LiveClock clock={match.clock} />
       ) : (
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-light">eindstand</span>
       )}
@@ -67,23 +114,28 @@ function Centre({ match }: { match: Match }) {
 }
 
 /** Phone layout: one row per match (time or score, both teams, channel), about a third of the card height. */
-function CompactRow({ match, homeWins, awayWins, hasOdds }: { match: Match; homeWins: boolean; awayWins: boolean; hasOdds: boolean }) {
+function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Match; homeWins: boolean; awayWins: boolean; hasOdds: boolean; flash: number }) {
   const tv = match.broadcasts.find((b) => b.type === 'tv')
   const played = match.status !== 'scheduled'
+  const live = match.status === 'live'
   const teamRow = (club: Club, score: number | undefined, winner: boolean) => (
     <span className="flex min-w-0 items-center gap-2">
       <Image src={club.logo} alt="" width={20} height={20} className="h-5 w-5 shrink-0" />
       <span className={`min-w-0 flex-1 truncate text-sm ${winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/85'}`}>{club.shortName}</span>
-      {played && <span className="shrink-0 text-sm font-extrabold tabular-nums text-foreground">{score ?? 0}</span>}
+      {played && (
+        <span key={flash} className={`shrink-0 font-display text-lg font-bold leading-none tabular-nums ${live ? 'text-accent' : 'text-foreground'} ${flash ? 'score-pop' : ''}`}>
+          {score ?? 0}
+        </span>
+      )}
     </span>
   )
   return (
-    <div className="pointer-events-none relative z-10 flex items-center gap-3 px-3 py-2.5 sm:hidden">
+    <div className="pointer-events-none relative z-10 flex items-center gap-3 py-2.5 pl-4 pr-3 sm:hidden">
       <div className="flex w-12 shrink-0 flex-col items-center">
         {match.status === 'scheduled' ? (
-          <span className="text-sm font-extrabold tabular-nums text-accent">{formatTime(match.date)}</span>
-        ) : match.status === 'live' ? (
-          <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white">{match.clock ?? 'Live'}</span>
+          <span className="font-display text-lg font-bold leading-none tabular-nums text-accent">{formatTime(match.date)}</span>
+        ) : live ? (
+          <LiveClock clock={match.clock} small />
         ) : (
           <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-light">Eind</span>
         )}
@@ -118,6 +170,9 @@ export function MatchCardClient({
 }) {
   const { favoriteId } = useFavoriteClub()
   match = useLiveMatch(match)
+  const flash = useScoreFlash(match)
+  const live = match.status === 'live'
+  const minute = live ? minutesPlayed(match.clock) : null
   const isFavorite =
     favoriteId !== null && (match.homeTeam.id === favoriteId || match.awayTeam.id === favoriteId)
 
@@ -135,17 +190,27 @@ export function MatchCardClient({
 
   return (
     <article
-      className={`relative flex flex-col rounded-xl bg-card shadow-sm transition-shadow hover:shadow-md ${
-        isFavorite ? 'ring-2 ring-(--club-color)' : 'ring-1 ring-border'
+      style={stripeStyle(match)}
+      className={`club-stripe relative flex flex-col overflow-hidden rounded-xl bg-card shadow-sm transition-shadow hover:shadow-md ${
+        isFavorite ? 'ring-2 ring-(--club-color)' : live ? 'live-glow ring-2 ring-accent/60' : 'ring-1 ring-border'
       } ${featured ? 'sm:col-span-2' : ''}`}
     >
+      {/* Club colours: a split bar on top, or down the left edge of a phone row */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute z-10 ${
+          featured
+            ? 'inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--stripe-home)_50%,var(--stripe-away)_50%)]'
+            : 'inset-y-0 left-0 w-1 bg-[linear-gradient(180deg,var(--stripe-home)_50%,var(--stripe-away)_50%)] sm:inset-x-0 sm:bottom-auto sm:top-0 sm:h-1 sm:w-auto sm:bg-[linear-gradient(90deg,var(--stripe-home)_50%,var(--stripe-away)_50%)]'
+        }`}
+      />
       {link && <Link
         href={`/wedstrijd/${match.slug}`}
         className="absolute inset-0 z-0 rounded-xl"
         aria-label={`${match.homeTeam.name} – ${match.awayTeam.name}`}
       />}
 
-      {!featured && <CompactRow match={match} homeWins={homeWins} awayWins={awayWins} hasOdds={hasOdds} />}
+      {!featured && <CompactRow match={match} homeWins={homeWins} awayWins={awayWins} hasOdds={hasOdds} flash={flash} />}
       <div className={`${featured ? 'flex' : 'hidden sm:flex'} flex-1 flex-col`}>
       <div className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-light">
         <span className="shrink-0 whitespace-nowrap">
@@ -154,8 +219,8 @@ export function MatchCardClient({
           )}
           {contextLabel}
         </span>
-        {match.status === 'live' ? (
-          <span className="shrink-0 text-accent">Live</span>
+        {live ? (
+          <span className="shrink-0 text-accent">Live · {match.clock ?? ''}</span>
         ) : (
           <span className="min-w-0 truncate text-right">{match.status === 'finished' ? 'Gespeeld' : match.venue ?? ''}</span>
         )}
@@ -163,7 +228,7 @@ export function MatchCardClient({
 
       <div className="pointer-events-none relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-4">
         <Team club={match.homeTeam} winner={homeWins} large={featured} />
-        <Centre match={match} />
+        <Centre match={match} flash={flash} large={featured} />
         <Team club={match.awayTeam} winner={awayWins} large={featured} />
       </div>
 
@@ -179,6 +244,11 @@ export function MatchCardClient({
       </div>
       {hasOdds && oddsStrip && <OddsBar odds={match.odds!} variant="strip" className="relative z-10 rounded-b-xl" />}
       </div>
+      {minute !== null && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-0.5 bg-accent/15">
+          <span className="block h-full bg-accent transition-[width] duration-700" style={{ width: `${(minute / 90) * 100}%` }} />
+        </span>
+      )}
     </article>
   )
 }

@@ -1,12 +1,16 @@
 import { isToday, formatDutchDate, isSameDay } from '@/lib/utils'
 import { MatchCard, MatchGrid } from './MatchCard'
 import { KickoffCountdown } from './KickoffCountdown'
+import { MoreRest, MoreToggle } from './MobileMore'
 import { Match, StandingEntry } from '@/data/types'
 
 // Lower is bigger: sum of both teams' league positions
 function importance(m: Match, rank: Map<string, number>): number {
   return (rank.get(m.homeTeam.id) ?? 18) + (rank.get(m.awayTeam.id) ?? 18)
 }
+
+// Phones show the big card plus a few rows; the rest folds away
+const MOBILE_VISIBLE = 4
 
 export function TodayHighlight({ matches, standings }: { matches: Match[]; standings: StandingEntry[] }) {
   const rank = new Map(standings.map((s) => [s.club.id, s.position]))
@@ -47,14 +51,17 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
     )
   }
 
-  // Live matches first, then the topper, then the rest in kickoff order
+  // The big card: the biggest live match, otherwise the topper still to
+  // play. Then the other live matches, then the rest in kickoff order.
   const byKickoff = (a: Match, b: Match) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  const featuredId = [...displayMatches]
-    .filter((m) => m.status !== 'finished')
-    .sort((a, b) => importance(a, rank) - importance(b, rank) || byKickoff(a, b))[0]?.id
+  const byImportance = (a: Match, b: Match) => importance(a, rank) - importance(b, rank) || byKickoff(a, b)
+  const featuredId = (
+    displayMatches.filter((m) => m.status === 'live').sort(byImportance)[0] ??
+    displayMatches.filter((m) => m.status !== 'finished').sort(byImportance)[0]
+  )?.id
   const sorted = [...displayMatches].sort((a, b) => {
-    if ((a.status === 'live') !== (b.status === 'live')) return a.status === 'live' ? -1 : 1
     if ((a.id === featuredId) !== (b.id === featuredId)) return a.id === featuredId ? -1 : 1
+    if ((a.status === 'live') !== (b.status === 'live')) return a.status === 'live' ? -1 : 1
     return byKickoff(a, b)
   })
 
@@ -64,7 +71,7 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
     .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0]
 
   return (
-    <section id="vandaag" className="w-full py-10">
+    <section id="vandaag" data-more className="w-full py-6 sm:py-10">
       <div className="mb-5 flex flex-wrap items-end gap-3">
         <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
         {subtitle && (
@@ -75,10 +82,18 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
         {nextKickoff && <KickoffCountdown date={nextKickoff} />}
       </div>
       <MatchGrid>
-        {sorted.map((match) => (
+        {sorted.slice(0, MOBILE_VISIBLE).map((match) => (
           <MatchCard key={match.id} match={match} featured={match.id === featuredId && sorted.length > 1} />
         ))}
+        {sorted.length > MOBILE_VISIBLE && (
+          <MoreRest>
+            {sorted.slice(MOBILE_VISIBLE).map((match) => (
+              <MatchCard key={match.id} match={match} />
+            ))}
+          </MoreRest>
+        )}
       </MatchGrid>
+      {sorted.length > MOBILE_VISIBLE && <MoreToggle label={`Toon alle ${sorted.length} wedstrijden`} />}
     </section>
   )
 }

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { StandingEntry, FormResult, SeasonInfo } from '@/data/types'
+import { clubBarStyle } from '@/lib/color'
 
 const formColors: Record<FormResult, string> = {
   W: 'bg-emerald-500',
@@ -90,9 +91,10 @@ export function Standings({
               return (
                 <tr
                   key={entry.club.id}
-                  className="border-b border-border transition-colors last:border-b-0 hover:bg-background"
+                  style={clubBarStyle(entry.club.color)}
+                  className="club-bar border-b border-border transition-colors last:border-b-0 hover:bg-background"
                 >
-                  <td className="px-3 py-3 sm:px-4">
+                  <td className="px-3 py-3 shadow-[inset_4px_0_0_var(--bar)] sm:px-4">
                     <div className="flex items-center gap-1.5">
                       <span className="w-5 font-bold text-muted">{entry.position}</span>
                       {dot ? (
@@ -119,7 +121,7 @@ export function Standings({
                     {entry.goalsFor - entry.goalsAgainst > 0 ? '+' : ''}
                     {entry.goalsFor - entry.goalsAgainst}
                   </td>
-                  <td className="px-3 py-3 text-center text-base font-extrabold text-foreground sm:px-4">{entry.points}</td>
+                  <td className="px-3 py-3 text-center font-display text-xl font-bold tabular-nums text-foreground sm:px-4">{entry.points}</td>
                   {showForm && (
                     <td className="px-4 py-3 hidden xl:table-cell">
                       {entry.form && entry.form.length > 0 && (

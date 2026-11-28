@@ -76,7 +76,7 @@ html[data-club].dark body {
   --color-accent: var(--accent);
   --color-accent-light: var(--accent-light);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-barlow), var(--font-geist-sans);
 }
 
 html {
@@ -114,4 +114,88 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Headings use the condensed display face. Condensed letters read smaller,
+   so they get a touch more size and a little air between the letters. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
+  }
+}
+
+/* Club colours on cards and table rows. --home/--away/--club are set inline
+   per element (light values), --home-d etc. are versions that stay visible
+   on the dark cards. */
+.club-stripe {
+  --stripe-home: var(--home, var(--border-color));
+  --stripe-away: var(--away, var(--border-color));
+}
+.dark .club-stripe {
+  --stripe-home: var(--home-d, var(--home, var(--border-color)));
+  --stripe-away: var(--away-d, var(--away, var(--border-color)));
+}
+.club-bar {
+  --bar: var(--club, var(--border-color));
+}
+.dark .club-bar {
+  --bar: var(--club-d, var(--club, var(--border-color)));
+}
+
+@keyframes score-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.35);
+    color: var(--accent);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.score-pop {
+  display: inline-block;
+  animation: score-pop 0.9s ease-out;
+}
+@keyframes live-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+}
+.live-glow {
+  animation: live-glow 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .score-pop,
+  .live-glow {
+    animation: none;
+  }
+}
+
+/* Folded lists on phones, see MobileMore.tsx */
+.more-rest {
+  display: contents;
+}
+@media (max-width: 639.98px) {
+  [data-more]:not(:has(.more-toggle:checked)) .more-rest,
+  [data-more]:has(.more-toggle:checked) .more-label {
+    display: none;
+  }
+  .more-label:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+@media (min-width: 640px) {
+  .more-label {
+    display: none;
+  }
 }

@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { EredivisieData } from '@/data/types'
+import { clubBarStyle } from '@/lib/color'
 import { playerSlugMap } from '@/lib/players'
 import { formatTime, formatShortDate } from '@/lib/utils'
 
@@ -56,8 +57,8 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
                 const diff = s.goalsFor - s.goalsAgainst
                 const active = highlight.has(s.club.id)
                 return (
-                  <tr key={s.club.id} className={`border-t border-border ${active ? 'bg-accent-light [&_td]:text-foreground' : ''}`}>
-                    <td className="py-1.5 pl-4 pr-1 font-bold tabular-nums text-muted">{s.position}</td>
+                  <tr key={s.club.id} style={clubBarStyle(s.club.color)} className={`club-bar border-t border-border ${active ? 'bg-accent-light [&_td]:text-foreground' : ''}`}>
+                    <td className="py-1.5 pl-4 pr-1 font-bold tabular-nums text-muted shadow-[inset_3px_0_0_var(--bar)]">{s.position}</td>
                     <td className="px-1 py-1.5">
                       <Link href={`/club/${s.club.slug}`} className="flex items-center gap-2 font-semibold text-foreground hover:text-accent">
                         <Image src={s.club.logo} alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
@@ -66,7 +67,7 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
                     </td>
                     <td className="px-1 py-1.5 text-center tabular-nums text-muted">{s.played}</td>
                     <td className="px-1 py-1.5 text-center tabular-nums text-muted">{diff > 0 ? `+${diff}` : diff}</td>
-                    <td className="py-1.5 pl-1 pr-4 text-right font-extrabold tabular-nums text-foreground">{s.points}</td>
+                    <td className="py-1.5 pl-1 pr-4 text-right font-display text-base font-bold tabular-nums text-foreground">{s.points}</td>
                   </tr>
                 )
               })}
