@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { EredivisieData } from '@/data/types'
 import { KitShirt } from './KitShirt'
+import { WinactieBanner } from './WinactieBanner'
 import { playerSlugMap } from '@/lib/players'
 import { formatTime, formatShortDate } from '@/lib/utils'
 
@@ -38,6 +39,9 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
 
   return (
     <aside aria-label="Stand en topscorers" className={`${options.showOnMobile ? 'flex' : 'hidden lg:flex'} flex-col gap-5 pb-10 lg:pt-10`}>
+      <div className="hidden lg:block">
+        <WinactieBanner place="sidebar" compact />
+      </div>
       {!options.hideStandings && standings.length > 0 && (
         <section className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <WidgetHeader

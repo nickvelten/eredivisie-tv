@@ -10,6 +10,7 @@ import { KickoffCountdown } from '@/components/KickoffCountdown'
 import { ClubCalendarButton } from '@/components/CalendarButtons'
 import { SetFavoriteButton } from '@/components/SetFavoriteButton'
 import { PushButton } from '@/components/PushButton'
+import { WinactieBanner } from '@/components/WinactieBanner'
 import { Faq } from '@/components/Faq'
 import { PlayerTile } from '@/components/PlayerTile'
 import { TrophyIcon } from '@/components/Icons'
@@ -228,6 +229,10 @@ export default async function ClubPage({ params }: Params) {
               : ': de Europese wedstrijden en uitslagen van dit seizoen.'}
           </p>
         )}
+
+        <div className="pt-6">
+          <WinactieBanner club={club} place="club" />
+        </div>
 
         {nextMatch && (
           <section className="w-full py-8">
