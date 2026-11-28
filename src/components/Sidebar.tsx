@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { EredivisieData } from '@/data/types'
-import { clubBarStyle } from '@/lib/color'
+import { KitShirt } from './KitShirt'
 import { playerSlugMap } from '@/lib/players'
 import { formatTime, formatShortDate } from '@/lib/utils'
 
@@ -57,10 +57,11 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
                 const diff = s.goalsFor - s.goalsAgainst
                 const active = highlight.has(s.club.id)
                 return (
-                  <tr key={s.club.id} style={clubBarStyle(s.club.color)} className={`club-bar border-t border-border ${active ? 'bg-accent-light [&_td]:text-foreground' : ''}`}>
-                    <td className="py-1.5 pl-4 pr-1 font-bold tabular-nums text-muted shadow-[inset_3px_0_0_var(--bar)]">{s.position}</td>
+                  <tr key={s.club.id} className={`border-t border-border ${active ? 'bg-accent-light [&_td]:text-foreground' : ''}`}>
+                    <td className="py-1.5 pl-4 pr-1 font-bold tabular-nums text-muted">{s.position}</td>
                     <td className="px-1 py-1.5">
                       <Link href={`/club/${s.club.slug}`} className="flex items-center gap-2 font-semibold text-foreground hover:text-accent">
+                        <KitShirt club={s.club} size={14} />
                         <Image src={s.club.logo} alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
                         <span className="truncate">{s.club.shortName}</span>
                       </Link>

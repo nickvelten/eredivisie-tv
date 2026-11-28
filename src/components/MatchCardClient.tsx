@@ -1,6 +1,6 @@
 'use client'
 
-import { CSSProperties, useState } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Match, Club } from '@/data/types'
@@ -10,17 +10,7 @@ import { useLiveMatch } from '@/lib/live-scores'
 import { BroadcastBadge } from './BroadcastBadge'
 import { OddsBar } from './OddsBar'
 import { SHOW_ODDS } from '@/lib/betting'
-import { stripeColors } from '@/lib/color'
-
-/** CSS variables for the club-colour stripe (see .club-stripe in globals.css). */
-function stripeStyle(match: Match): CSSProperties {
-  const home = stripeColors(match.homeTeam.color)
-  const away = stripeColors(match.awayTeam.color)
-  return {
-    ...(home && { '--home': home.light, '--home-d': home.dark }),
-    ...(away && { '--away': away.light, '--away-d': away.dark }),
-  } as CSSProperties
-}
+import { KitShirt } from './KitShirt'
 
 /** Minutes played from a clock like "67'" or "45'+2'", for the progress bar. */
 function minutesPlayed(clock?: string): number | null {
@@ -71,12 +61,15 @@ function Team({ club, winner, large }: { club: Club; winner: boolean; large: boo
         height={size}
         className={large ? 'h-16 w-16' : 'h-12 w-12'}
       />
-      <span
-        className={`line-clamp-2 w-full text-xs leading-tight sm:text-[13px] ${
-          winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/80'
-        }`}
-      >
-        {club.shortName}
+      <span className="flex w-full min-w-0 items-center justify-center gap-1.5">
+        <KitShirt club={club} size={16} />
+        <span
+          className={`line-clamp-2 min-w-0 text-xs leading-tight sm:text-[13px] ${
+            winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/80'
+          }`}
+        >
+          {club.shortName}
+        </span>
       </span>
     </div>
   )
@@ -122,6 +115,7 @@ function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Matc
     <span className="flex min-w-0 items-center gap-2">
       <Image src={club.logo} alt="" width={20} height={20} className="h-5 w-5 shrink-0" />
       <span className={`min-w-0 flex-1 truncate text-sm ${winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/85'}`}>{club.shortName}</span>
+      <KitShirt club={club} size={18} />
       {played && (
         <span key={flash} className={`shrink-0 font-display text-lg font-bold leading-none tabular-nums ${live ? 'text-accent' : 'text-foreground'} ${flash ? 'score-pop' : ''}`}>
           {score ?? 0}
@@ -130,7 +124,7 @@ function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Matc
     </span>
   )
   return (
-    <div className="pointer-events-none relative z-10 flex items-center gap-3 py-2.5 pl-4 pr-3 sm:hidden">
+    <div className="pointer-events-none relative z-10 flex items-center gap-3 px-3 py-2.5 sm:hidden">
       <div className="flex w-12 shrink-0 flex-col items-center">
         {match.status === 'scheduled' ? (
           <span className="font-display text-lg font-bold leading-none tabular-nums text-accent">{formatTime(match.date)}</span>
@@ -196,20 +190,10 @@ export function MatchCardClient({
 
   return (
     <article
-      style={stripeStyle(match)}
-      className={`club-stripe relative flex flex-col overflow-hidden rounded-xl bg-card shadow-sm transition-shadow hover:shadow-md ${
+      className={`relative flex flex-col overflow-hidden rounded-xl bg-card shadow-sm transition-shadow hover:shadow-md ${
         isFavorite ? 'ring-2 ring-(--club-color)' : live ? 'live-glow ring-2 ring-accent/60' : 'ring-1 ring-border'
       } ${featured ? 'sm:col-span-2' : ''}`}
     >
-      {/* Club colours: a split bar on top, or down the left edge of a phone row */}
-      <span
-        aria-hidden="true"
-        className={`pointer-events-none absolute z-10 ${
-          featured
-            ? 'inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,var(--stripe-home)_50%,var(--stripe-away)_50%)]'
-            : 'inset-y-0 left-0 w-1 bg-[linear-gradient(180deg,var(--stripe-home)_50%,var(--stripe-away)_50%)] sm:inset-x-0 sm:bottom-auto sm:top-0 sm:h-1 sm:w-auto sm:bg-[linear-gradient(90deg,var(--stripe-home)_50%,var(--stripe-away)_50%)]'
-        }`}
-      />
       {link && <Link
         href={`/wedstrijd/${match.slug}`}
         className="absolute inset-0 z-0 rounded-xl"

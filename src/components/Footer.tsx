@@ -2,8 +2,53 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Club } from '@/data/types'
 import { CONTACT_EMAIL } from './SiteNotices'
-import { NAV_ITEMS } from './Header'
 import { ConsentSettingsButton } from './ConsentBanner'
+
+type FooterLink = { label: string; href: string; hrefLang?: string }
+
+// Grouped so the links sit in tidy columns, two side by side on phones
+const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
+  {
+    title: 'Op TV',
+    links: [
+      { label: 'Op TV vandaag', href: '/eredivisie-op-tv-vandaag' },
+      { label: 'Dit weekend', href: '/eredivisie-dit-weekend' },
+      { label: 'Toppers', href: '/toppers' },
+      { label: 'Europees voetbal', href: '/europees-voetbal' },
+      { label: 'Programma', href: '/programma' },
+      { label: 'Zenders', href: '/zender/espn-1' },
+      { label: 'Eredivisie kijken', href: '/gids' },
+    ],
+  },
+  {
+    title: 'Competitie',
+    links: [
+      { label: 'Uitslagen', href: '/uitslagen' },
+      { label: 'Stand', href: '/stand' },
+      { label: 'Topscorers', href: '/topscorers' },
+      { label: 'Statistieken', href: '/statistieken' },
+      { label: 'Clubs', href: '/clubs' },
+    ],
+  },
+  {
+    title: 'Tools',
+    links: [
+      { label: 'Restprogramma', href: '/restprogramma' },
+      { label: 'Standcalculator', href: '/standcalculator' },
+      { label: 'Vergelijken', href: '/vergelijk' },
+      { label: 'Widget', href: '/widget-insluiten' },
+    ],
+  },
+  {
+    title: 'Meer',
+    links: [
+      { label: 'Eerste divisie', href: '/eerste-divisie' },
+      { label: 'Beker', href: '/knvb-beker' },
+      { label: 'English', href: '/en', hrefLang: 'en' },
+      { label: 'Website te koop', href: '/te-koop' },
+    ],
+  },
+]
 
 export function Footer({ clubs = [] }: { clubs?: Club[] }) {
   return (
@@ -24,26 +69,26 @@ export function Footer({ clubs = [] }: { clubs?: Club[] }) {
             </ul>
           </nav>
         )}
-        <div className="flex flex-col items-center gap-6 border-t border-border pt-8 text-center">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 border-t border-border pt-8 sm:grid-cols-4">
+          {FOOTER_GROUPS.map((group) => (
+            <div key={group.title}>
+              <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted">{group.title}</p>
+              <ul className="space-y-2 text-sm font-medium text-muted">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} hrefLang={link.hrefLang} className="transition-colors hover:text-foreground">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+        <div className="mt-10 flex flex-col items-center gap-4 border-t border-border pt-8 text-center">
           <p className="text-base font-extrabold tracking-tight text-foreground">
             eredivisie<span className="text-accent">.tv</span>
           </p>
-          <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-muted">
-            {NAV_ITEMS.filter((item) => item.href !== '/').map((item) => (
-              <Link key={item.href} href={item.href} className="transition-colors hover:text-foreground">{item.label}</Link>
-            ))}
-            <Link href="/eredivisie-dit-weekend" className="transition-colors hover:text-foreground">Dit weekend</Link>
-            <Link href="/europees-voetbal" className="transition-colors hover:text-foreground">Europees voetbal</Link>
-            <Link href="/toppers" className="transition-colors hover:text-foreground">Toppers</Link>
-            <Link href="/restprogramma" className="transition-colors hover:text-foreground">Restprogramma</Link>
-            <Link href="/standcalculator" className="transition-colors hover:text-foreground">Standcalculator</Link>
-            <Link href="/gids" className="transition-colors hover:text-foreground">Eredivisie kijken</Link>
-            <Link href="/zender/espn-1" className="transition-colors hover:text-foreground">Zenders</Link>
-            <Link href="/widget-insluiten" className="transition-colors hover:text-foreground">Widget</Link>
-            <Link href="/vergelijk" className="transition-colors hover:text-foreground">Vergelijken</Link>
-            <Link href="/en" hrefLang="en" className="transition-colors hover:text-foreground">English</Link>
-            <Link href="/te-koop" className="transition-colors hover:text-foreground">Website te koop</Link>
-          </nav>
           <div className="space-y-1.5 text-xs text-muted-light">
             <p>Niet officieel gelieerd aan de Eredivisie. Uitzendinformatie kan wijzigen; raadpleeg je provider.</p>
             <p>Vragen, ideeën of interesse in overname: <a href={`mailto:${CONTACT_EMAIL}`} className="underline transition-colors hover:text-foreground">{CONTACT_EMAIL}</a></p>

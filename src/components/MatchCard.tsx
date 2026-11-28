@@ -7,7 +7,7 @@ const club = ({ id, slug, name, shortName, logo, color }: Club): Club => ({ id, 
 
 /**
  * Only the fields a card shows go to the browser: no events or city, and no
- * odds when they are switched off (club colours stay, for the stripe). A home
+ * odds when they are switched off (club colours stay, for the kit shirts). A home
  * page has dozens of cards, so this keeps the page payload small.
  */
 function forCard(m: Match): Match {

@@ -40,15 +40,3 @@ export function SiteNotices() {
 }
 
 /** Compact "Idee?" button for the header. */
-export function FeedbackButton() {
-  return (
-    <a
-      href={FEEDBACK_MAILTO}
-      title="Suggestie of idee? Mail naar hey@nickvelten.nl"
-      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-muted transition-colors hover:bg-accent-light hover:text-accent"
-    >
-      <LightbulbIcon />
-      <span className="hidden sm:inline">Idee?</span>
-    </a>
-  )
-}
