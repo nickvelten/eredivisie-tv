@@ -67,7 +67,7 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
                     </td>
                     <td className="px-1 py-1.5 text-center tabular-nums text-muted">{s.played}</td>
                     <td className="px-1 py-1.5 text-center tabular-nums text-muted">{diff > 0 ? `+${diff}` : diff}</td>
-                    <td className="py-1.5 pl-1 pr-4 text-right font-display text-base font-bold tabular-nums text-foreground">{s.points}</td>
+                    <td className="py-1.5 pl-1 pr-4 text-right font-display text-base font-bold leading-none tabular-nums text-foreground">{s.points}</td>
                   </tr>
                 )
               })}

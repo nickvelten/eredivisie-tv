@@ -121,7 +121,7 @@ export function Standings({
                     {entry.goalsFor - entry.goalsAgainst > 0 ? '+' : ''}
                     {entry.goalsFor - entry.goalsAgainst}
                   </td>
-                  <td className="px-3 py-3 text-center font-display text-xl font-bold tabular-nums text-foreground sm:px-4">{entry.points}</td>
+                  <td className="px-3 py-3 text-center font-display text-xl font-bold leading-none tabular-nums text-foreground sm:px-4">{entry.points}</td>
                   {showForm && (
                     <td className="px-4 py-3 hidden xl:table-cell">
                       {entry.form && entry.form.length > 0 && (
