@@ -31,6 +31,16 @@ const PAGES = [
   '/en/table',
   '/en/top-scorers',
   '/en/club/ajax',
+  '/en/today',
+  '/en/tomorrow',
+  '/en/this-weekend',
+  '/en/results',
+  '/en/matchday/1',
+  '/en/clubs',
+  '/en/stats',
+  '/en/table/home',
+  '/en/table/away',
+  '/en/table/form',
 ]
 
 for (const path of PAGES) {
@@ -118,6 +128,32 @@ test('English match page renders', async ({ page }) => {
   const res = await page.goto(match.href.replace('/wedstrijd/', '/en/match/'))
   expect(res?.status()).toBe(200)
   await expect(page.locator('h1')).toContainText(' vs ')
+})
+
+test('language switch goes to the twin page, or the other homepage', async ({ page }) => {
+  await page.goto('/stand/thuis')
+  await page.getByRole('navigation', { name: 'Taal' }).filter({ visible: true }).getByRole('link', { name: 'English' }).click()
+  await page.waitForURL(/\/en\/table\/home$/)
+  await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'Nederlands' }).click()
+  await page.waitForURL(/\/stand\/thuis$/)
+  await page.goto('/gids')
+  await expect(page.getByRole('navigation', { name: 'Taal' }).filter({ visible: true }).getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en')
+})
+
+test('English pages declare lang="en", Dutch pages lang="nl"', async ({ page }) => {
+  await page.goto('/en/table')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.goto('/stand')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
+})
+
+test('English player page mirrors the Dutch one', async ({ page }) => {
+  const index = await (await page.request.get('/api/zoek-index')).json()
+  const player = index.find((i: { type: string }) => i.type === 'speler')
+  const res = await page.goto(player.href.replace('/speler/', '/en/player/'))
+  expect(res?.status()).toBe(200)
+  await expect(page.locator('h1')).toHaveCount(1)
+  await expect(page.locator('link[rel="alternate"][hreflang="nl"]')).toHaveAttribute('href', `https://eredivisie.tv${player.href}`)
 })
 
 test.describe('English-speaking visitor', () => {

@@ -202,3 +202,23 @@ export async function playerSlugMap(): Promise<Map<string, string>> {
 }
 
 export const POSITION_GROUPS = POSITION_ORDER
+
+const POSITIONS_EN: Record<PlayerPosition, string> = {
+  Keeper: 'Goalkeeper',
+  Verdediger: 'Defender',
+  Middenvelder: 'Midfielder',
+  Aanvaller: 'Forward',
+  Speler: 'Player',
+}
+
+export function englishPosition(position: PlayerPosition): string {
+  return POSITIONS_EN[position]
+}
+
+// Nationalities are stored in Dutch; the first English name per Dutch name wins
+const COUNTRIES_EN = new Map<string, string>()
+for (const [en, nl] of Object.entries(COUNTRIES_NL)) if (!COUNTRIES_EN.has(nl)) COUNTRIES_EN.set(nl, en)
+
+export function englishNationality(nationality?: string): string | undefined {
+  return nationality ? COUNTRIES_EN.get(nationality) ?? nationality : undefined
+}

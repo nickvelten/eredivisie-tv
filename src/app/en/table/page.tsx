@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { EnShell } from '@/components/en/EnShell'
 import { EnTable } from '@/components/en/EnTable'
+import { EN_TABLE_TABS, EnTabs } from '@/components/en/EnTabs'
 import { fetchEredivisieData } from '@/lib/espn'
 import { enMetadata } from '@/lib/i18n'
 
@@ -18,7 +19,8 @@ export default async function EnTablePage() {
   const [leader, second] = data.standings
   return (
     <EnShell nlHref="/stand" active="/en/table">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie table {data.standingsSeason?.label ?? ''}</h1>
+      <EnTabs tabs={EN_TABLE_TABS} active="/en/table" label="Tables" />
+      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie table {data.standingsSeason?.label ?? ''}</h1>
       {leader && second && (
         <p className="mt-2 max-w-2xl text-sm text-muted">
           {leader.club.name} lead with {leader.points} points from {leader.played} matches,{' '}

@@ -9,6 +9,7 @@ import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { EredivisieData, Match, StandingEntry } from '@/data/types'
 import { PredictMatch, RoundPredictor } from '@/components/RoundPredictor'
 import { formatDutchDate, formatTime } from '@/lib/utils'
+import { languageAlternates } from '@/lib/i18n'
 
 type Params = { params: Promise<{ nr: string }> }
 
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     ? `Alle uitslagen van speelronde ${week.round} in de Eredivisie (${week.label}), met doelpuntenmakers per wedstrijd.`
     : `Het programma van speelronde ${week.round} in de Eredivisie (${week.label}): aftraptijden en op welke ESPN-zender elke wedstrijd te zien is.`
   const url = `${SITE_URL}/speelronde/${week.round}`
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES } }
+  return { title, description, alternates: { canonical: url, languages: languageAlternates(`/speelronde/${week.round}`, `/en/matchday/${week.round}`) }, openGraph: { title, description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES } }
 }
 
 function summary(matches: Match[]): string | null {

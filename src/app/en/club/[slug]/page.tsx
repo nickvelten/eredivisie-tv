@@ -6,7 +6,9 @@ import { EnShell } from '@/components/en/EnShell'
 import { EnMatchList } from '@/components/en/EnMatchList'
 import { EnTable } from '@/components/en/EnTable'
 import { fetchEredivisieData, findClubBySlug } from '@/lib/espn'
-import { enMetadata } from '@/lib/i18n'
+import { enMetadata, ordinal } from '@/lib/i18n'
+import { englishPosition, playersByClub } from '@/lib/players'
+import { PlayerAvatar } from '@/components/PlayerAvatar'
 import { FormResult } from '@/data/types'
 
 type Params = { params: Promise<{ slug: string }> }
@@ -43,6 +45,7 @@ export default async function EnClub({ params }: Params) {
   if (!result) notFound()
   const { club, data } = result
   if (club.slug !== slug) permanentRedirect(`/en/club/${club.slug}`)
+  const squad = await playersByClub(club.id)
 
   const own = data.allMatches.filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
   const upcoming = own.filter((m) => m.status !== 'finished').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5)
@@ -59,8 +62,7 @@ export default async function EnClub({ params }: Params) {
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{club.name}</h1>
           {entry && (
             <p className="text-sm text-muted">
-              {entry.position}
-              {['th', 'st', 'nd', 'rd'][entry.position % 100 > 10 && entry.position % 100 < 14 ? 0 : entry.position % 10 < 4 ? entry.position % 10 : 0]} in the Eredivisie · {entry.points} points from {entry.played} matches
+              {ordinal(entry.position)} in the Eredivisie · {entry.points} points from {entry.played} matches
             </p>
           )}
         </div>
@@ -92,6 +94,25 @@ export default async function EnClub({ params }: Params) {
           <p className="mt-3 text-sm">
             <Link href="/en/table" className="font-semibold text-accent hover:underline">Full table →</Link>
           </p>
+        </section>
+      )}
+      {squad.length > 0 && (
+        <section className="pt-8">
+          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Squad</h2>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {squad.map((p) => (
+              <li key={p.id}>
+                <Link href={`/en/player/${p.slug}`} className="flex items-center gap-3 rounded-xl bg-card px-3 py-2 shadow-sm ring-1 ring-border hover:ring-accent/40">
+                  <PlayerAvatar player={p} size={36} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-foreground">{p.name}</span>
+                    <span className="block text-xs text-muted">{englishPosition(p.position)}{p.stats.appearances > 0 ? ` · ${p.stats.appearances} apps · ${p.stats.goals} goals` : ''}</span>
+                  </span>
+                  {p.jersey && <span className="text-xs tabular-nums text-muted">#{p.jersey}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </EnShell>

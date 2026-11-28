@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { StandVariantPage, STAND_VARIANTS } from '@/components/StandVariantPage'
 import { SITE_URL } from '@/lib/structured-data'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
 
@@ -12,7 +13,7 @@ const url = `${SITE_URL}/stand/vorm`
 export const metadata: Metadata = {
   title,
   description: v.description,
-  alternates: { canonical: url },
+  alternates: { canonical: url, languages: languageAlternates('/stand/vorm', '/en/table/form') },
   openGraph: { title, description: v.description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
 }
 

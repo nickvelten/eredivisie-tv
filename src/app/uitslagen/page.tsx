@@ -5,6 +5,7 @@ import { RoundSchedule } from '@/components/RoundSchedule'
 import { fetchEredivisieData, seasonOptions } from '@/lib/espn'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
 import { SITE_URL } from '@/lib/structured-data'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
 
@@ -14,7 +15,7 @@ const description = 'Alle uitslagen van de Eredivisie per speelronde, met doelpu
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${SITE_URL}/uitslagen` },
+  alternates: { canonical: `${SITE_URL}/uitslagen`, languages: languageAlternates('/uitslagen', '/en/results') },
   openGraph: { title, description, url: `${SITE_URL}/uitslagen`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
 }
 

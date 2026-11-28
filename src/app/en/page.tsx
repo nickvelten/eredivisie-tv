@@ -10,8 +10,8 @@ import { amsterdamDate, amsterdamDayFromToday } from '@/lib/utils'
 export const revalidate = 300
 
 export const metadata: Metadata = enMetadata({
-  title: 'Eredivisie on TV today: fixtures, kickoff times and channels | Eredivisie.tv',
-  description: 'Which Eredivisie matches are on today? Kickoff times in Amsterdam and your own time zone, the ESPN channel, live scores, the table and top scorers.',
+  title: 'Eredivisie in English: fixtures, TV channels, table and results | Eredivisie.tv',
+  description: 'The Dutch Eredivisie in English: upcoming matches with kickoff times in your own time zone, the ESPN channel, live scores, results, the table and top scorers.',
   enPath: '/en',
   nlPath: '/',
 })
@@ -30,7 +30,7 @@ export default async function EnHome() {
 
   return (
     <EnShell nlHref="/" active="/en">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie on TV today</h1>
+      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie: fixtures, TV channels and table</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Every Eredivisie match is broadcast live by ESPN in the Netherlands. Times are shown in Amsterdam time, with your own time next to it when it differs.
       </p>
@@ -40,7 +40,8 @@ export default async function EnHome() {
         </h2>
         <EnMatchList matches={next} />
         <p className="mt-3 text-sm">
-          <Link href="/en/fixtures" className="font-semibold text-accent hover:underline">All fixtures →</Link>
+          <Link href="/en/fixtures" className="font-semibold text-accent hover:underline">All fixtures →</Link>{' '}
+          <Link href="/en/this-weekend" className="ml-3 font-semibold text-accent hover:underline">This weekend →</Link>
         </p>
       </section>
       {data.standings.length > 0 && (
@@ -56,6 +57,9 @@ export default async function EnHome() {
         <section className="pt-10">
           <h2 className="mb-4 text-2xl font-extrabold text-foreground">Latest results</h2>
           <EnMatchList matches={recent} />
+          <p className="mt-3 text-sm">
+            <Link href="/en/results" className="font-semibold text-accent hover:underline">All results →</Link>
+          </p>
         </section>
       )}
       <section className="pt-10">

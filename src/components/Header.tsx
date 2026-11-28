@@ -8,6 +8,7 @@ import { FavoriteClubLink } from './FavoriteClubLink'
 import { HeaderOffset } from './HeaderOffset'
 import { FeedbackButton } from './SiteNotices'
 import { SearchBox } from './SearchBox'
+import { LanguageSwitch } from './LanguageSwitch'
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Overzicht', href: '/' },
@@ -48,12 +49,19 @@ export function Header({ clubs = [] }: { clubs?: Club[] }) {
           <ClubMenu clubs={clubs} />
           <FeedbackButton />
           <ThemeToggle />
+          <div className="ml-1 hidden sm:block">
+            <LanguageSwitch />
+          </div>
         </div>
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-7xl items-center gap-1 px-2 sm:px-3">
           <FavoriteClubLink />
           <NavLinks items={NAV_ITEMS} />
+          {/* No room next to the brand on phones: the switch sits at the end of the menu row */}
+          <div className="shrink-0 py-1.5 pl-1 sm:hidden">
+            <LanguageSwitch />
+          </div>
         </div>
       </div>
       <HeaderOffset />

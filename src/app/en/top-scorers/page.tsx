@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { EnShell } from '@/components/en/EnShell'
 import { fetchEredivisieData } from '@/lib/espn'
 import { enMetadata } from '@/lib/i18n'
+import { playerSlugMap } from '@/lib/players'
 import { TopAssister, TopScorer } from '@/data/types'
 
 export const revalidate = 300
@@ -15,7 +16,7 @@ export const metadata: Metadata = enMetadata({
   nlPath: '/topscorers',
 })
 
-function Leaders({ title, rows, value, label }: { title: string; rows: Array<TopScorer | TopAssister>; value: (r: TopScorer | TopAssister) => number; label: string }) {
+function Leaders({ title, rows, value, label, slugs }: { title: string; rows: Array<TopScorer | TopAssister>; value: (r: TopScorer | TopAssister) => number; label: string; slugs: Map<string, string> }) {
   if (rows.length === 0) return null
   return (
     <section className="pt-8">
@@ -25,7 +26,11 @@ function Leaders({ title, rows, value, label }: { title: string; rows: Array<Top
           <li key={`${r.name}-${r.position}`} className="flex items-center gap-3 px-4 py-2.5 text-sm">
             <span className="w-6 tabular-nums text-muted">{r.position}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold text-foreground">{r.name}</span>
+              {r.playerId && slugs.get(r.playerId) ? (
+                <Link href={`/en/player/${slugs.get(r.playerId)}`} className="block truncate font-semibold text-foreground hover:text-accent">{r.name}</Link>
+              ) : (
+                <span className="block truncate font-semibold text-foreground">{r.name}</span>
+              )}
               {r.club && (
                 <Link href={`/en/club/${r.club.slug}`} className="flex items-center gap-1.5 text-xs text-muted hover:text-accent">
                   <Image src={r.club.logo} alt="" width={14} height={14} className="h-3.5 w-3.5 object-contain" />
@@ -45,7 +50,7 @@ function Leaders({ title, rows, value, label }: { title: string; rows: Array<Top
 }
 
 export default async function EnTopScorers() {
-  const data = await fetchEredivisieData()
+  const [data, slugs] = await Promise.all([fetchEredivisieData(), playerSlugMap()])
   const top = data.topScorers[0]
   return (
     <EnShell nlHref="/topscorers" active="/en/top-scorers">
@@ -55,8 +60,8 @@ export default async function EnTopScorers() {
           {top.name}{top.club ? ` (${top.club.name})` : ''} leads the scoring chart with {top.goals} goal{top.goals === 1 ? '' : 's'} in {top.matches} matches.
         </p>
       )}
-      <Leaders title="Goals" rows={data.topScorers} value={(r) => (r as TopScorer).goals} label="goals" />
-      <Leaders title="Assists" rows={data.topAssisters} value={(r) => (r as TopAssister).assists} label="ast" />
+      <Leaders title="Goals" rows={data.topScorers} value={(r) => (r as TopScorer).goals} label="goals" slugs={slugs} />
+      <Leaders title="Assists" rows={data.topAssisters} value={(r) => (r as TopAssister).assists} label="ast" slugs={slugs} />
     </EnShell>
   )
 }

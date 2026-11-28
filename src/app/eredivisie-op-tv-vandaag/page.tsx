@@ -10,6 +10,7 @@ import { ThreeDayGuide } from '@/components/ThreeDayGuide'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL, FaqItem } from '@/lib/structured-data'
 import { formatDutchDate, formatTime, isToday } from '@/lib/utils'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
 
@@ -20,7 +21,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-vandaag` },
+  alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-vandaag`, languages: languageAlternates('/eredivisie-op-tv-vandaag', '/en/today') },
   openGraph: { title, description, url: `${SITE_URL}/eredivisie-op-tv-vandaag`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv' },
 }
 

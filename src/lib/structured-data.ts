@@ -123,18 +123,18 @@ export function faqStructuredData(items: FaqItem[]) {
   }
 }
 
-export function playerStructuredData(player: Player) {
+export function playerStructuredData(player: Player, english?: { url: string; clubUrl: string; nationality?: string }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: player.name,
     givenName: player.firstName,
     familyName: player.lastName,
-    url: `${SITE_URL}/speler/${player.slug}`,
+    url: english?.url ?? `${SITE_URL}/speler/${player.slug}`,
     birthDate: player.dateOfBirth?.slice(0, 10),
-    nationality: player.nationality ? { '@type': 'Country', name: player.nationality } : undefined,
+    nationality: (english ? english.nationality : player.nationality) ? { '@type': 'Country', name: english ? english.nationality : player.nationality } : undefined,
     height: player.heightCm ? { '@type': 'QuantitativeValue', value: player.heightCm, unitCode: 'CMT' } : undefined,
-    jobTitle: 'Profvoetballer',
-    affiliation: { '@type': 'SportsTeam', name: player.club.name, url: `${SITE_URL}/club/${player.club.slug}` },
+    jobTitle: english ? 'Professional footballer' : 'Profvoetballer',
+    affiliation: { '@type': 'SportsTeam', name: player.club.name, url: english?.clubUrl ?? `${SITE_URL}/club/${player.club.slug}` },
   }
 }
