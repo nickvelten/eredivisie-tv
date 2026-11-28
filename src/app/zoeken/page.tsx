@@ -20,7 +20,7 @@ export default async function ZoekPage({ searchParams }: Props) {
 
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Zoeken', href: '/zoeken' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Zoeken</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Zoeken</h1>
       <form action="/zoeken" className="mt-4 flex gap-2">
         <input
           type="search"

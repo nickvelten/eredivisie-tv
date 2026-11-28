@@ -64,7 +64,7 @@ export default async function EnTableVariant({ params }: Params) {
   return (
     <EnShell nlHref={v.nl} active="/en/table">
       <EnTabs tabs={EN_TABLE_TABS} active={href} label="Tables" />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">{v.h1}</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{v.h1}</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {v.intro}
         {top && top.played > 0 && (

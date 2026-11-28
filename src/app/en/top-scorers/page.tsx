@@ -20,7 +20,7 @@ function Leaders({ title, rows, value, label, slugs }: { title: string; rows: Ar
   if (rows.length === 0) return null
   return (
     <section className="pt-8">
-      <h2 className="mb-4 text-2xl font-extrabold text-foreground">{title}</h2>
+      <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
       <ol className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
         {rows.slice(0, 15).map((r) => (
           <li key={`${r.name}-${r.position}`} className="flex items-center gap-3 px-4 py-2.5 text-sm">
@@ -54,7 +54,7 @@ export default async function EnTopScorers() {
   const top = data.topScorers[0]
   return (
     <EnShell nlHref="/topscorers" active="/en/top-scorers">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie top scorers {data.leadersSeason?.label ?? ''}</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie top scorers {data.leadersSeason?.label ?? ''}</h1>
       {top && (
         <p className="mt-2 max-w-2xl text-sm text-muted">
           {top.name}{top.club ? ` (${top.club.name})` : ''} leads the scoring chart with {top.goals} goal{top.goals === 1 ? '' : 's'} in {top.matches} matches.

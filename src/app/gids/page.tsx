@@ -23,7 +23,7 @@ export default async function GidsIndex() {
   const data = await fetchEredivisieData()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Gidsen', href: '/gids' }]}>
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie kijken</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie kijken</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">Alles over waar en hoe je de Eredivisie ziet.</p>
       <div className="grid gap-4 py-8 sm:grid-cols-2">
         {GUIDES.map((g) => (

@@ -28,7 +28,7 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
   return (
     <PageShell data={data} breadcrumbs={[{ label: competition.name, href: path }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcoming.slice(0, 10).flatMap(matchStructuredData)) }} />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">{competition.name} op TV</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{competition.name} op TV</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">{intro}</p>
 
       {upcoming.length > 0 ? (
@@ -48,7 +48,7 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
 
       {competition.standings.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Stand {competition.name}</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Stand {competition.name}</h2>
           <div className="overflow-x-auto rounded-xl bg-card shadow-sm ring-1 ring-border">
             <table className="w-full text-sm">
               <thead>
@@ -85,7 +85,7 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
 
       {played.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Laatste uitslagen</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Laatste uitslagen</h2>
           <MatchGrid>
             {played.map((m) => (
               <MatchCard key={m.id} match={m} link={false} showDate />

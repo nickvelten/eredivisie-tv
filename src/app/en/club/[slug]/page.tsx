@@ -59,7 +59,7 @@ export default async function EnClub({ params }: Params) {
       <div className="flex items-center gap-4 pt-6">
         <Image src={club.logo} alt="" width={64} height={64} className="h-16 w-16 object-contain" />
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{club.name}</h1>
+          <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{club.name}</h1>
           {entry && (
             <p className="text-sm text-muted">
               {ordinal(entry.position)} in the Eredivisie · {entry.points} points from {entry.played} matches
@@ -77,19 +77,19 @@ export default async function EnClub({ params }: Params) {
       )}
       {upcoming.length > 0 && (
         <section className="pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Upcoming matches</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Upcoming matches</h2>
           <EnMatchList matches={upcoming} />
         </section>
       )}
       {results.length > 0 && (
         <section className="pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Latest results</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Latest results</h2>
           <EnMatchList matches={results} />
         </section>
       )}
       {around.length > 0 && (
         <section className="pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">League position</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">League position</h2>
           <EnTable standings={data.standings} rows={around} highlight={club.id} />
           <p className="mt-3 text-sm">
             <Link href="/en/table" className="font-semibold text-accent hover:underline">Full table →</Link>
@@ -98,7 +98,7 @@ export default async function EnClub({ params }: Params) {
       )}
       {squad.length > 0 && (
         <section className="pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Squad</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Squad</h2>
           <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {squad.map((p) => (
               <li key={p.id}>

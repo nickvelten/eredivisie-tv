@@ -67,7 +67,7 @@ export function RoundSchedule({
     if (mode === 'results') return null
     return (
       <section id={sectionId} className="w-full py-10">
-        <h2 className="mb-4 text-2xl font-extrabold text-foreground">{title}</h2>
+        <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
         <div className="rounded-xl border border-dashed border-border bg-card/50 px-5 py-8 text-center">
           <p className="text-sm font-semibold text-foreground">Programma tijdelijk niet beschikbaar</p>
           <p className="mt-1 text-sm text-muted">De wedstrijddata van ESPN kon niet worden geladen. Probeer het over een paar minuten opnieuw.</p>
@@ -112,7 +112,7 @@ export function RoundSchedule({
           <span className="w-10" />
         )}
         <div className="min-w-0 text-center">
-          <h2 className="text-2xl font-extrabold text-foreground">{title}</h2>
+          <h2 className="text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
           <p className="truncate text-xs text-muted-light">
             {week.round ? (
               <Link href={`/speelronde/${week.round}`} className="font-semibold text-muted hover:text-accent">{roundLabel}</Link>

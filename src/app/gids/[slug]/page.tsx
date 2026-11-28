@@ -47,7 +47,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
     <PageShell data={data} breadcrumbs={[{ label: 'Gidsen', href: '/gids' }, { label: guide.h1, href: `/gids/${guide.slug}` }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
       <article className="max-w-2xl pt-4">
-        <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{guide.h1}</h1>
+        <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{guide.h1}</h1>
         <p className="mt-3 text-base text-muted">{guide.intro}</p>
         {guide.sections.map((s) => (
           <section key={s.heading} className="pt-6">

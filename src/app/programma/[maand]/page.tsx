@@ -86,7 +86,7 @@ export default async function MonthPage({ params }: Params) {
           </Link>
         ))}
       </nav>
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie programma {label}</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie programma {label}</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Alle Eredivisie-wedstrijden van {label} (seizoen {seasonYear}/{String(seasonYear + 1).slice(2)}) met aftraptijd en zender. Voor de komende speelrondes, zie het{' '}
         <Link href="/programma" className="font-semibold text-accent hover:underline">programma per speelronde</Link>.

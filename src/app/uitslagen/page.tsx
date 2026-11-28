@@ -25,7 +25,7 @@ export default async function UitslagenPage() {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Uitslagen', href: '/uitslagen' }]}>
       <SeasonSwitch options={options} active={options[0].year} basePath="/uitslagen" />
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie uitslagen</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie uitslagen</h1>
       <RoundSchedule matchweeks={data.matchweeks} mode="results" title="Laatste uitslagen" showIndex />
     </PageShell>
   )

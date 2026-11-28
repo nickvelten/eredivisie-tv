@@ -42,7 +42,7 @@ export function RoundPredictor({ round, matches }: { round: number; matches: Pre
 
   return (
     <section className="w-full pb-8">
-      <h2 className="mb-1 text-2xl font-extrabold text-foreground">Voorspel de speelronde</h2>
+      <h2 className="mb-1 text-3xl font-extrabold leading-tight text-foreground">Voorspel de speelronde</h2>
       <p className="mb-4 text-sm text-muted">
         Kies per wedstrijd 1 (thuis), X (gelijk) of 2 (uit). Je voorspelling blijft alleen in deze browser.
         {scored.length > 0 && <strong className="text-foreground"> Je score: {correct} van {scored.length} goed.</strong>}

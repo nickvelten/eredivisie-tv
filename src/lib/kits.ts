@@ -37,28 +37,43 @@ export const KITS: Record<string, Kit> = {
   'willem-ii': { pattern: 'stripes', colors: [RED, WHITE, '#003b8e'] },
 }
 
-/** CSS background for a kit, drawn left to right across the shirt. */
-export function kitBackground(slug: string, fallback?: string): string {
+export type KitBand = { color: string; from: number; to: number }
+
+/** A kit as vertical colour bands from left to right, in percent of the shirt width. */
+export function kitBands(slug: string, fallback?: string): KitBand[] {
   const kit = KITS[slug]
-  if (!kit) return fallback ? `#${fallback.replace('#', '')}` : 'var(--accent)'
+  if (!kit) return [{ color: fallback ? `#${fallback.replace('#', '')}` : '#c8102e', from: 0, to: 100 }]
   const [a, b] = kit.colors
   switch (kit.pattern) {
     case 'solid':
-      return a
+      return [{ color: a, from: 0, to: 100 }]
     case 'halves':
-      return `linear-gradient(90deg, ${a} 50%, ${b} 50%)`
+      return [
+        { color: a, from: 0, to: 50 },
+        { color: b, from: 50, to: 100 },
+      ]
     case 'band':
-      return `linear-gradient(90deg, ${a} 37%, ${b} 37% 63%, ${a} 63%)`
+      return [
+        { color: a, from: 0, to: 39 },
+        { color: b, from: 39, to: 61 },
+        { color: a, from: 61, to: 100 },
+      ]
     case 'sleeves':
-      return `linear-gradient(90deg, ${b} 24%, ${a} 24% 76%, ${b} 76%)`
+      return [
+        { color: b, from: 0, to: 25 },
+        { color: a, from: 25, to: 75 },
+        { color: b, from: 75, to: 100 },
+      ]
     case 'stripes': {
-      // Seven bands across the body so the pattern reads even at 18px
-      const n = 7
-      const stops = Array.from({ length: n }, (_, i) => {
-        const c = kit.colors[i % kit.colors.length]
-        return `${c} ${((i / n) * 100).toFixed(1)}% ${(((i + 1) / n) * 100).toFixed(1)}%`
-      })
-      return `linear-gradient(90deg, ${stops.join(', ')})`
+      // Stripes only on the body (25-75%); sleeves take the first colour.
+      // Five stripes keep the pattern readable at 18px.
+      const n = 5
+      const w = 50 / n
+      return [
+        { color: a, from: 0, to: 25 },
+        ...Array.from({ length: n }, (_, i) => ({ color: kit.colors[i % kit.colors.length], from: 25 + i * w, to: 25 + (i + 1) * w })),
+        { color: a, from: 75, to: 100 },
+      ]
     }
   }
 }

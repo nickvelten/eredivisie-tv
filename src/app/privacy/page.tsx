@@ -56,7 +56,7 @@ export default async function PrivacyPage() {
   const data = await fetchEredivisieData()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Privacy', href: '/privacy' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Privacy en cookies</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Privacy en cookies</h1>
       <p className="mt-2 text-sm text-muted">Laatst bijgewerkt: november 2026</p>
       <div className="max-w-2xl space-y-6 py-8">
         {SECTIONS.map((s) => (

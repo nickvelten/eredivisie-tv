@@ -65,7 +65,7 @@ export default async function CompareDuoPage({ params }: Params) {
       breadcrumbs={[{ label: 'Vergelijken', href: '/vergelijk' }, { label: `${a.name} vs ${b.name}`, href: `/vergelijk/${duo}` }]}
       sidebarOptions={{ highlightClubIds: [a.club.id, b.club.id] }}
     >
-      <h1 className="pt-6 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">
         {a.name} vs {b.name}
       </h1>
       <div className="mt-6 overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">

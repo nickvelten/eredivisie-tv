@@ -23,7 +23,7 @@ export default async function TeKoopPage() {
   const data = await fetchEredivisieData()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Te koop', href: '/te-koop' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie.tv is te koop</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie.tv is te koop</h1>
       <p className="mt-3 max-w-2xl text-sm text-muted sm:text-base">
         eredivisie.tv is een sterke domeinnaam met een werkende, goed geïndexeerde site erop. Interesse in overname?
         Stuur een bericht, dan vertel ik je graag meer over bezoekers en mogelijkheden.

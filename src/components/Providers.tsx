@@ -4,7 +4,7 @@ import { PRICES_CHECKED, providers } from '@/data/providers'
 export function Providers() {
   return (
     <section id="providers" className="w-full py-10">
-      <h2 className="mb-2 text-2xl font-extrabold text-foreground">Waar kijk je de Eredivisie?</h2>
+      <h2 className="mb-2 text-3xl font-extrabold leading-tight text-foreground">Waar kijk je de Eredivisie?</h2>
       <p className="mb-8 text-sm text-muted">
         ESPN zendt alle Eredivisie-wedstrijden uit. Een los ESPN-abonnement bestaat niet: je kijkt via je tv-provider,
         en online via de ESPN Watch-app of de app van je provider.

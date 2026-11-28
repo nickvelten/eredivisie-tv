@@ -30,12 +30,12 @@ export default async function EnHome() {
 
   return (
     <EnShell nlHref="/" active="/en">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie: fixtures, TV channels and table</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie: fixtures, TV channels and table</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Every Eredivisie match is broadcast live by ESPN in the Netherlands. Times are shown in Amsterdam time, with your own time next to it when it differs.
       </p>
       <section className="pt-8">
-        <h2 className="mb-4 text-2xl font-extrabold text-foreground">
+        <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">
           {todays.length > 0 ? 'Today' : next[0] ? `Next up · ${formatEnglishDate(next[0].date)}` : 'No upcoming matches'}
         </h2>
         <EnMatchList matches={next} />
@@ -46,7 +46,7 @@ export default async function EnHome() {
       </section>
       {data.standings.length > 0 && (
         <section className="pt-10">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Top of the table</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Top of the table</h2>
           <EnTable standings={data.standings} rows={data.standings.slice(0, 6)} />
           <p className="mt-3 text-sm">
             <Link href="/en/table" className="font-semibold text-accent hover:underline">Full table →</Link>
@@ -55,7 +55,7 @@ export default async function EnHome() {
       )}
       {recent.length > 0 && (
         <section className="pt-10">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Latest results</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Latest results</h2>
           <EnMatchList matches={recent} />
           <p className="mt-3 text-sm">
             <Link href="/en/results" className="font-semibold text-accent hover:underline">All results →</Link>

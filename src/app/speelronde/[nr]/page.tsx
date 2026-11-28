@@ -102,20 +102,20 @@ export default async function SpeelrondePage({ params }: Params) {
         {prev ? <Link href={`/speelronde/${prev}`} className="text-sm font-semibold text-muted hover:text-accent">← Ronde {prev}</Link> : <span />}
         {next ? <Link href={`/speelronde/${next}`} className="text-sm font-semibold text-muted hover:text-accent">Ronde {next} →</Link> : <span />}
       </div>
-      <h1 className="pt-2 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie speelronde {week.round}</h1>
+      <h1 className="pt-2 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie speelronde {week.round}</h1>
       <p className="mt-1 text-sm text-muted">{week.label}</p>
       {intro && <p className="mt-4 max-w-2xl text-sm text-foreground">{intro}</p>}
       {text && <p className="mt-4 max-w-2xl text-sm text-foreground">{text}</p>}
       {topper && (
         <section className="w-full pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">De topper</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">De topper</h2>
           <MatchGrid>
             <MatchCard match={topper} featured showDate />
           </MatchGrid>
         </section>
       )}
       <section className="w-full py-8">
-        <h2 className="mb-4 text-2xl font-extrabold text-foreground">Alle wedstrijden</h2>
+        <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Alle wedstrijden</h2>
         <MatchGrid>
           {sorted.map((m) => (
             <MatchCard key={m.id} match={m} showDate />

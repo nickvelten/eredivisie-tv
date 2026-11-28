@@ -21,12 +21,12 @@ export default async function EnFixtures() {
 
   return (
     <EnShell nlHref="/programma" active="/en/fixtures">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie fixtures</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie fixtures</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">The next rounds, with kickoff times in Amsterdam time and the expected ESPN channel.</p>
       {rounds.length === 0 && <p className="pt-8 text-sm text-muted">No upcoming fixtures right now.</p>}
       {rounds.map((w) => (
         <section key={w.number} className="pt-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">{w.round ? `Matchday ${w.round}` : 'Rescheduled matches'}</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{w.round ? `Matchday ${w.round}` : 'Rescheduled matches'}</h2>
           <EnMatchList matches={w.matches} />
         </section>
       ))}

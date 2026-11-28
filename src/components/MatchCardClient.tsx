@@ -61,15 +61,13 @@ function Team({ club, winner, large }: { club: Club; winner: boolean; large: boo
         height={size}
         className={large ? 'h-16 w-16' : 'h-12 w-12'}
       />
-      <span className="flex w-full min-w-0 items-center justify-center gap-1.5">
-        <KitShirt club={club} size={16} />
-        <span
-          className={`line-clamp-2 min-w-0 text-xs leading-tight sm:text-[13px] ${
-            winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/80'
-          }`}
-        >
-          {club.shortName}
-        </span>
+      {/* No kit shirt here: the large logo already identifies the club */}
+      <span
+        className={`line-clamp-2 w-full text-xs leading-tight sm:text-[13px] ${
+          winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/80'
+        }`}
+      >
+        {club.shortName}
       </span>
     </div>
   )

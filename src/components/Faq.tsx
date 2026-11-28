@@ -6,7 +6,7 @@ export function Faq({ title, items }: { title: string; items: FaqItem[] }) {
   return (
     <section className="w-full py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqStructuredData(items)) }} />
-      <h2 className="mb-4 text-2xl font-extrabold text-foreground">{title}</h2>
+      <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
       <div className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
         {items.map((f) => (
           <details key={f.question} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">

@@ -22,7 +22,7 @@ export default async function WidgetInsluitenPage() {
   const data = await fetchEredivisieData()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Widget', href: '/widget-insluiten' }]}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie-widget voor je website</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie-widget voor je website</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Laat je bezoekers zien welke Eredivisie-wedstrijden vandaag op TV zijn. De widget ververst zichzelf en is gratis te gebruiken. Plak
         deze code in je website:

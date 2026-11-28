@@ -192,7 +192,7 @@ export default async function ClubPage({ params }: Params) {
                 <p className="text-xs font-bold uppercase tracking-widest" style={{ color: theme.onHeroMuted }}>
                   Eredivisie {data.standingsSeason?.label ?? ''}
                 </p>
-                <h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">{club.name} op TV</h1>
+                <h1 className="mt-1 text-[2rem] font-extrabold leading-[1.05] sm:text-5xl">{club.name} op TV</h1>
                 {standing && (
                   <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" style={{ color: theme.onHeroMuted }}>
                     <Link href="/stand" className="hover:underline">
@@ -232,7 +232,7 @@ export default async function ClubPage({ params }: Params) {
         {nextMatch && (
           <section className="w-full py-8">
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <h2 className="text-2xl font-extrabold text-foreground">Eerstvolgende wedstrijd</h2>
+              <h2 className="text-3xl font-extrabold leading-tight text-foreground">Eerstvolgende wedstrijd</h2>
               {nextMatch.status === 'scheduled' && <KickoffCountdown date={nextMatch.date} />}
             </div>
             <MatchGrid>
@@ -243,7 +243,7 @@ export default async function ClubPage({ params }: Params) {
 
         {upcoming.length > 1 && (
           <section className="w-full py-8">
-            <h2 className="mb-4 text-2xl font-extrabold text-foreground">Programma</h2>
+            <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Programma</h2>
             <MatchGrid>
               {upcoming.slice(1).map((m) => (
                 <MatchCard key={m.id} match={m} showDate />
@@ -265,7 +265,7 @@ export default async function ClubPage({ params }: Params) {
 
         {played.length > 0 && (
           <section className="w-full py-8">
-            <h2 className="mb-4 text-2xl font-extrabold text-foreground">Uitslagen</h2>
+            <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Uitslagen</h2>
             <MatchGrid>
               {played.map((m) => (
                 <MatchCard key={m.id} match={m} showDate />
@@ -283,7 +283,7 @@ export default async function ClubPage({ params }: Params) {
         {squad.length > 0 && (
           <section className="w-full py-8">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-2xl font-extrabold text-foreground">Selectie {club.name}</h2>
+              <h2 className="text-3xl font-extrabold leading-tight text-foreground">Selectie {club.name}</h2>
               {topScorers.length > 0 && (
                 <p className="text-sm text-muted">
                   Topscorer:{' '}
@@ -317,7 +317,7 @@ export default async function ClubPage({ params }: Params) {
 
         {history.length > 0 && (
           <section className="w-full py-8">
-            <h2 className="mb-4 text-2xl font-extrabold text-foreground">{club.name} in vorige seizoenen</h2>
+            <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{club.name} in vorige seizoenen</h2>
             <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
               <table className="w-full text-sm">
                 <thead>
@@ -356,7 +356,7 @@ export default async function ClubPage({ params }: Params) {
         <Faq title={`Veelgestelde vragen over ${club.name}`} items={clubFaq(club, nextMatch, upcoming, standing?.position)} />
 
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">{club.name} tegen…</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{club.name} tegen…</h2>
           <ul className="flex flex-wrap gap-2">
             {rivals.map((r) => (
               <li key={r.id}>

@@ -72,7 +72,7 @@ export default async function EnMatchday({ params }: Params) {
         {prev ? <Link href={`/en/matchday/${prev}`} className="text-sm font-semibold text-muted hover:text-accent">← Matchday {prev}</Link> : <span />}
         {next ? <Link href={`/en/matchday/${next}`} className="text-sm font-semibold text-muted hover:text-accent">Matchday {next} →</Link> : <span />}
       </div>
-      <h1 className="pt-2 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie matchday {week.round}</h1>
+      <h1 className="pt-2 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie matchday {week.round}</h1>
       <p className="mt-1 text-sm text-muted">{dateRange(week)}</p>
       {open.length > 0 && (
         <p className="mt-4 max-w-2xl text-sm text-foreground">

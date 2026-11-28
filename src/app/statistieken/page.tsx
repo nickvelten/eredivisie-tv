@@ -44,7 +44,7 @@ export default async function StatistiekenPage() {
   const [data, players] = await Promise.all([fetchEredivisieData(), fetchAllPlayers()])
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Statistieken', href: '/statistieken' }]} sidebarOptions={{ hideScorers: true }}>
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie statistieken</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie statistieken</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Ranglijsten op basis van de spelersstatistieken van dit seizoen. Bekijk ook de{' '}
         <Link href="/topscorers" className="font-semibold text-accent hover:underline">topscorers</Link> of{' '}

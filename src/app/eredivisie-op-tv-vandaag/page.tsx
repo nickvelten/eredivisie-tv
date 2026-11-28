@@ -68,7 +68,7 @@ export default async function OpTvVandaagPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify((today.length > 0 ? today : []).flatMap(matchStructuredData)) }}
       />
       <DayTabs active="/eredivisie-op-tv-vandaag" />
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie op TV vandaag</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie op TV vandaag</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {today.length > 0
           ? `Vandaag ${today.length === 1 ? 'is er 1 Eredivisie-wedstrijd' : `zijn er ${today.length} Eredivisie-wedstrijden`} live op ESPN.`
@@ -84,7 +84,7 @@ export default async function OpTvVandaagPage() {
       </div>
       {europeToday.length > 0 && (
         <section className="w-full pt-6">
-          <h2 className="text-2xl font-extrabold text-foreground">Vandaag in Europa</h2>
+          <h2 className="text-3xl font-extrabold leading-tight text-foreground">Vandaag in Europa</h2>
           <p className="mt-1 text-sm text-muted">
             Nederlandse clubs in Europa zijn live op Ziggo Sport. <Link href="/europees-voetbal" className="font-semibold text-accent hover:underline">Al het Europese voetbal</Link>
           </p>

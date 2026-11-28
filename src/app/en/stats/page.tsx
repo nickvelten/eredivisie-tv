@@ -37,7 +37,7 @@ export default async function EnStats() {
   const players = await fetchAllPlayers()
   return (
     <EnShell nlHref="/statistieken" active="/en/stats">
-      <h1 className="pt-6 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie stats</h1>
+      <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie stats</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         Leaderboards from this season&apos;s player stats. See also the{' '}
         <Link href="/en/top-scorers" className="font-semibold text-accent hover:underline">top scorers</Link>.

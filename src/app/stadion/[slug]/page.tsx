@@ -50,7 +50,7 @@ export default async function StadionPage({ params }: Params) {
       <div className="flex items-center gap-4 pt-6">
         {club && <Image src={club.logo} alt={`Logo ${club.name}`} width={56} height={56} loading="eager" className="h-14 w-14 shrink-0" />}
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground">{stadium.name}</h1>
+          <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{stadium.name}</h1>
           <p className="mt-1 text-sm text-muted">
             {stadium.city && <>{stadium.city} · </>}
             Thuishaven van {club ? <Link href={`/club/${club.slug}`} className="font-semibold text-accent hover:underline">{club.name}</Link> : 'een Eredivisie-club'}
@@ -64,7 +64,7 @@ export default async function StadionPage({ params }: Params) {
       )}
       {upcoming.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Komende wedstrijden</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Komende wedstrijden</h2>
           <MatchGrid>
             {upcoming.map((m) => (
               <MatchCard key={m.id} match={m} showDate />
@@ -74,7 +74,7 @@ export default async function StadionPage({ params }: Params) {
       )}
       {played.length > 0 && (
         <section className="w-full py-8">
-          <h2 className="mb-4 text-2xl font-extrabold text-foreground">Gespeeld dit seizoen</h2>
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Gespeeld dit seizoen</h2>
           <MatchGrid>
             {played.map((m) => (
               <MatchCard key={m.id} match={m} showDate />

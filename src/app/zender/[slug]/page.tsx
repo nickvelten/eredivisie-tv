@@ -56,7 +56,7 @@ export default async function ZenderPage({ params }: { params: Promise<{ slug: s
           </Link>
         ))}
       </nav>
-      <h1 className="pt-4 text-3xl font-extrabold tracking-tight text-foreground">Eredivisie op {channel.name}</h1>
+      <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie op {channel.name}</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {channel.name} is {channel.blurb}.{' '}
         {next
