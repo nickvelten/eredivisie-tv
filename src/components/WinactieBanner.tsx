@@ -9,12 +9,14 @@ import { KitShirt } from './KitShirt'
  * resolves, links go to the Vercel URL of that project.
  */
 export const WINACTIE_URL = 'https://seizoenkaartwinnen.vercel.app'
+/** Off until seizoenkaartwinnen.nl is live (Nick, 28 nov 2026). Set to true to show the banners again. */
+export const WINACTIE_LIVE = false
 const ACTIE_END = Date.parse('2027-01-31T23:59:59+01:00')
 const actieLoopt = () => Date.now() <= ACTIE_END
 const SHOWCASE = ['ajax', 'psv', 'feyenoord', 'fc-twente']
 
 export function WinactieBanner({ club, place, compact = false }: { club?: Pick<Club, 'slug' | 'shortName' | 'color'>; place: string; compact?: boolean }) {
-  if (!actieLoopt()) return null
+  if (!WINACTIE_LIVE || !actieLoopt()) return null
   const params = new URLSearchParams({ utm_source: 'eredivisie.tv', utm_medium: 'banner', utm_campaign: place })
   if (club) params.set('club', club.slug)
   return (
