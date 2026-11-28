@@ -7,6 +7,7 @@ import { clubTheme } from '@/lib/color'
 import { ScrollReset } from '@/components/ScrollReset'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
 import { ConsentBanner, CONSENT_DEFAULT_SCRIPT } from '@/components/ConsentBanner'
+import { HtmlRoot } from '@/components/HtmlRoot'
 import './globals.css'
 
 const geistSans = Geist({
@@ -82,11 +83,7 @@ export default async function RootLayout({
   )
 
   return (
-    <html
-      lang="nl"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
+    <HtmlRoot className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: clubThemeScript(themes) }} />
         {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}
@@ -102,6 +99,6 @@ export default async function RootLayout({
           </>
         )}
       </body>
-    </html>
+    </HtmlRoot>
   )
 }

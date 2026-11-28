@@ -140,6 +140,13 @@ test('language switch goes to the twin page, or the other homepage', async ({ pa
   await expect(page.getByRole('navigation', { name: 'Taal' }).filter({ visible: true }).getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en')
 })
 
+test('English pages declare lang="en", Dutch pages lang="nl"', async ({ page }) => {
+  await page.goto('/en/table')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.goto('/stand')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'nl')
+})
+
 test('English player page mirrors the Dutch one', async ({ page }) => {
   const index = await (await page.request.get('/api/zoek-index')).json()
   const player = index.find((i: { type: string }) => i.type === 'speler')

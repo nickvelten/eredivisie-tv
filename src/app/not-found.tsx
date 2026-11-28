@@ -1,50 +1,54 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
-import { PageShell } from '@/components/PageShell'
-import { fetchEredivisieData } from '@/lib/espn'
+import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
 
 export const metadata: Metadata = {
   title: 'Pagina niet gevonden | Eredivisie.tv',
 }
 
-export default async function NotFound() {
-  const data = await fetchEredivisieData()
+// Next.js sends this root not-found with every page's payload, so it stays
+// light: no ESPN data, no live bar or sidebar. Just the header, a search box
+// and a few entry points.
+const POPULAR = [
+  { label: 'Op TV vandaag', href: '/eredivisie-op-tv-vandaag' },
+  { label: 'Programma', href: '/programma' },
+  { label: 'Stand', href: '/stand' },
+  { label: 'Alle clubs', href: '/clubs' },
+  { label: 'English', href: '/en' },
+]
+
+export default function NotFound() {
   return (
-    <PageShell data={data}>
-      <div className="flex flex-col items-center justify-center pb-10 pt-16 text-center">
-        <p className="text-xs font-bold uppercase tracking-widest text-accent">404</p>
-        <h1 className="mt-2 text-3xl font-extrabold text-foreground">Buitenspel</h1>
-        <p className="mt-2 max-w-md text-sm text-muted">Deze pagina bestaat niet of de wedstrijd staat niet meer in het programma. Zoek een club, speler of wedstrijd:</p>
-        <form action="/zoeken" className="mt-5 flex w-full max-w-md gap-2">
-          <input
-            type="search"
-            name="q"
-            placeholder="Bijvoorbeeld Ajax of Feyenoord"
-            aria-label="Zoekterm"
-            className="h-11 min-w-0 flex-1 rounded-lg bg-card px-4 text-sm text-foreground ring-1 ring-border outline-none focus:ring-2 focus:ring-accent"
-          />
-          <button type="submit" className="rounded-lg bg-accent px-5 text-sm font-bold text-white hover:bg-accent/90">Zoek</button>
-        </form>
-        <Link href="/" className="mt-4 text-sm font-semibold text-accent hover:underline">
-          Of ga naar het overzicht →
-        </Link>
-      </div>
-      {data.clubs.length > 0 && (
-        <nav aria-label="Clubs" className="pb-12">
-          <p className="mb-3 text-center text-xs font-bold uppercase tracking-widest text-muted">Naar een clubpagina</p>
-          <ul className="flex flex-wrap justify-center gap-2">
-            {data.clubs.map((club) => (
-              <li key={club.id}>
-                <Link href={`/club/${club.slug}`} className="inline-flex items-center gap-2 rounded-full bg-card py-1.5 pl-2 pr-3 text-sm font-semibold text-foreground shadow-sm ring-1 ring-border hover:text-accent">
-                  <Image src={club.logo} alt="" width={20} height={20} className="h-5 w-5" />
-                  {club.shortName}
+    <>
+      <Header />
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 sm:px-5">
+        <div className="flex flex-col items-center justify-center pb-16 pt-16 text-center">
+          <p className="text-xs font-bold uppercase tracking-widest text-accent">404</p>
+          <h1 className="mt-2 text-3xl font-extrabold text-foreground">Buitenspel</h1>
+          <p className="mt-2 max-w-md text-sm text-muted">Deze pagina bestaat niet of de wedstrijd staat niet meer in het programma. Zoek een club, speler of wedstrijd:</p>
+          <form action="/zoeken" className="mt-5 flex w-full max-w-md gap-2">
+            <input
+              type="search"
+              name="q"
+              placeholder="Bijvoorbeeld Ajax of Feyenoord"
+              aria-label="Zoekterm"
+              className="h-11 min-w-0 flex-1 rounded-lg bg-card px-4 text-sm text-foreground ring-1 ring-border outline-none focus:ring-2 focus:ring-accent"
+            />
+            <button type="submit" className="rounded-lg bg-accent px-5 text-sm font-bold text-white hover:bg-accent/90">Zoek</button>
+          </form>
+          <ul className="mt-6 flex flex-wrap justify-center gap-2">
+            {POPULAR.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-foreground shadow-sm ring-1 ring-border hover:text-accent">
+                  {l.label}
                 </Link>
               </li>
             ))}
           </ul>
-        </nav>
-      )}
-    </PageShell>
+        </div>
+      </main>
+      <Footer />
+    </>
   )
 }
