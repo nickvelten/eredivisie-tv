@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Barlow_Condensed, Geist } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { fetchEredivisieData } from '@/lib/espn'
 import { FAVORITE_COOKIE } from '@/lib/favorite-cookie'
@@ -15,8 +15,11 @@ const geistSans = Geist({
   subsets: ['latin'],
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+// Headings, scores and kickoff times. One weight keeps it to a single small
+// font file; heavier weights in the markup resolve to this face.
+const display = Barlow_Condensed({
+  variable: '--font-barlow',
+  weight: '700',
   subsets: ['latin'],
 })
 
@@ -83,7 +86,7 @@ export default async function RootLayout({
   )
 
   return (
-    <HtmlRoot className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <HtmlRoot className={`${geistSans.variable} ${display.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: clubThemeScript(themes) }} />
         {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}

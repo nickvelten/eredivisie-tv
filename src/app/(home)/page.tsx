@@ -42,8 +42,8 @@ export default async function Home() {
 
   return (
     <PageShell data={data}>
-        <div className="pt-8 sm:pt-10">
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
+        <div className="pt-6 sm:pt-10">
+          <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">
             Eredivisie op TV: wedstrijden, zenders en stand
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">
@@ -52,11 +52,12 @@ export default async function Home() {
             <Link href="/topscorers" className="font-semibold text-accent hover:underline">topscorers</Link>.
           </p>
         </div>
-        <MatchdayTicker matches={allMatches.filter((m) => isToday(m.date))} />
         <FavoriteNextMatch matches={favoriteCandidates(allMatches)} standings={standings} />
+        {/* The live or next match leads; the goal feed follows below it */}
         <TodayHighlight matches={allMatches} standings={standings} />
-        <RoundSchedule matchweeks={matchweeks} mode="upcoming" title="Programma" excludeIds={todayIds} />
-        <RoundSchedule matchweeks={matchweeks} mode="results" title="Uitslagen" />
+        <MatchdayTicker matches={allMatches.filter((m) => isToday(m.date))} />
+        <RoundSchedule matchweeks={matchweeks} mode="upcoming" title="Programma" excludeIds={todayIds} foldOnMobile />
+        <RoundSchedule matchweeks={matchweeks} mode="results" title="Uitslagen" foldOnMobile />
         <Providers />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organizationStructuredData(), websiteStructuredData()]) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcomingMatches) }} />

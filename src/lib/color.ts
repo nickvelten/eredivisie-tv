@@ -66,3 +66,24 @@ export function clubTheme(color?: string) {
     onHeroMuted: lum > 0.55 ? 'rgba(17,24,39,0.7)' : 'rgba(255,255,255,0.75)',
   }
 }
+
+/**
+ * A club colour as a thin accent (card stripe, table row bar): the light-mode
+ * value is darkened when it would vanish on white, the dark-mode value
+ * lightened when it would vanish on the dark cards.
+ */
+export function stripeColors(color?: string): { light: string; dark: string } | null {
+  const rgb = color ? hexToRgb(color) : null
+  if (!rgb) return null
+  const base = `#${color!.replace('#', '')}`
+  const light = luminance(base) > 0.75 ? darken(base, 0.35) : base
+  let dark = base
+  while (luminance(dark) < 0.12) dark = lighten(dark, 0.15)
+  return { light, dark }
+}
+
+/** Inline CSS variables for a .club-bar element (table rows). */
+export function clubBarStyle(color?: string): Record<string, string> | undefined {
+  const c = stripeColors(color)
+  return c ? { '--club': c.light, '--club-d': c.dark } : undefined
+}
