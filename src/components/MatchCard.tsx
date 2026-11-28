@@ -3,12 +3,12 @@ import { Club, Match } from '@/data/types'
 import { SHOW_ODDS } from '@/lib/betting'
 import { MatchCardClient } from './MatchCardClient'
 
-const club = ({ id, slug, name, shortName, logo }: Club): Club => ({ id, slug, name, shortName, logo })
+const club = ({ id, slug, name, shortName, logo, color }: Club): Club => ({ id, slug, name, shortName, logo, color })
 
 /**
- * Only the fields a card shows go to the browser: no events, city or club
- * colours, and no odds when they are switched off. A home page has dozens of
- * cards, so this keeps the page payload small.
+ * Only the fields a card shows go to the browser: no events or city, and no
+ * odds when they are switched off (club colours stay, for the stripe). A home
+ * page has dozens of cards, so this keeps the page payload small.
  */
 function forCard(m: Match): Match {
   return {
