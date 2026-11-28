@@ -96,3 +96,11 @@ export function amsterdamDayFromToday(offset: number): string {
   const d = new Date(Date.now() + offset * 86_400_000)
   return new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(d)
 }
+
+/** Amsterdam dates of this weekend (Fri to Sun), or the next one from Monday on. */
+export function weekendDays(): string[] {
+  const weekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short' }).format(new Date())
+  const index = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(weekday)
+  const toFriday = index <= 4 ? 4 - index : -(index - 4)
+  return [0, 1, 2].map((i) => amsterdamDayFromToday(toFriday + i))
+}

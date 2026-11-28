@@ -2,6 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ReactNode } from 'react'
 import { EN_NAV } from '@/lib/i18n'
+import { LanguageSwitch } from '../LanguageSwitch'
+import { ThemeToggle } from '../ThemeToggle'
 
 /** Chrome for the English edition: a lean header, English footer, no betting and no Dutch-only widgets. */
 export function EnShell({ nlHref, active, children }: { nlHref: string; active?: string; children: ReactNode }) {
@@ -15,11 +17,12 @@ export function EnShell({ nlHref, active, children }: { nlHref: string; active?:
               eredivisie<span className="text-accent">.tv</span>
             </span>
           </Link>
-          <Link href={nlHref} hrefLang="nl" className="rounded-full px-3 py-1.5 text-sm font-semibold text-muted ring-1 ring-border hover:text-accent">
-            Nederlands
-          </Link>
+          <div className="flex items-center gap-1">
+            <ThemeToggle english />
+            <LanguageSwitch />
+          </div>
         </div>
-        <nav aria-label="Main" className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 pb-2 sm:px-4">
+        <nav aria-label="Main" className="no-scrollbar mx-auto flex max-w-5xl gap-1 overflow-x-auto px-3 pb-2 sm:px-4">
           {EN_NAV.map((item) => (
             <Link
               key={item.href}

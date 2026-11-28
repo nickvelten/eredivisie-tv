@@ -2,16 +2,38 @@ import type { Metadata } from 'next'
 import { SITE_URL } from './structured-data'
 
 /**
- * The English edition covers six page types. Each maps one-to-one to a Dutch
- * page, which drives hreflang, the language switch and the "View in English" hint.
+ * The English edition covers the data pages (matches, clubs, players, tables,
+ * results). Each maps one-to-one to a Dutch page, which drives hreflang, the
+ * language switch and the "View in English" hint. Dutch-only content (guides,
+ * channel and provider pages, prices, widget) has no English twin.
  */
-const PAIRS: Array<[RegExp, (m: RegExpMatchArray) => string, RegExp, (m: RegExpMatchArray) => string]> = [
-  [/^\/$/, () => '/en', /^\/en\/?$/, () => '/'],
-  [/^\/programma\/?$/, () => '/en/fixtures', /^\/en\/fixtures\/?$/, () => '/programma'],
-  [/^\/stand\/?$/, () => '/en/table', /^\/en\/table\/?$/, () => '/stand'],
-  [/^\/topscorers\/?$/, () => '/en/top-scorers', /^\/en\/top-scorers\/?$/, () => '/topscorers'],
-  [/^\/club\/([^/]+)\/?$/, (m) => `/en/club/${m[1]}`, /^\/en\/club\/([^/]+)\/?$/, (m) => `/club/${m[1]}`],
-  [/^\/wedstrijd\/([^/]+)\/?$/, (m) => `/en/match/${m[1]}`, /^\/en\/match\/([^/]+)\/?$/, (m) => `/wedstrijd/${m[1]}`],
+type Pair = [RegExp, (m: RegExpMatchArray) => string, RegExp, (m: RegExpMatchArray) => string]
+const fixed = (nl: string, en: string): Pair => [new RegExp(`^${nl.replace(/\//g, '\\/')}\\/?$`), () => en, new RegExp(`^${en.replace(/\//g, '\\/')}\\/?$`), () => nl]
+const param = (nl: string, en: string, seg = '[^/]+'): Pair => [
+  new RegExp(`^${nl.replace(/\//g, '\\/')}\\/(${seg})\\/?$`),
+  (m) => `${en}/${m[1]}`,
+  new RegExp(`^${en.replace(/\//g, '\\/')}\\/(${seg})\\/?$`),
+  (m) => `${nl}/${m[1]}`,
+]
+
+const PAIRS: Pair[] = [
+  fixed('/', '/en'),
+  fixed('/eredivisie-op-tv-vandaag', '/en/today'),
+  fixed('/eredivisie-op-tv-morgen', '/en/tomorrow'),
+  fixed('/eredivisie-dit-weekend', '/en/this-weekend'),
+  fixed('/programma', '/en/fixtures'),
+  fixed('/uitslagen', '/en/results'),
+  fixed('/stand', '/en/table'),
+  fixed('/stand/thuis', '/en/table/home'),
+  fixed('/stand/uit', '/en/table/away'),
+  fixed('/stand/vorm', '/en/table/form'),
+  fixed('/topscorers', '/en/top-scorers'),
+  fixed('/statistieken', '/en/stats'),
+  fixed('/clubs', '/en/clubs'),
+  param('/club', '/en/club'),
+  param('/wedstrijd', '/en/match'),
+  param('/speler', '/en/player'),
+  param('/speelronde', '/en/matchday', '\\d+'),
 ]
 
 export function enPathFor(nlPath: string): string | null {
@@ -50,10 +72,25 @@ export function formatAmsTime(dateStr: string): string {
 
 export const EN_NAV = [
   { label: 'Home', href: '/en' },
+  { label: 'On TV today', href: '/en/today' },
   { label: 'Fixtures', href: '/en/fixtures' },
+  { label: 'Results', href: '/en/results' },
   { label: 'Table', href: '/en/table' },
   { label: 'Top scorers', href: '/en/top-scorers' },
+  { label: 'Stats', href: '/en/stats' },
+  { label: 'Clubs', href: '/en/clubs' },
 ]
+
+/** "1st", "2nd", "3rd", "11th" */
+export function ordinal(n: number): string {
+  const s = n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
+  return `${n}${s}`
+}
+
+/** "1 goal", "2 goals" */
+export function plural(n: number, word: string, many = `${word}s`): string {
+  return `${n} ${n === 1 ? word : many}`
+}
 
 /** Metadata for an English page and its Dutch twin. */
 export function enMetadata({ title, description, enPath, nlPath }: { title: string; description: string; enPath: string; nlPath: string }): Metadata {

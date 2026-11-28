@@ -12,6 +12,7 @@ import { playerStructuredData, SITE_URL } from '@/lib/structured-data'
 import { clubTheme } from '@/lib/color'
 import { ComparePicker } from '@/components/ComparePicker'
 import { Player } from '@/data/types'
+import { languageAlternates } from '@/lib/i18n'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: languageAlternates(`/speler/${player.slug}`, `/en/player/${player.slug}`) },
     // Players without a minute this season stay out of the index until their debut
     robots: player.stats.appearances > 0 ? undefined : { index: false, follow: true },
     openGraph: { title, description, url, type: 'profile', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: player.headshot ? [player.headshot] : undefined },

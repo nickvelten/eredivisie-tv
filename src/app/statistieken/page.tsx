@@ -7,6 +7,7 @@ import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { Player, PlayerStats } from '@/data/types'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 3600
 
@@ -17,7 +18,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${SITE_URL}/statistieken` },
+  alternates: { canonical: `${SITE_URL}/statistieken`, languages: languageAlternates('/statistieken', '/en/stats') },
   openGraph: { title, description, url: `${SITE_URL}/statistieken`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
 }
 

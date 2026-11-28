@@ -6,6 +6,7 @@ import { PageShell } from '@/components/PageShell'
 import { fetchEredivisieData } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 import { formatShortDate, formatTime } from '@/lib/utils'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
 
@@ -15,7 +16,7 @@ const description = 'De 18 clubs van de Eredivisie. Kies je club en zie wanneer 
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${SITE_URL}/clubs` },
+  alternates: { canonical: `${SITE_URL}/clubs`, languages: languageAlternates('/clubs', '/en/clubs') },
   openGraph: { title, description, url: `${SITE_URL}/clubs`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
 }
 

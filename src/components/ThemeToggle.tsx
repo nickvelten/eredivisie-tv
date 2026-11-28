@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 
-export function ThemeToggle() {
+export function ThemeToggle({ english = false }: { english?: boolean }) {
   const [dark, setDark] = useState(false)
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      aria-label={dark ? 'Schakel naar licht thema' : 'Schakel naar donker thema'}
+      aria-label={english ? (dark ? 'Switch to light theme' : 'Switch to dark theme') : dark ? 'Schakel naar licht thema' : 'Schakel naar donker thema'}
       className="rounded-lg p-2 text-muted transition-colors hover:bg-accent-light hover:text-accent"
     >
       {dark ? (

@@ -7,7 +7,8 @@ import { DayTabs } from '@/components/DayTabs'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
-import { amsterdamDate, amsterdamDayFromToday, formatDutchDate, formatTime } from '@/lib/utils'
+import { amsterdamDate, formatDutchDate, formatTime, weekendDays } from '@/lib/utils'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
 
@@ -17,16 +18,8 @@ const description = 'Welke Eredivisie-wedstrijden zijn er dit weekend? Van vrijd
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${SITE_URL}/eredivisie-dit-weekend` },
+  alternates: { canonical: `${SITE_URL}/eredivisie-dit-weekend`, languages: languageAlternates('/eredivisie-dit-weekend', '/en/this-weekend') },
   openGraph: { title, description, url: `${SITE_URL}/eredivisie-dit-weekend`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
-}
-
-/** Amsterdam dates of this weekend (Fri to Sun), or the next one from Monday on. */
-function weekendDays(): string[] {
-  const weekday = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Amsterdam', weekday: 'short' }).format(new Date())
-  const index = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(weekday)
-  const toFriday = index <= 4 ? 4 - index : -(index - 4)
-  return [0, 1, 2].map((i) => amsterdamDayFromToday(toFriday + i))
 }
 
 export default async function DitWeekendPage() {

@@ -8,6 +8,7 @@ import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { amsterdamDate, amsterdamDayFromToday, formatDutchDate, formatTime } from '@/lib/utils'
+import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
 
@@ -17,7 +18,7 @@ const description = 'Welke Eredivisie-wedstrijden zijn morgen op TV? Aftraptijde
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-morgen` },
+  alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-morgen`, languages: languageAlternates('/eredivisie-op-tv-morgen', '/en/tomorrow') },
   openGraph: { title, description, url: `${SITE_URL}/eredivisie-op-tv-morgen`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
 }
 
