@@ -33,6 +33,8 @@ export function Footer({ clubs = [] }: { clubs?: Club[] }) {
               <Link key={item.href} href={item.href} className="transition-colors hover:text-foreground">{item.label}</Link>
             ))}
             <Link href="/eredivisie-dit-weekend" className="transition-colors hover:text-foreground">Dit weekend</Link>
+            <Link href="/europees-voetbal" className="transition-colors hover:text-foreground">Europees voetbal</Link>
+            <Link href="/toppers" className="transition-colors hover:text-foreground">Toppers</Link>
             <Link href="/restprogramma" className="transition-colors hover:text-foreground">Restprogramma</Link>
             <Link href="/standcalculator" className="transition-colors hover:text-foreground">Standcalculator</Link>
             <Link href="/gids" className="transition-colors hover:text-foreground">Eredivisie kijken</Link>
