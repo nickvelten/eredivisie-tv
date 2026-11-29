@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Barlow_Condensed, Geist } from 'next/font/google'
+import { Barlow_Condensed, Barlow_Semi_Condensed, Geist } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
 import { fetchEredivisieData } from '@/lib/espn'
 import { FAVORITE_COOKIE } from '@/lib/favorite-cookie'
@@ -19,6 +19,14 @@ const geistSans = Geist({
 // font file; heavier weights in the markup resolve to this face.
 const display = Barlow_Condensed({
   variable: '--font-barlow',
+  weight: '700',
+  subsets: ['latin'],
+})
+
+// Section headings: the semi-condensed cut of the same family. Wider letters
+// read larger at heading sizes than the condensed face used for scores.
+const heading = Barlow_Semi_Condensed({
+  variable: '--font-barlow-semi',
   weight: '700',
   subsets: ['latin'],
 })
@@ -86,7 +94,7 @@ export default async function RootLayout({
   )
 
   return (
-    <HtmlRoot className={`${geistSans.variable} ${display.variable} h-full antialiased`}>
+    <HtmlRoot className={`${geistSans.variable} ${display.variable} ${heading.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: clubThemeScript(themes) }} />
         {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}

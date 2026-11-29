@@ -30,7 +30,7 @@ export default async function WidgetInsluitenPage() {
       <pre className="mt-4 overflow-x-auto rounded-xl bg-foreground/5 p-4 text-xs text-foreground ring-1 ring-border">
         <code>{SNIPPET}</code>
       </pre>
-      <h2 className="mb-3 mt-8 text-lg font-extrabold text-foreground">Voorbeeld</h2>
+      <h2 className="mb-3 mt-8 text-2xl font-extrabold leading-tight text-foreground">Voorbeeld</h2>
       <iframe src="/widget/vandaag" title="Eredivisie op TV vandaag" width={320} height={300} className="rounded-xl ring-1 ring-border" loading="lazy" />
       <div className="pb-10" />
     </PageShell>

@@ -23,7 +23,7 @@ export function Providers() {
                 <span className="flex h-10 w-[88px] shrink-0 items-center justify-center rounded-lg bg-white p-1.5 ring-1 ring-border">
                   <Image src={provider.logo} alt={provider.name} width={80} height={28} className="max-h-7 w-auto max-w-full" />
                 </span>
-                <h3 className="text-base font-bold text-foreground">{provider.name}</h3>
+                <h3 className="text-xl font-bold leading-tight text-foreground">{provider.name}</h3>
               </div>
               <p className="text-sm text-muted">{provider.description}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">

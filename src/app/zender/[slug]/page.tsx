@@ -69,7 +69,7 @@ export default async function ZenderPage({ params }: { params: Promise<{ slug: s
       </p>
       {days.map(([day, list]) => (
         <section key={day} className="w-full py-6">
-          <h2 className="mb-4 text-xl font-extrabold text-foreground">{formatDutchDate(list[0].date)}</h2>
+          <h2 className="mb-4 text-2xl font-extrabold leading-tight text-foreground">{formatDutchDate(list[0].date)}</h2>
           <MatchGrid>
             {list.map((m) => (
               <MatchCard key={m.id} match={m} />

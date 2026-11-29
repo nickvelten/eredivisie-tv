@@ -28,12 +28,12 @@ export default async function GidsIndex() {
       <div className="grid gap-4 py-8 sm:grid-cols-2">
         {GUIDES.map((g) => (
           <Link key={g.slug} href={`/gids/${g.slug}`} className="rounded-xl bg-card p-5 shadow-sm ring-1 ring-border transition-all hover:shadow-md hover:ring-accent/20">
-            <h2 className="text-base font-bold text-foreground">{g.h1}</h2>
+            <h2 className="text-xl font-bold leading-tight text-foreground">{g.h1}</h2>
             <p className="mt-1 text-sm text-muted">{g.intro}</p>
           </Link>
         ))}
       </div>
-      <h2 className="text-xl font-extrabold text-foreground">Zenders</h2>
+      <h2 className="text-2xl font-extrabold leading-tight text-foreground">Zenders</h2>
       <div className="flex flex-wrap gap-2 py-4 pb-8">
         {CHANNELS.map((c) => (
           <Link key={c.slug} href={`/zender/${c.slug}`} className="rounded-full bg-card px-3 py-1.5 text-sm font-semibold text-foreground ring-1 ring-border hover:ring-accent/40">

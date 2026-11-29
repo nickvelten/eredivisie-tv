@@ -61,7 +61,7 @@ export default async function PrivacyPage() {
       <div className="max-w-2xl space-y-6 py-8">
         {SECTIONS.map((s) => (
           <section key={s.title}>
-            <h2 className="text-lg font-extrabold text-foreground">{s.title}</h2>
+            <h2 className="text-2xl font-extrabold leading-tight text-foreground">{s.title}</h2>
             {s.body.map((p) => (
               <p key={p} className="mt-2 text-sm leading-relaxed text-muted">{p}</p>
             ))}
