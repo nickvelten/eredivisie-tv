@@ -51,7 +51,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         <p className="mt-3 text-base text-muted">{guide.intro}</p>
         {guide.sections.map((s) => (
           <section key={s.heading} className="pt-6">
-            <h2 className="text-xl font-extrabold text-foreground">{s.heading}</h2>
+            <h2 className="text-2xl font-extrabold leading-tight text-foreground">{s.heading}</h2>
             {s.paragraphs.map((p) => (
               <p key={p} className="mt-2 text-sm leading-relaxed text-foreground/90">{p}</p>
             ))}
@@ -61,7 +61,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
       {guide.providerTable && <Providers />}
       <Faq title="Veelgestelde vragen" items={guide.faq} />
       <section className="pb-8">
-        <h2 className="mb-3 text-lg font-extrabold text-foreground">Meer gidsen</h2>
+        <h2 className="mb-3 text-2xl font-extrabold leading-tight text-foreground">Meer gidsen</h2>
         <ul className="space-y-1 text-sm">
           {others.map((g) => (
             <li key={g.slug}>

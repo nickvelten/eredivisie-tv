@@ -34,7 +34,7 @@ export default async function VergelijkPage() {
       <ComparePicker />
       {pairs.length > 0 && (
         <section className="py-8">
-          <h2 className="mb-3 text-lg font-extrabold text-foreground">Populaire vergelijkingen</h2>
+          <h2 className="mb-3 text-2xl font-extrabold leading-tight text-foreground">Populaire vergelijkingen</h2>
           <ul className="flex flex-wrap gap-2">
             {pairs.map(([a, b]) => (
               <li key={`${a.id}-${b.id}`}>

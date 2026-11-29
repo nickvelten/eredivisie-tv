@@ -34,7 +34,7 @@ export async function EnDayPage({ days, title, when, enPath, nlPath }: { days: s
         <EnMatchList matches={matches.length > 0 ? matches : next ? [next] : []} />
       </div>
       <section className="pt-10">
-        <h2 className="mb-2 text-xl font-extrabold text-foreground">Where to watch</h2>
+        <h2 className="mb-2 text-2xl font-extrabold leading-tight text-foreground">Where to watch</h2>
         <p className="max-w-2xl text-sm text-muted">
           In the Netherlands every Eredivisie match is on ESPN 1 to 4, through TV providers such as Ziggo, KPN, Odido and Canal Digitaal, and online in the ESPN Watch app. The channel per match is our expectation until ESPN confirms it.
           Outside the Netherlands, rights differ per country; check your local sports broadcaster.

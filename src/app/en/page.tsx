@@ -63,7 +63,7 @@ export default async function EnHome() {
         </section>
       )}
       <section className="pt-10">
-        <h2 className="mb-2 text-xl font-extrabold text-foreground">How to watch the Eredivisie</h2>
+        <h2 className="mb-2 text-2xl font-extrabold leading-tight text-foreground">How to watch the Eredivisie</h2>
         <p className="max-w-2xl text-sm text-muted">
           In the Netherlands, ESPN shows every match on ESPN 1 to 4, available through TV providers such as Ziggo, KPN, Odido and Canal Digitaal, and online in the ESPN Watch app.
           Abroad, broadcasters differ per country. Within the EU, Dutch subscribers can keep using their streaming apps while travelling.

@@ -32,7 +32,7 @@ export function MatchdayTicker({ matches }: { matches: Match[] }) {
     <section aria-label="Wedstrijddag" className="w-full pb-4 sm:pb-6">
       <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
-          <h2 className="flex items-center gap-2 text-base font-extrabold text-foreground">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold leading-tight text-foreground">
             {liveCount > 0 && <span className="h-2 w-2 animate-pulse rounded-full bg-accent motion-reduce:animate-none" />}
             Wedstrijddag
           </h2>

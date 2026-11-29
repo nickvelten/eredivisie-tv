@@ -165,8 +165,8 @@ function RecentResults({ club, matches, current }: { club: Club; matches: Match[
   if (recent.length === 0) return null
   return (
     <div>
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-extrabold text-foreground">
-        <Image src={club.logo} alt="" width={18} height={18} className="h-[18px] w-[18px]" />
+      <h3 className="mb-3 flex items-center gap-2.5 text-2xl font-extrabold leading-tight text-foreground">
+        <Image src={club.logo} alt="" width={28} height={28} className="h-7 w-7" />
         Laatste duels {club.shortName}
       </h3>
       <ul className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">

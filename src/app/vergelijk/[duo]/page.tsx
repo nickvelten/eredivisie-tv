@@ -97,7 +97,7 @@ export default async function CompareDuoPage({ params }: Params) {
         })}
       </div>
       <section className="py-8">
-        <h2 className="mb-3 text-lg font-extrabold text-foreground">Andere spelers vergelijken</h2>
+        <h2 className="mb-3 text-2xl font-extrabold leading-tight text-foreground">Andere spelers vergelijken</h2>
         <ComparePicker initialA={a.name} />
       </section>
     </PageShell>
