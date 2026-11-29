@@ -9,8 +9,11 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    // The giveaway moves to seizoenkaartwinnen.nl; until that site is live, old links go to the home page
-    return [{ source: '/winactie/:path*', destination: '/', permanent: false }]
+    // The giveaway lives on seizoenkaartwinnen.nl now
+    return [
+      { source: '/winactie', destination: 'https://seizoenkaartwinnen.nl/', permanent: true },
+      { source: '/winactie/:path*', destination: 'https://seizoenkaartwinnen.nl/:path*', permanent: true },
+    ]
   },
 };
 

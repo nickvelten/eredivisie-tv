@@ -10,7 +10,7 @@ import { track } from '@/lib/analytics'
  */
 export const WINACTIE_URL = 'https://seizoenkaartwinnen.nl'
 /** Off until seizoenkaartwinnen.nl is live (Nick, 28 nov 2026). Set to true to show the banners again. */
-export const WINACTIE_LIVE = false
+export const WINACTIE_LIVE = true
 const ACTIE_END = Date.parse('2027-06-30T23:59:59+02:00')
 const actieLoopt = () => Date.now() <= ACTIE_END
 
