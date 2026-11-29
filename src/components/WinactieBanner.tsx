@@ -5,13 +5,12 @@ import { track } from '@/lib/analytics'
 import { KitShirt } from './KitShirt'
 
 /**
- * Promo for the giveaway on its own site. Until seizoenkaartwinnen.nl
- * resolves, links go to the Vercel URL of that project.
+ * Promo for the giveaway on its own site, seizoenkaartwinnen.nl.
  */
-export const WINACTIE_URL = 'https://seizoenkaartwinnen.vercel.app'
+export const WINACTIE_URL = 'https://seizoenkaartwinnen.nl'
 /** Off until seizoenkaartwinnen.nl is live (Nick, 28 nov 2026). Set to true to show the banners again. */
 export const WINACTIE_LIVE = false
-const ACTIE_END = Date.parse('2027-01-31T23:59:59+01:00')
+const ACTIE_END = Date.parse('2027-06-30T23:59:59+02:00')
 const actieLoopt = () => Date.now() <= ACTIE_END
 const SHOWCASE = ['ajax', 'psv', 'feyenoord', 'fc-twente']
 
@@ -44,7 +43,7 @@ export function WinactieBanner({ club, place, compact = false }: { club?: Pick<C
         <span className={`block font-extrabold leading-tight ${compact ? 'text-lg' : 'text-xl sm:text-2xl'}`}>
           Win een seizoenkaart {club ? `van ${club.shortName}` : 'van je club'}
         </span>
-        <span className="mt-0.5 block text-xs text-[#0f241b]/70">Seizoen 2027/2028, t.w.v. max €750. Tot en met 31 januari 2027.</span>
+        <span className="mt-0.5 block text-xs text-[#0f241b]/70">Seizoen 2027/2028, t.w.v. max €750. Tot en met 30 juni 2027.</span>
       </span>
       <span className="relative hidden shrink-0 rounded-xl bg-[#ff5420] px-4 py-2.5 text-sm font-extrabold text-white sm:block">Doe mee →</span>
     </a>
