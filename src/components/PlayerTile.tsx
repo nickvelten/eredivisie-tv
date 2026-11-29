@@ -3,12 +3,16 @@ import { Player } from '@/data/types'
 import { PlayerAvatar } from './PlayerAvatar'
 
 /** Compact player row for squads: shirt number, photo, name and key stats. */
-export function PlayerTile({ player, showClub = false }: { player: Player; showClub?: boolean }) {
+export function PlayerTile({ player, showClub = false, detail: custom }: { player: Player; showClub?: boolean; detail?: string }) {
   const { stats } = player
+  const ga = `${stats.goals} goal${stats.goals === 1 ? '' : 's'} · ${stats.assists} assist${stats.assists === 1 ? '' : 's'}`
   const detail =
-    player.position === 'Keeper'
+    custom ??
+    (player.position === 'Keeper'
       ? `${stats.appearances} wed. · ${stats.saves} reddingen`
-      : `${stats.appearances} wed. · ${stats.goals} goals · ${stats.assists} assists`
+      : player.position === 'Verdediger'
+        ? `${stats.appearances} wed.${stats.goals || stats.assists ? ` · ${ga}` : ''}`
+        : `${stats.appearances} wed. · ${ga}`)
   return (
     <Link
       href={`/speler/${player.slug}`}
