@@ -73,7 +73,7 @@ export function TableCalculator({ rows, matches }: { rows: CalcRow[]; matches: C
     <div className="grid gap-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-extrabold text-foreground">Kies de uitslagen</h2>
+          <h2 className="text-2xl font-extrabold leading-tight text-foreground">Kies de uitslagen</h2>
           {count > 0 && (
             <button type="button" onClick={() => { setPicks({}); try { localStorage.removeItem(STORAGE_KEY) } catch {} }} className="text-xs font-semibold text-accent hover:underline">
               Wis alles ({count})
@@ -117,7 +117,7 @@ export function TableCalculator({ rows, matches }: { rows: CalcRow[]; matches: C
         </div>
       </div>
       <div className="lg:sticky lg:top-40 lg:self-start">
-        <h2 className="mb-3 text-lg font-extrabold text-foreground">Zo komt de stand eruit te zien</h2>
+        <h2 className="mb-3 text-2xl font-extrabold leading-tight text-foreground">Zo komt de stand eruit te zien</h2>
         <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <table className="w-full text-sm">
             <thead>

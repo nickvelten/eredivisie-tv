@@ -56,7 +56,7 @@ export default async function EnStats() {
           if (list.length === 0) return null
           return (
             <section key={c.id} id={c.id} className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
-              <h2 className="border-b border-border px-4 py-3 text-sm font-extrabold text-foreground">{c.title}</h2>
+              <h2 className="border-b border-border px-4 py-3 text-lg font-extrabold leading-tight text-foreground">{c.title}</h2>
               <ol>
                 {list.map((p, i) => (
                   <li key={p.id} className="flex items-center gap-3 border-t border-border px-4 py-2 text-sm first:border-t-0">

@@ -98,7 +98,7 @@ export default async function EnMatch({ params }: Params) {
       </div>
       {events.length > 0 && (
         <section className="pt-8">
-          <h2 className="mb-4 text-xl font-extrabold text-foreground">Goals and red cards</h2>
+          <h2 className="mb-4 text-2xl font-extrabold leading-tight text-foreground">Goals and red cards</h2>
           <ul className="divide-y divide-border rounded-xl bg-card shadow-sm ring-1 ring-border">
             {events.map((e, i) => (
               <li key={i} className={`flex gap-3 px-4 py-2.5 text-sm ${e.teamId === match.awayTeam.id ? 'flex-row-reverse text-right' : ''}`}>

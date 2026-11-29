@@ -35,7 +35,7 @@ export default async function EnResults() {
       ))}
       {rounds.length > 0 && (
         <section className="pt-10">
-          <h2 className="mb-4 text-xl font-extrabold text-foreground">All matchdays</h2>
+          <h2 className="mb-4 text-2xl font-extrabold leading-tight text-foreground">All matchdays</h2>
           <ul className="flex flex-wrap gap-2">
             {rounds.map((w) => (
               <li key={w.number}>
