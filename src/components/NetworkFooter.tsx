@@ -1,36 +1,72 @@
 /**
- * Network strip shared by eredivisie.tv, seizoenkaartwinnen.nl and
+ * Network footer shared by eredivisie.tv, seizoenkaartwinnen.nl and
  * voetbalstijl.nl. Each site keeps its own copy (no shared package), so a
- * site can be sold or moved on its own. Keep the list in sync by hand.
+ * site can be sold or moved on its own. Keep SITES in sync by hand; only
+ * SELF differs per site. Colours are inline, so the cards look the same on
+ * every site, whatever its theme.
  */
 const SELF = 'eredivisie.tv'
 
 const SITES = [
-  { domain: 'eredivisie.tv', tagline: 'Eredivisie op TV vandaag' },
-  { domain: 'seizoenkaartwinnen.nl', tagline: 'Win een seizoenkaart' },
-  { domain: 'voetbalstijl.nl', tagline: 'Shirtgids per club' },
+  { domain: 'eredivisie.tv', tagline: 'Welke wedstrijd is vandaag op TV?', mark: 'TV', color: '#e4002b', ink: '#ffffff' },
+  { domain: 'seizoenkaartwinnen.nl', tagline: 'Win een seizoenkaart van je club', mark: 'SK', color: '#ff5420', ink: '#ffffff' },
+  { domain: 'voetbalstijl.nl', tagline: 'Alle nieuwe clubshirts en waar je ze koopt', mark: 'VS', color: '#c8ff00', ink: '#0d0d0d' },
 ]
 
 export function NetworkFooter() {
   return (
-    <nav aria-label="Het voetbalnetwerk" className="border-t border-border py-6">
-      <p className="mb-3 text-center text-xs font-bold uppercase tracking-widest text-muted">Het voetbalnetwerk</p>
-      <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm">
-        {SITES.map((s) => (
-          <li key={s.domain} className="text-center">
-            {s.domain === SELF ? (
-              <span aria-current="page" className="font-bold text-foreground">{s.domain}</span>
-            ) : (
-              <a
-                href={`https://${s.domain}/?utm_source=${SELF}&utm_medium=network_footer`}
-                className="font-bold text-foreground transition-colors hover:text-accent"
+    <nav aria-label="Het voetbalnetwerk" className="py-8">
+      <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.2em] opacity-60">Het voetbalnetwerk</p>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {SITES.map((s) => {
+          const here = s.domain === SELF
+          const body = (
+            <>
+              <span
+                aria-hidden="true"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-sm font-black tracking-tight"
+                style={{ background: s.color, color: s.ink }}
               >
-                {s.domain}
-              </a>
-            )}
-            <span className="block text-xs text-muted">{s.tagline}</span>
-          </li>
-        ))}
+                {s.mark}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-base font-bold text-white">{s.domain}</span>
+                <span className="block text-xs leading-snug text-white/60">{s.tagline}</span>
+              </span>
+              {here ? (
+                <span
+                  className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
+                  style={{ background: s.color, color: s.ink }}
+                >
+                  Je bent hier
+                </span>
+              ) : (
+                <span aria-hidden="true" className="shrink-0 text-lg text-white/50 transition-transform group-hover:translate-x-1 group-hover:text-white">
+                  →
+                </span>
+              )}
+            </>
+          )
+          const cls = 'group flex h-full items-center gap-3 rounded-2xl p-4 transition-all'
+          const bg = `radial-gradient(120% 160% at 0% 0%, ${s.color}59 0%, transparent 60%), #111114`
+          return (
+            <li key={s.domain}>
+              {here ? (
+                <div aria-current="page" className={cls} style={{ background: bg, boxShadow: `inset 0 0 0 2px ${s.color}` }}>
+                  {body}
+                </div>
+              ) : (
+                <a
+                  href={`https://${s.domain}/?utm_source=${SELF}&utm_medium=network_footer`}
+                  className={`${cls} hover:-translate-y-0.5`}
+                  style={{ background: bg, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12)' }}
+                >
+                  {body}
+                </a>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )
