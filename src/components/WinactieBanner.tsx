@@ -30,6 +30,8 @@ export function WinactieBanner({ club, place, compact = false }: { club?: Pick<C
   return (
     <a
       href={`${WINACTIE_URL}${path}?${params}`}
+      target="_blank"
+      rel="noopener"
       onClick={() => track('winactie_banner', { place, club: club?.shortName })}
       className={`group relative flex items-center gap-4 overflow-hidden rounded-2xl bg-[#f3eee3] text-[#0f241b] shadow-sm ring-1 ring-black/10 transition hover:-translate-y-0.5 hover:shadow-lg ${
         compact ? 'p-4' : 'p-4 sm:p-5'
