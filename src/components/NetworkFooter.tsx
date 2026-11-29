@@ -30,17 +30,18 @@ export function NetworkFooter() {
                 {s.mark}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-base font-bold text-white">{s.domain}</span>
+                {here && (
+                  <span
+                    className="mb-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider"
+                    style={{ background: s.color, color: s.ink }}
+                  >
+                    Je bent hier
+                  </span>
+                )}
+                <span className="block break-words text-base font-bold text-white">{s.domain}</span>
                 <span className="block text-xs leading-snug text-white/60">{s.tagline}</span>
               </span>
-              {here ? (
-                <span
-                  className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
-                  style={{ background: s.color, color: s.ink }}
-                >
-                  Je bent hier
-                </span>
-              ) : (
+              {!here && (
                 <span aria-hidden="true" className="shrink-0 text-lg text-white/50 transition-transform group-hover:translate-x-1 group-hover:text-white">
                   →
                 </span>
