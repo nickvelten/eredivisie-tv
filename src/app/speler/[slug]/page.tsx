@@ -104,6 +104,14 @@ function Stat({ label, value }: Tile) {
   )
 }
 
+/** One line under a teammate: playing time plus what counts for the position. */
+function tileDetail(p: Player, d: DetailedStats): string {
+  const base = `${d.appearances} wed. · ${d.minutes} min`
+  if (p.position === 'Keeper') return `${base} · ${d.cleanSheets} clean sheets`
+  if (p.position === 'Verdediger') return `${base} · ${d.cleanSheets} clean sheets`
+  return `${base} · ${d.goals} goal${d.goals === 1 ? '' : 's'} · ${d.assists} assist${d.assists === 1 ? '' : 's'}`
+}
+
 /** Stat tiles per position: what a keeper, defender, midfielder or forward is judged on. */
 function tilesFor(p: Player, d: DetailedStats | null): Tile[] {
   const s = p.stats
@@ -208,11 +216,11 @@ export default async function PlayerPage({ params }: Params) {
       const d = lineStats[i]
       const minutes = d?.minutes ?? p.stats.appearances * 60
       const sameRole = ownRole !== undefined && roleOf(p, d) === ownRole ? 1 : 0
-      return { p, score: sameRole * 0.6 + (minutes / maxMinutes) * 0.4 + (d?.starts ?? 0) * 0.001 }
+      return { p, d, score: sameRole * 0.6 + (minutes / maxMinutes) * 0.4 + (d?.starts ?? 0) * 0.001 }
     })
     .sort((x, y) => y.score - x.score || x.p.name.localeCompare(y.p.name, 'nl'))
     .slice(0, 6)
-    .map((x) => x.p)
+    .map(({ p, d }) => ({ p, detail: d ? tileDetail(p, d) : undefined }))
 
   const isClub = (m: { homeTeam: { id: string }; awayTeam: { id: string } }) => m.homeTeam.id === club.id || m.awayTeam.id === club.id
   const upcoming: Array<{ match: Match; label?: string; europe: boolean }> = [
@@ -334,9 +342,9 @@ export default async function PlayerPage({ params }: Params) {
           <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Andere {positionLabel(player)}s van {club.shortName}</h2>
           <p className="-mt-2 mb-4 text-sm text-muted">Op speeltijd, spelers met een vergelijkbare rol eerst.</p>
           <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {teammates.map((p) => (
+            {teammates.map(({ p, detail }) => (
               <li key={p.id}>
-                <PlayerTile player={p} />
+                <PlayerTile player={p} detail={detail} />
               </li>
             ))}
           </ul>
