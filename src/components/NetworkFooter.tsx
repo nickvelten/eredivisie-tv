@@ -7,7 +7,7 @@ const SELF = 'eredivisie.tv'
 
 const SITES = [
   { domain: 'eredivisie.tv', tagline: 'Eredivisie op TV vandaag' },
-  // seizoenkaartwinnen.nl comes back here once that site is live
+  { domain: 'seizoenkaartwinnen.nl', tagline: 'Win een seizoenkaart' },
   { domain: 'voetbalstijl.nl', tagline: 'Shirtgids per club' },
 ]
 
