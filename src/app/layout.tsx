@@ -8,6 +8,7 @@ import { ScrollReset } from '@/components/ScrollReset'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
 import { Analytics as VercelAnalytics } from '@vercel/analytics/next'
 import { HtmlRoot } from '@/components/HtmlRoot'
+import { KitDefs } from '@/components/KitShirt'
 import './globals.css'
 
 const geistSans = Geist({
@@ -99,6 +100,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: clubThemeScript(themes) }} />
       </head>
       <body className="min-h-full flex flex-col bg-background">
+        <KitDefs />
         <ScrollReset />
         <AnalyticsListener />
         {children}

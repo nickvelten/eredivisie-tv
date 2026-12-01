@@ -15,7 +15,7 @@ import { Faq } from '@/components/Faq'
 import { PlayerTile } from '@/components/PlayerTile'
 import { TrophyIcon } from '@/components/Icons'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formLetter, formatTime } from '@/lib/utils'
+import { formatDutchDate, formatShortDate, formLetter, formatTime } from '@/lib/utils'
 import { FormResult, Match, Club } from '@/data/types'
 import { clubTheme } from '@/lib/color'
 import { remainingSchedule } from '@/lib/table'
@@ -37,6 +37,36 @@ const formColors: Record<FormResult, string> = {
   W: 'bg-emerald-500',
   D: 'bg-amber-400',
   L: 'bg-red-500',
+}
+
+// The latest results as full cards, older ones as one compact row each: a
+// season of cards would add ~7 KB of HTML per match.
+const RECENT_CARDS = 3
+
+function ResultList({ clubId, matches }: { clubId: string; matches: Match[] }) {
+  return (
+    <ul className="mt-3 divide-y divide-border overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
+      {matches.map((m) => {
+        const home = m.homeTeam.id === clubId
+        const opponent = home ? m.awayTeam : m.homeTeam
+        const own = (home ? m.score?.home : m.score?.away) ?? 0
+        const other = (home ? m.score?.away : m.score?.home) ?? 0
+        const r: FormResult = own > other ? 'W' : own === other ? 'D' : 'L'
+        return (
+          <li key={m.id}>
+            <Link href={`/wedstrijd/${m.slug}`} className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-accent-light">
+              <span className="w-16 shrink-0 text-xs text-muted">{formatShortDate(m.date)}</span>
+              <span className="w-4 shrink-0 text-xs font-semibold text-muted-light" title={home ? 'Thuis' : 'Uit'}>{home ? 'T' : 'U'}</span>
+              <Image src={opponent.logo} alt="" width={20} height={20} className="h-5 w-5 shrink-0" />
+              <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{opponent.shortName}</span>
+              <span className="font-display text-lg font-bold tabular-nums text-foreground">{m.score?.home ?? 0}–{m.score?.away ?? 0}</span>
+              <span className={`inline-block h-5 w-5 shrink-0 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`}>{formLetter(r)}</span>
+            </Link>
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
@@ -275,10 +305,13 @@ export default async function ClubPage({ params }: Params) {
           <section className="w-full py-8">
             <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Uitslagen</h2>
             <MatchGrid>
-              {played.map((m) => (
+              {played.slice(0, RECENT_CARDS).map((m) => (
                 <MatchCard key={m.id} match={m} showDate />
               ))}
             </MatchGrid>
+            {played.length > RECENT_CARDS && (
+              <ResultList clubId={club.id} matches={played.slice(RECENT_CARDS)} />
+            )}
           </section>
         )}
 
