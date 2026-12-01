@@ -88,8 +88,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     alternates: { canonical: url, languages: languageAlternates(`/speler/${player.slug}`, `/en/player/${player.slug}`) },
     // Players without a minute this season stay out of the index until their debut
     robots: player.stats.appearances > 0 ? undefined : { index: false, follow: true },
-    openGraph: { title, description, url, type: 'profile', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: player.headshot ? [player.headshot] : undefined },
-    twitter: { card: 'summary', title, description },
+    openGraph: { title, description, url, type: 'profile', locale: 'nl_NL', siteName: 'Eredivisie.tv' },
+    twitter: { card: 'summary_large_image', title, description },
   }
 }
 

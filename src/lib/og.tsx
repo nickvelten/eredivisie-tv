@@ -13,6 +13,7 @@ export function ogCard({
   logos = [],
   color = '#e01e36',
   colorTo = '#7a0f1d',
+  footer = 'Wedstrijden · Zenders · Stand · Topscorers',
 }: {
   eyebrow?: string
   title: string
@@ -20,6 +21,7 @@ export function ogCard({
   logos?: string[]
   color?: string
   colorTo?: string
+  footer?: string
 }) {
   return new ImageResponse(
     (
@@ -59,7 +61,7 @@ export function ogCard({
             {subtitle && <div style={{ fontSize: 32, marginTop: 20, opacity: 0.9 }}>{subtitle}</div>}
           </div>
         </div>
-        <div style={{ display: 'flex', fontSize: 24, opacity: 0.75 }}>Wedstrijden · Zenders · Stand · Topscorers</div>
+        <div style={{ display: 'flex', fontSize: 24, opacity: 0.75 }}>{footer}</div>
       </div>
     ),
     OG_SIZE
@@ -67,4 +69,7 @@ export function ogCard({
 }
 
 /** Site-wide social image for pages that set their own openGraph block without a route-specific image. */
+/** Footer line for English cards */
+export const OG_FOOTER_EN = 'Fixtures · TV channels · Table · Top scorers'
+
 export const OG_DEFAULT_IMAGES = [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'Eredivisie.tv' }]
