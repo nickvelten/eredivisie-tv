@@ -7,9 +7,10 @@ import { Faq } from '@/components/Faq'
 import { ShareButton } from '@/components/ShareButton'
 import { DayTabs } from '@/components/DayTabs'
 import { ThreeDayGuide } from '@/components/ThreeDayGuide'
+import { RoundSchedule } from '@/components/RoundSchedule'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL, FaqItem } from '@/lib/structured-data'
-import { formatDutchDate, formatTime, isToday } from '@/lib/utils'
+import { formatDutchDate, formatTime, isSameDay, isToday } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
 import { fetchEuropeData } from '@/lib/europe'
 import { EuropeMatchList } from '@/components/EuropeMatches'
@@ -34,6 +35,11 @@ export default async function OpTvVandaagPage() {
   const next = data.allMatches
     .filter((m) => m.status === 'scheduled')
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
+
+  // No match today: TodayHighlight shows the next match day, the rest of that round follows
+  const nextDayIds = today.length === 0 && next ? data.allMatches.filter((m) => isSameDay(m.date, next.date)).map((m) => m.id) : []
+  const nextRound = next ? data.matchweeks.find((w) => w.matches.some((m) => m.id === next.id)) : undefined
+  const restOfRound = nextRound ? nextRound.matches.some((m) => m.status !== 'finished' && !nextDayIds.includes(m.id)) : false
 
   const faq: FaqItem[] = [
     {
@@ -72,7 +78,7 @@ export default async function OpTvVandaagPage() {
       <p className="mt-2 max-w-2xl text-sm text-muted">
         {today.length > 0
           ? `Vandaag ${today.length === 1 ? 'is er 1 Eredivisie-wedstrijd' : `zijn er ${today.length} Eredivisie-wedstrijden`} live op ESPN.`
-          : 'Vandaag geen Eredivisie. Hieronder de eerstvolgende speeldag.'}{' '}
+          : 'Vandaag geen Eredivisie. Hieronder de eerstvolgende wedstrijden.'}{' '}
         Bekijk het hele <Link href="/programma" className="font-semibold text-accent hover:underline">programma</Link>.
       </p>
       <div className="mt-4">
@@ -92,7 +98,11 @@ export default async function OpTvVandaagPage() {
         </section>
       )}
       <TodayHighlight matches={data.allMatches} standings={data.standings} />
-      <ThreeDayGuide matches={data.allMatches} startOffset={1} />
+      {today.length > 0 ? (
+        <ThreeDayGuide matches={data.allMatches} startOffset={1} />
+      ) : (
+        restOfRound && <RoundSchedule matchweeks={data.matchweeks} mode="upcoming" title="Verder deze speelronde" excludeIds={nextDayIds} />
+      )}
       <Providers />
       <Faq title="Veelgestelde vragen" items={faq} />
     </PageShell>

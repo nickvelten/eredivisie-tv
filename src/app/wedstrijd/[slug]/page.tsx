@@ -11,7 +11,7 @@ import { BroadcastBadge } from '@/components/BroadcastBadge'
 import { MatchCalendarButton } from '@/components/CalendarButtons'
 import { OddsBar, BettingNotice } from '@/components/OddsBar'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatTime } from '@/lib/utils'
+import { formatDutchDate, formLetter, formatTime } from '@/lib/utils'
 import { Club, EredivisieData, FormResult, Match, Player } from '@/data/types'
 import { SHOW_ODDS } from '@/lib/betting'
 import { fetchMatchDetails } from '@/lib/match-details'
@@ -87,13 +87,14 @@ function Timeline({ match, slugs }: { match: Match; slugs: Map<string, string> }
 }
 
 const formColors: Record<FormResult, string> = { W: 'bg-emerald-500', D: 'bg-amber-400', L: 'bg-red-500' }
+const formLabel: Record<FormResult, string> = { W: 'Winst', D: 'Gelijk', L: 'Verlies' }
 
 function FormDots({ form }: { form?: FormResult[] }) {
   if (!form || form.length === 0) return <span className="text-muted-light">–</span>
   return (
     <span className="inline-flex gap-1">
       {form.map((r, i) => (
-        <span key={i} className={`inline-block h-5 w-5 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`}>{r}</span>
+        <span key={i} className={`inline-block h-5 w-5 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`} title={formLabel[r]}>{formLetter(r)}</span>
       ))}
     </span>
   )
@@ -238,13 +239,13 @@ export default async function MatchPage({ params }: Params) {
             <Link href={`/club/${match.homeTeam.slug}`} className="flex min-w-0 flex-col items-center gap-3 text-center hover:text-accent">
               <Image src={match.homeTeam.logo} alt={`Logo ${match.homeTeam.name}`} width={96} height={96} loading="eager" className="h-20 w-20 sm:h-24 sm:w-24" />
               <span className="text-sm font-extrabold text-foreground sm:text-lg">{match.homeTeam.name}</span>
-              {homeForm && <span className="text-xs text-muted">{homeForm.position}e · {homeForm.points} pt</span>}
+              {homeForm && <span className="text-xs text-muted">{match.status === 'finished' ? 'Nu ' : ''}{homeForm.position}e · {homeForm.points} pt</span>}
             </Link>
             <LiveCentre match={match} />
             <Link href={`/club/${match.awayTeam.slug}`} className="flex min-w-0 flex-col items-center gap-3 text-center hover:text-accent">
               <Image src={match.awayTeam.logo} alt={`Logo ${match.awayTeam.name}`} width={96} height={96} loading="eager" className="h-20 w-20 sm:h-24 sm:w-24" />
               <span className="text-sm font-extrabold text-foreground sm:text-lg">{match.awayTeam.name}</span>
-              {awayForm && <span className="text-xs text-muted">{awayForm.position}e · {awayForm.points} pt</span>}
+              {awayForm && <span className="text-xs text-muted">{match.status === 'finished' ? 'Nu ' : ''}{awayForm.position}e · {awayForm.points} pt</span>}
             </Link>
           </div>
 

@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { Club } from '@/data/types'
 import { track } from '@/lib/analytics'
+import { useFavoriteClub } from '@/lib/favorite-club'
 
 /**
  * Promo for the giveaway on its own site, seizoenkaartwinnen.nl. On a club
@@ -88,7 +89,10 @@ function Pass({ id, name, logo }: { id: string; name: string; logo?: string }) {
   )
 }
 
-export function WinactieBanner({ club, place, compact = false }: { club?: Pick<Club, 'id' | 'shortName' | 'logo'>; place: string; compact?: boolean }) {
+export function WinactieBanner({ club: clubProp, place, compact = false }: { club?: Pick<Club, 'id' | 'shortName' | 'logo'>; place: string; compact?: boolean }) {
+  // Without a club of its own (home, sidebar) the banner shows the visitor's favourite club
+  const { favorite } = useFavoriteClub()
+  const club = clubProp ?? (favorite && SKW_SLUG[favorite.id] ? favorite : undefined)
   if (!WINACTIE_LIVE || !actieLoopt()) return null
   const params = new URLSearchParams({ utm_source: 'eredivisie.tv', utm_medium: 'banner', utm_campaign: place })
   const path = club && SKW_SLUG[club.id] ? `/${SKW_SLUG[club.id]}` : '/'
@@ -109,10 +113,8 @@ export function WinactieBanner({ club, place, compact = false }: { club?: Pick<C
         style={{ background: `radial-gradient(70% 90% at 85% 50%, ${glow}55, transparent 70%), radial-gradient(50% 60% at 0% 100%, #ff542033, transparent 70%)` }}
       />
       <span className="relative min-w-0 flex-1">
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#ff5420] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.18em]">
-          Winactie · gratis
-        </span>
-        <span className={`mt-3 block font-display uppercase leading-[0.9] tracking-tight ${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
+        <span className="block text-sm font-bold text-[#ff7a4d]">Gratis winactie</span>
+        <span className={`mt-1 block font-display uppercase leading-[0.9] tracking-tight ${compact ? 'text-3xl' : 'text-4xl sm:text-5xl'}`}>
           Win een seizoenkaart <span className="text-[#ff7a4d]">{club ? `van ${club.shortName}` : 'van je club'}</span>
         </span>
         <span className="mt-2 block text-sm text-white/70">Seizoen 2027/28, t.w.v. max €750. Meedoen kan tot en met 30 juni 2027.</span>

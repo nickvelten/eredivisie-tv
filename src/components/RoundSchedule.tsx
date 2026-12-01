@@ -102,7 +102,7 @@ export function RoundSchedule({
   )
 
   return (
-    <section id={sectionId} data-more={fold ? '' : undefined} className="w-full py-10">
+    <section id={sectionId} data-more={fold ? '' : undefined} className="w-full py-8 sm:py-10">
       <div className="mb-6 flex items-center justify-between gap-3">
         {prev ? (
           <Link href={`/speelronde/${prev}`} className={navClass} aria-label={`Speelronde ${prev}`}>

@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { StandingEntry, FormResult, SeasonInfo } from '@/data/types'
 import { KitShirt } from './KitShirt'
+import { formLetter } from '@/lib/utils'
 
 const formColors: Record<FormResult, string> = {
   W: 'bg-emerald-500',
@@ -133,7 +134,7 @@ export function Standings({
                               title={formLabels[result]}
                               className={`inline-block h-5 w-5 rounded-full text-[10px] font-bold leading-5 text-center text-white ${formColors[result]}`}
                             >
-                              {result}
+                              {formLetter(result)}
                             </span>
                           ))}
                         </div>
