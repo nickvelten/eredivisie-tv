@@ -23,7 +23,9 @@ export async function generateMetadata(): Promise<Metadata> {
     weekend.length > 0
       ? `Eredivisie dit weekend (${range}): ${countLabel(weekend.length)} en zenders | Eredivisie.tv`
       : `Eredivisie dit weekend (${range}): programma en zenders | Eredivisie.tv`
-  const top = weekend.find((m) => tvOf(m) === 'ESPN 1') ?? weekend[0]
+  // The topper: the match between the two highest-placed clubs
+  const pos = (id: string) => data.standings.find((e) => e.club.id === id)?.position ?? 99
+  const top = [...weekend].sort((a, b) => pos(a.homeTeam.id) + pos(a.awayTeam.id) - (pos(b.homeTeam.id) + pos(b.awayTeam.id)))[0]
   const description =
     weekend.length > 0
       ? `${rounds.length === 1 ? `Speelronde ${rounds[0]}: ` : ''}${countLabel(weekend.length)} van vrijdag tot zondag, met aftraptijd en ESPN-zender.${top ? ` Topper: ${top.homeTeam.shortName} – ${top.awayTeam.shortName}, ${shortDay(top.date)} ${formatTime(top.date)} op ${tvOf(top)}.` : ''}`
