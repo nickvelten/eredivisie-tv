@@ -102,7 +102,7 @@ export function enMetadata({ title, description, enPath, nlPath, ownImage = fals
     title,
     description,
     alternates: { canonical: url, languages: languageAlternates(nlPath, enPath) },
-    openGraph: { title, description, url, type: 'website', locale: 'en_GB', alternateLocale: ['nl_NL'], siteName: 'Eredivisie.tv', images: ownImage ? undefined : [{ url: '/en/opengraph-image', width: 1200, height: 630, alt: 'Eredivisie.tv in English' }] },
+    openGraph: { title, description, url, type: 'website', locale: 'en_GB', alternateLocale: ['nl_NL'], siteName: 'Eredivisie.tv', ...(ownImage ? {} : { images: [{ url: '/en/opengraph-image', width: 1200, height: 630, alt: 'Eredivisie.tv in English' }] }) },
     twitter: { card: 'summary_large_image', title, description },
   }
 }
