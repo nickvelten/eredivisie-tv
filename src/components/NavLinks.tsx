@@ -26,6 +26,10 @@ export function NavLinks({ items }: { items: NavItem[] }) {
             ref={active ? activeRef : undefined}
             href={item.href}
             aria-current={active ? 'page' : undefined}
+            onClick={() => {
+              // The current page again: Next.js does not navigate, so scroll up ourselves
+              if (window.location.pathname === item.href) window.scrollTo({ top: 0, behavior: 'smooth' })
+            }}
             className={`shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
               active ? 'bg-accent-light font-semibold text-accent' : 'text-muted hover:bg-accent-light hover:text-accent'
             }`}

@@ -8,6 +8,9 @@ import { useEffect, useRef } from 'react'
  * first element of the new page is off-screen, which fails when a page starts
  * with an invisible element. Back/forward keeps the browser's restored
  * position, and links to an anchor (#...) are left alone.
+ * Needs data-scroll-behavior="smooth" on <html> (see HtmlRoot): without it
+ * Next.js 16 scrolls with the CSS smooth behaviour and that animation can
+ * outlast this reset.
  */
 export function ScrollReset() {
   const pathname = usePathname()
@@ -32,7 +35,12 @@ export function ScrollReset() {
       return
     }
     if (window.location.hash) return
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    toTop()
+    // Once more on the next frame: Next.js' own navigation scroll can still be
+    // running (Safari lets it finish after ours) and would land on the footer
+    const frame = requestAnimationFrame(toTop)
+    return () => cancelAnimationFrame(frame)
   }, [pathname])
 
   return null
