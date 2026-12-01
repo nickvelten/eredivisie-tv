@@ -92,14 +92,17 @@ export function plural(n: number, word: string, many = `${word}s`): string {
   return `${n} ${n === 1 ? word : many}`
 }
 
-/** Metadata for an English page and its Dutch twin. */
-export function enMetadata({ title, description, enPath, nlPath }: { title: string; description: string; enPath: string; nlPath: string }): Metadata {
+/**
+ * Metadata for an English page and its Dutch twin. Pages with their own
+ * opengraph-image file pass ownImage: an explicit image here would override it.
+ */
+export function enMetadata({ title, description, enPath, nlPath, ownImage = false }: { title: string; description: string; enPath: string; nlPath: string; ownImage?: boolean }): Metadata {
   const url = `${SITE_URL}${enPath}`
   return {
     title,
     description,
     alternates: { canonical: url, languages: languageAlternates(nlPath, enPath) },
-    openGraph: { title, description, url, type: 'website', locale: 'en_GB', alternateLocale: ['nl_NL'], siteName: 'Eredivisie.tv', images: [{ url: '/en/opengraph-image', width: 1200, height: 630, alt: 'Eredivisie.tv in English' }] },
+    openGraph: { title, description, url, type: 'website', locale: 'en_GB', alternateLocale: ['nl_NL'], siteName: 'Eredivisie.tv', images: ownImage ? undefined : [{ url: '/en/opengraph-image', width: 1200, height: 630, alt: 'Eredivisie.tv in English' }] },
     twitter: { card: 'summary_large_image', title, description },
   }
 }

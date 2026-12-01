@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       : `Where to watch ${name}: ${formatEnglishDate(match.date)} at ${formatAmsTime(match.date)} Amsterdam time, live on ${tv} in the Netherlands.`,
     enPath: `/en/match/${match.slug}`,
     nlPath: `/wedstrijd/${match.slug}`,
+    ownImage: true,
   })
 }
 

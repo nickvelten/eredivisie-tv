@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: summary(player).slice(0, 160),
     enPath: `/en/player/${player.slug}`,
     nlPath: `/speler/${player.slug}`,
+    ownImage: true,
   })
   // Same rule as the Dutch page: no minutes this season, no index
   return player.stats.appearances > 0 ? meta : { ...meta, robots: { index: false, follow: true } }

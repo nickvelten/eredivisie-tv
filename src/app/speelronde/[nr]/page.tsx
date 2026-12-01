@@ -5,7 +5,6 @@ import { PageShell } from '@/components/PageShell'
 import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { EredivisieData, Match, StandingEntry } from '@/data/types'
 import { PredictMatch, RoundPredictor } from '@/components/RoundPredictor'
 import { formatDutchDate, formatTime } from '@/lib/utils'
@@ -37,7 +36,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     ? `Alle uitslagen van speelronde ${week.round} in de Eredivisie (${week.label}), met doelpuntenmakers per wedstrijd.`
     : `Het programma van speelronde ${week.round} in de Eredivisie (${week.label}): aftraptijden en op welke ESPN-zender elke wedstrijd te zien is.`
   const url = `${SITE_URL}/speelronde/${week.round}`
-  return { title, description, alternates: { canonical: url, languages: languageAlternates(`/speelronde/${week.round}`, `/en/matchday/${week.round}`) }, openGraph: { title, description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES } }
+  return { title, description, alternates: { canonical: url, languages: languageAlternates(`/speelronde/${week.round}`, `/en/matchday/${week.round}`) }, openGraph: { title, description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv' } }
 }
 
 function summary(matches: Match[]): string | null {

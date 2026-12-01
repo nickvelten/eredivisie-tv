@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: `${club.name} in the Eredivisie: upcoming matches with kickoff times and ESPN channel, latest results, form and league position.`,
     enPath: `/en/club/${club.slug}`,
     nlPath: `/club/${club.slug}`,
+    ownImage: true,
   })
 }
 
