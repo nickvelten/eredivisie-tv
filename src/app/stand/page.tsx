@@ -14,8 +14,14 @@ export const revalidate = 300
 export async function generateMetadata(): Promise<Metadata> {
   const data = await fetchEredivisieData()
   const season = (data.standingsSeason)?.label ?? ''
-  const title = `Eredivisie stand ${season}: actuele ranglijst | Eredivisie.tv`.replace('  ', ' ')
-  const description = 'De actuele stand van de Eredivisie: punten, doelsaldo en vorm van alle 18 clubs, plus wie er Europees voetbal haalt en wie tegen degradatie vecht.'
+  const [leader, second] = data.standings
+  const current = data.standingsSeason?.isCurrent && leader && leader.played > 0
+  const title = current
+    ? `Eredivisie stand ${season}: ${leader.club.shortName} koploper met ${leader.points} punten | Eredivisie.tv`
+    : `Eredivisie stand ${season}: actuele ranglijst | Eredivisie.tv`.replace('  ', ' ')
+  const description = current && second
+    ? `${leader.club.name} staat na ${leader.played} wedstrijden bovenaan met ${leader.points} punten, ${second.club.name} volgt met ${second.points}. De hele stand met doelsaldo, vorm, Europese plekken en degradatiezone.`
+    : 'De actuele stand van de Eredivisie: punten, doelsaldo en vorm van alle 18 clubs, plus wie er Europees voetbal haalt en wie tegen degradatie vecht.'
   return {
   title,
   description,

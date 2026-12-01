@@ -8,6 +8,7 @@ import { fetchEredivisieData } from '@/lib/espn'
 import { CHANNELS, findChannel } from '@/lib/channels'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { SITE_URL } from '@/lib/structured-data'
+import { relativeDay, shortDay } from '@/lib/seo'
 import { formatDutchDate, formatTime, groupMatchesByDate } from '@/lib/utils'
 
 export const revalidate = 300
@@ -20,8 +21,17 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const channel = findChannel((await params).slug)
   if (!channel) return {}
-  const title = `Eredivisie op ${channel.name}: welke wedstrijden zijn er te zien? | Eredivisie.tv`
-  const description = `Welke Eredivisie-wedstrijden zijn op ${channel.name}? De komende wedstrijden met aftraptijd, plus waar je ${channel.name} kunt kijken.`
+  const data = await fetchEredivisieData()
+  const upcoming = data.allMatches
+    .filter((m) => m.status !== 'finished' && m.broadcasts.some((b) => b.type === 'tv' && b.name === channel.name))
+    .sort((a, b) => a.date.localeCompare(b.date))
+  const next = upcoming[0]
+  const title = next
+    ? `${channel.name} programma: ${relativeDay(next.date)} ${next.homeTeam.shortName} – ${next.awayTeam.shortName} om ${formatTime(next.date)} | Eredivisie.tv`
+    : `Eredivisie op ${channel.name}: welke wedstrijden zijn er te zien? | Eredivisie.tv`
+  const description = next
+    ? `Eredivisie op ${channel.name}: ${upcoming.slice(0, 3).map((m) => `${shortDay(m.date)} ${m.homeTeam.shortName} – ${m.awayTeam.shortName} ${formatTime(m.date)}`).join(', ')}. Plus waar je ${channel.name} kijkt.`
+    : `Welke Eredivisie-wedstrijden zijn op ${channel.name}? De komende wedstrijden met aftraptijd, plus waar je ${channel.name} kunt kijken.`
   const url = `${SITE_URL}/zender/${channel.slug}`
   return {
     title,

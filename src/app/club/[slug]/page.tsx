@@ -21,6 +21,7 @@ import { clubTheme } from '@/lib/color'
 import { remainingSchedule } from '@/lib/table'
 import type { CSSProperties } from 'react'
 import { languageAlternates } from '@/lib/i18n'
+import { relativeDay } from '@/lib/seo'
 import { competitionName, fetchEuropeData } from '@/lib/europe'
 
 type Params = { params: Promise<{ slug: string }> }
@@ -47,7 +48,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     .filter((m) => m.status !== 'finished' && (m.homeTeam.id === club.id || m.awayTeam.id === club.id))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
   const tv = next?.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
-  const title = `${club.name} op TV: programma, zender en uitslagen | Eredivisie.tv`
+  const title = next
+    ? `${club.name} op TV: ${relativeDay(next.date)} tegen ${opponent(next, club).shortName}, ${formatTime(next.date)} op ${tv} | Eredivisie.tv`
+    : `${club.name} op TV: programma, zender en uitslagen | Eredivisie.tv`
   const description = next
     ? `${club.name} speelt ${formatDutchDate(next.date)} om ${formatTime(next.date)} tegen ${opponent(next, club).name}, live op ${tv}. Bekijk het hele programma, de uitslagen, de selectie en de stand.`
     : `Alle wedstrijden van ${club.name} in de Eredivisie: programma, aftraptijden, uitslagen, selectie en op welke ESPN-zender je ${club.shortName} live kijkt.`

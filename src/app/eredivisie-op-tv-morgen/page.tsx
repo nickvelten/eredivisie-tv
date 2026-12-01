@@ -9,17 +9,30 @@ import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { amsterdamDate, amsterdamDayFromToday, formatDutchDate, formatTime } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
+import { countLabel, matchSummary, shortDay, tvOf } from '@/lib/seo'
 
 export const revalidate = 300
 
-const title = 'Eredivisie op TV morgen: wedstrijden, tijden en zenders | Eredivisie.tv'
-const description = 'Welke Eredivisie-wedstrijden zijn morgen op TV? Aftraptijden en de ESPN-zender per wedstrijd, plus de dag erna.'
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-morgen`, languages: languageAlternates('/eredivisie-op-tv-morgen', '/en/tomorrow') },
-  openGraph: { title, description, url: `${SITE_URL}/eredivisie-op-tv-morgen`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
+export async function generateMetadata(): Promise<Metadata> {
+  const data = await fetchEredivisieData()
+  const key = amsterdamDayFromToday(1)
+  const list = data.allMatches.filter((m) => amsterdamDate(m.date) === key).sort((a, b) => a.date.localeCompare(b.date))
+  const next = data.allMatches.filter((m) => m.status === 'scheduled' && amsterdamDate(m.date) > key).sort((a, b) => a.date.localeCompare(b.date))[0]
+  const day = shortDay(new Date(Date.now() + 86_400_000).toISOString())
+  const title =
+    list.length > 0
+      ? `Eredivisie op TV morgen (${day}): ${countLabel(list.length)}, tijden en zenders | Eredivisie.tv`
+      : `Eredivisie op TV morgen (${day}): programma en zenders | Eredivisie.tv`
+  const description =
+    list.length > 0
+      ? `Morgen live op ESPN: ${matchSummary(list)}. Met de verwachte zender per wedstrijd.`
+      : `Morgen geen Eredivisie.${next ? ` Eerstvolgende: ${next.homeTeam.shortName} – ${next.awayTeam.shortName}, ${shortDay(next.date)} om ${formatTime(next.date)} op ${tvOf(next)}.` : ''}`
+  return {
+    title,
+    description,
+    alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-morgen`, languages: languageAlternates('/eredivisie-op-tv-morgen', '/en/tomorrow') },
+    openGraph: { title, description, url: `${SITE_URL}/eredivisie-op-tv-morgen`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
+  }
 }
 
 export default async function OpTvMorgenPage() {

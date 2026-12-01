@@ -12,20 +12,34 @@ import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL, FaqItem } from '@/lib/structured-data'
 import { formatDutchDate, formatTime, isSameDay, isToday } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
+import { countLabel, matchSummary, shortDay, tvOf } from '@/lib/seo'
 import { fetchEuropeData } from '@/lib/europe'
 import { EuropeMatchList } from '@/components/EuropeMatches'
 
 export const revalidate = 300
 
-const title = 'Eredivisie op TV vandaag: welke wedstrijd op welke zender? | Eredivisie.tv'
-const description =
-  'Welke Eredivisie-wedstrijden zijn vandaag op TV? Alle aftraptijden en de ESPN-zender per wedstrijd, plus waar je ESPN kunt kijken en wat het kost.'
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-vandaag`, languages: languageAlternates('/eredivisie-op-tv-vandaag', '/en/today') },
-  openGraph: { title, description, url: `${SITE_URL}/eredivisie-op-tv-vandaag`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv' },
+// The answer (count, kickoffs, channels) goes in the title and description
+export async function generateMetadata(): Promise<Metadata> {
+  const [data, europe] = await Promise.all([fetchEredivisieData(), fetchEuropeData()])
+  const today = data.allMatches.filter((m) => isToday(m.date)).sort((a, b) => a.date.localeCompare(b.date))
+  const europeToday = europe.dutch.filter((m) => isToday(m.date))
+  const next = data.allMatches.filter((m) => m.status === 'scheduled').sort((a, b) => a.date.localeCompare(b.date))[0]
+  const day = shortDay(new Date().toISOString())
+  const title =
+    today.length > 0
+      ? `Eredivisie op TV vandaag (${day}): ${countLabel(today.length)}, tijden en zenders | Eredivisie.tv`
+      : `Eredivisie op TV vandaag (${day}): programma en zenders | Eredivisie.tv`
+  const europeLine = europeToday.length > 0 ? ` Vandaag in Europa: ${europeToday.map((m) => `${m.homeTeam.shortName} – ${m.awayTeam.shortName} ${formatTime(m.date)}`).join(', ')} op Ziggo Sport.` : ''
+  const description =
+    today.length > 0
+      ? `Vandaag live op ESPN: ${matchSummary(today)}.${europeLine} Plus waar je ESPN kijkt en wat het kost.`
+      : `Vandaag geen Eredivisie.${next ? ` Eerstvolgende: ${next.homeTeam.shortName} – ${next.awayTeam.shortName}, ${shortDay(next.date)} om ${formatTime(next.date)} op ${tvOf(next)}.` : ''}${europeLine}`
+  return {
+    title,
+    description,
+    alternates: { canonical: `${SITE_URL}/eredivisie-op-tv-vandaag`, languages: languageAlternates('/eredivisie-op-tv-vandaag', '/en/today') },
+    openGraph: { title, description, url: `${SITE_URL}/eredivisie-op-tv-vandaag`, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv' },
+  }
 }
 
 export default async function OpTvVandaagPage() {

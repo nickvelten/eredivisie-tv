@@ -13,8 +13,13 @@ export const revalidate = 3600
 export async function generateMetadata(): Promise<Metadata> {
   const data = await fetchEredivisieData()
   const season = (data.leadersSeason)?.label ?? ''
-  const title = `Topscorers Eredivisie ${season}: doelpunten en assists | Eredivisie.tv`.replace('  ', ' ')
-  const description = 'Wie is de topscorer van de Eredivisie? De ranglijst met doelpunten en assists van dit seizoen, met club en aantal wedstrijden.'
+  const top = data.topScorers[0]
+  const title = top
+    ? `Topscorers Eredivisie ${season}: ${top.name} aan kop met ${top.goals} goals | Eredivisie.tv`
+    : `Topscorers Eredivisie ${season}: doelpunten en assists | Eredivisie.tv`.replace('  ', ' ')
+  const description = top
+    ? `Wie is de topscorer van de Eredivisie? ${top.name}${top.club ? ` (${top.club.shortName})` : ''} leidt met ${top.goals} doelpunten. De hele ranglijst met goals, assists en wedstrijden.`
+    : 'Wie is de topscorer van de Eredivisie? De ranglijst met doelpunten en assists van dit seizoen, met club en aantal wedstrijden.'
   return {
   title,
   description,
