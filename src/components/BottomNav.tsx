@@ -79,6 +79,10 @@ export function BottomNav() {
               <Link
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  // The current page again: Next.js does not navigate, so scroll up ourselves
+                  if (window.location.pathname === item.href) window.scrollTo({ top: 0, behavior: 'smooth' })
+                }}
                 className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${active ? 'text-accent' : 'text-muted'}`}
               >
                 {item.icon}

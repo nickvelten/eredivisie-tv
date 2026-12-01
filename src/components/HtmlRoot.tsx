@@ -11,7 +11,7 @@ import { ReactNode } from 'react'
 export function HtmlRoot({ className, children }: { className: string; children: ReactNode }) {
   const segment = useSelectedLayoutSegment()
   return (
-    <html lang={segment === 'en' ? 'en' : 'nl'} className={className} suppressHydrationWarning>
+    <html lang={segment === 'en' ? 'en' : 'nl'} className={className} data-scroll-behavior="smooth" suppressHydrationWarning>
       {children}
     </html>
   )
