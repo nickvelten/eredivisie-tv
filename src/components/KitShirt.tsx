@@ -17,7 +17,6 @@ export function KitShirt({ club, size = 18 }: { club: Pick<Club, 'slug' | 'color
   const fill = bands.length === 1 ? bands[0].color : `url(#${id})`
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className="kit-shirt" aria-hidden="true">
-      <title>{`Tenue ${club.shortName}`}</title>
       {bands.length > 1 && (
         <defs>
           <linearGradient id={id} x1="0" x2="1" y1="0" y2="0">

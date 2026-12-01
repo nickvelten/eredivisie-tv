@@ -104,3 +104,8 @@ export function weekendDays(): string[] {
   const toFriday = index <= 4 ? 4 - index : -(index - 4)
   return [0, 1, 2].map((i) => amsterdamDayFromToday(toFriday + i))
 }
+
+/** Dutch letter for a form result: W(inst), G(elijk), V(erlies). */
+export function formLetter(r: 'W' | 'D' | 'L'): string {
+  return r === 'W' ? 'W' : r === 'D' ? 'G' : 'V'
+}

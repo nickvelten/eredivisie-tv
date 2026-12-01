@@ -33,13 +33,5 @@ export function KickoffCountdown({ date }: { date: string }) {
   const msLeft = new Date(date).getTime() - now
   if (msLeft <= 0) return null
 
-  return (
-    <span className="mb-0.5 inline-flex items-center gap-1.5 rounded-full bg-foreground/[0.06] px-3 py-0.5 text-xs font-semibold tabular-nums text-foreground">
-      <span className="relative flex h-1.5 w-1.5">
-        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75 motion-reduce:animate-none" />
-        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-      </span>
-      Aftrap over {countdownLabel(msLeft)}
-    </span>
-  )
+  return <span className="text-sm font-medium tabular-nums text-muted">Aftrap over {countdownLabel(msLeft)}</span>
 }

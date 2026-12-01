@@ -72,14 +72,15 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
 
   return (
     <section id="vandaag" data-more className="w-full py-6 sm:py-10">
-      <div className="mb-5 flex flex-wrap items-end gap-3">
+      <div className="mb-5">
         <h2 className="text-3xl font-extrabold leading-tight text-foreground">{title}</h2>
-        {subtitle && (
-          <span className="mb-0.5 rounded-full bg-accent-light px-3 py-0.5 text-xs font-semibold text-accent">
-            {subtitle}
-          </span>
+        {(subtitle || nextKickoff) && (
+          <p className="mt-1 flex flex-wrap gap-x-2 text-sm text-muted">
+            {subtitle && <span className="first-letter:uppercase">{subtitle}</span>}
+            {subtitle && nextKickoff && <span aria-hidden="true">·</span>}
+            {nextKickoff && <KickoffCountdown date={nextKickoff} />}
+          </p>
         )}
-        {nextKickoff && <KickoffCountdown date={nextKickoff} />}
       </div>
       <MatchGrid>
         {sorted.slice(0, MOBILE_VISIBLE).map((match) => (

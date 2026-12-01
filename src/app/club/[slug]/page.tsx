@@ -15,7 +15,7 @@ import { Faq } from '@/components/Faq'
 import { PlayerTile } from '@/components/PlayerTile'
 import { TrophyIcon } from '@/components/Icons'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatTime } from '@/lib/utils'
+import { formatDutchDate, formLetter, formatTime } from '@/lib/utils'
 import { FormResult, Match, Club } from '@/data/types'
 import { clubTheme } from '@/lib/color'
 import { remainingSchedule } from '@/lib/table'
@@ -204,7 +204,7 @@ export default async function ClubPage({ params }: Params) {
                     {standing.form && standing.form.length > 0 && (
                       <span className="flex items-center gap-1" aria-label="Vorm">
                         {standing.form.map((r, i) => (
-                          <span key={i} className={`inline-block h-5 w-5 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`}>{r}</span>
+                          <span key={i} className={`inline-block h-5 w-5 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`}>{formLetter(r)}</span>
                         ))}
                       </span>
                     )}
