@@ -6,7 +6,7 @@ import { FAVORITE_COOKIE } from '@/lib/favorite-cookie'
 import { clubTheme } from '@/lib/color'
 import { ScrollReset } from '@/components/ScrollReset'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
-import { ConsentBanner, CONSENT_DEFAULT_SCRIPT } from '@/components/ConsentBanner'
+import { Analytics as VercelAnalytics } from '@vercel/analytics/next'
 import { HtmlRoot } from '@/components/HtmlRoot'
 import './globals.css'
 
@@ -97,18 +97,13 @@ export default async function RootLayout({
     <HtmlRoot className={`${geistSans.variable} ${display.variable} ${heading.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: clubThemeScript(themes) }} />
-        {process.env.NEXT_PUBLIC_GA_ID && <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />}
       </head>
       <body className="min-h-full flex flex-col bg-background">
         <ScrollReset />
         <AnalyticsListener />
         {children}
-        {process.env.NEXT_PUBLIC_GA_ID && (
-          <>
-            <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-            <ConsentBanner />
-          </>
-        )}
+        {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
+        <VercelAnalytics />
       </body>
     </HtmlRoot>
   )

@@ -2,7 +2,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Club } from '@/data/types'
 import { CONTACT_EMAIL } from './SiteNotices'
-import { ConsentSettingsButton } from './ConsentBanner'
 import { NetworkFooter } from './NetworkFooter'
 
 type FooterLink = { label: string; href: string; hrefLang?: string }
@@ -95,12 +94,6 @@ export function Footer({ clubs = [] }: { clubs?: Club[] }) {
             <p>Vragen, ideeën of interesse in overname: <a href={`mailto:${CONTACT_EMAIL}`} className="underline transition-colors hover:text-foreground">{CONTACT_EMAIL}</a></p>
             <p>
               <Link href="/privacy" className="underline transition-colors hover:text-foreground">Privacy</Link>
-              {process.env.NEXT_PUBLIC_GA_ID && (
-                <>
-                  {' · '}
-                  <ConsentSettingsButton />
-                </>
-              )}
             </p>
             <p>18+ | Wat kost gokken jou? Stop op tijd. <a href="https://www.loketkansspel.nl" target="_blank" rel="noopener noreferrer" className="underline transition-colors hover:text-foreground">loketkansspel.nl</a></p>
           </div>

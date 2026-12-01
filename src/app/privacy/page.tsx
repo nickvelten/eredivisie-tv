@@ -6,7 +6,7 @@ import { SITE_URL } from '@/lib/structured-data'
 
 export const metadata: Metadata = {
   title: 'Privacy en cookies | Eredivisie.tv',
-  description: 'Welke gegevens Eredivisie.tv gebruikt, waarom, en hoe je je keuze voor cookies aanpast.',
+  description: 'Welke gegevens Eredivisie.tv gebruikt, waarom, en welke cookies we gebruiken.',
   alternates: { canonical: `${SITE_URL}/privacy` },
   robots: { index: false, follow: true },
 }
@@ -22,14 +22,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: 'Wat we op je apparaat bewaren',
     body: [
       'Je favoriete club (cookie "favoriteClub" en localStorage) en je keuze voor licht of donker thema. Die blijven op je eigen apparaat en sturen we nergens heen. Ze zijn nodig om de site te laten werken zoals je hem hebt ingesteld, dus daar vragen we geen toestemming voor.',
-      'Je cookiekeuze zelf bewaren we ook in localStorage.',
     ],
   },
   {
-    title: 'Statistieken (alleen met toestemming)',
+    title: 'Statistieken',
     body: [
-      'Met je toestemming gebruiken we Google Analytics 4 om te zien hoeveel mensen de site bezoeken en welke pagina\'s nuttig zijn. Zonder toestemming plaatst Google Analytics geen cookies (Google Consent Mode). We gebruiken de gegevens niet voor advertenties en delen ze niet met anderen.',
-      'Je kunt je keuze altijd aanpassen via "Cookie-instellingen" onderaan elke pagina.',
+      'We gebruiken Google Analytics 4 (met cookies) en Vercel Web Analytics (zonder cookies) om te zien hoeveel mensen de site bezoeken en welke pagina\'s nuttig zijn. We gebruiken de gegevens niet voor advertenties en delen ze niet met anderen. Wil je niet gemeten worden, blokkeer dan cookies in je browser of gebruik de opt-out-extensie van Google.',
     ],
   },
   {
