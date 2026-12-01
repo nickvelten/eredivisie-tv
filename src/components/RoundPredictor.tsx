@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { track } from '@/lib/analytics'
+import { SITE_URL } from '@/lib/structured-data'
+import { ShareButton } from './ShareButton'
 
 export type PredictMatch = { id: string; home: string; away: string; finished: boolean; locked: boolean; outcome?: Pick }
 type Pick = '1' | 'X' | '2'
@@ -39,6 +41,14 @@ export function RoundPredictor({ round, matches }: { round: number; matches: Pre
   const open = matches.filter((m) => !m.locked)
 
   if (open.length === 0 && scored.length === 0) return null
+
+  // Shareable summary: one line per pick, plus the score once results are in
+  const picked = matches.filter((m) => picks[m.id])
+  const shareText = [
+    scored.length > 0 ? `Mijn voorspelling speelronde ${round}: ${correct} van ${scored.length} goed.` : `Mijn voorspelling speelronde ${round}:`,
+    ...picked.map((m) => `${m.home} – ${m.away}: ${picks[m.id]}`),
+    'Wat denk jij?',
+  ].join('\n')
 
   return (
     <section className="w-full pb-8">
@@ -79,6 +89,11 @@ export function RoundPredictor({ round, matches }: { round: number; matches: Pre
           )
         })}
       </ul>
+      {picked.length > 0 && (
+        <div className="mt-3">
+          <ShareButton url={`${SITE_URL}/speelronde/${round}`} text={shareText} label="Deel je voorspelling" />
+        </div>
+      )}
     </section>
   )
 }
