@@ -149,8 +149,8 @@ export function reportStory(match: Match, data: EredivisieData, archived: boolea
   }
 
   const events = match.events ?? []
-  const goals = (id: string) =>
-    events.filter((e) => (e.type === 'own-goal' ? e.teamId !== id : e.teamId === id) && ['goal', 'penalty', 'own-goal'].includes(e.type))
+  // ESPN credits an own goal to the team that benefits from it
+  const goals = (id: string) => events.filter((e) => e.teamId === id && ['goal', 'penalty', 'own-goal'].includes(e.type))
   const parts: string[] = []
   for (const club of [home, away]) {
     const g = goals(club.id)
@@ -162,7 +162,12 @@ export function reportStory(match: Match, data: EredivisieData, archived: boolea
     out.push(`${s.charAt(0).toUpperCase()}${s.slice(1)}.`)
   }
   const reds = events.filter((e) => e.type === 'red')
-  if (reds.length) out.push(`${list(reds.map((e) => `${e.player} (${e.minute})`))} ${reds.length > 1 ? 'kregen' : 'kreeg'} een rode kaart.`)
+  const named = reds.filter((e) => e.player)
+  if (named.length) out.push(`${list(named.map((e) => `${e.player} (${e.minute})`))} ${named.length > 1 ? 'kregen' : 'kreeg'} een rode kaart.`)
+  for (const e of reds.filter((r) => !r.player)) {
+    const club = e.teamId === home.id ? home : e.teamId === away.id ? away : null
+    if (club) out.push(`Bij ${club.shortName} werd een speler met rood weggestuurd (${e.minute}).`)
+  }
 
   if (!archived) {
     const h = data.standings.find((s) => s.club.id === home.id)
