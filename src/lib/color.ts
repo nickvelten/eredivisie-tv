@@ -21,7 +21,7 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-function mix(hex: string, target: [number, number, number], amount: number): string {
+export function mix(hex: string, target: [number, number, number], amount: number): string {
   const rgb = hexToRgb(hex)
   if (!rgb) return hex
   return rgbToHex([
@@ -67,3 +67,11 @@ export function clubTheme(color?: string) {
   }
 }
 
+
+/** Header bar colours (light, dark), matching --bar in globals.css. */
+export const BAR_COLORS = { light: '#c8102e', dark: '#821025' }
+
+/** The bar in a club's colour, for the browser's theme-color. */
+export function clubBarColors(base: string) {
+  return { light: base, dark: mix(base, [15, 17, 23], 0.28) }
+}

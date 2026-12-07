@@ -34,8 +34,8 @@ const heading = Barlow_Semi_Condensed({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#1a1b23' },
+    { media: '(prefers-color-scheme: light)', color: '#c8102e' },
+    { media: '(prefers-color-scheme: dark)', color: '#821025' },
   ],
 }
 

@@ -114,7 +114,7 @@ export function SearchBox() {
       </button>
 
       {open && (
-        <div className="absolute inset-x-3 top-full z-50 mt-2 overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-border sm:inset-x-auto sm:right-0 sm:w-[26rem]">
+        <div className="bar-panel absolute inset-x-3 top-full z-50 mt-2 overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-border sm:inset-x-auto sm:right-0 sm:w-[26rem]">
           <div className="flex items-center gap-2 border-b border-border px-3">
             <SearchIcon className="h-4 w-4 shrink-0 text-muted" />
             <input
