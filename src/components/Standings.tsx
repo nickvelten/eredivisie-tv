@@ -4,11 +4,6 @@ import { StandingEntry, FormResult, SeasonInfo } from '@/data/types'
 import { KitShirt } from './KitShirt'
 import { formLetter } from '@/lib/utils'
 
-const formColors: Record<FormResult, string> = {
-  W: 'bg-emerald-500',
-  D: 'bg-amber-400',
-  L: 'bg-red-500',
-}
 
 const formLabels: Record<FormResult, string> = {
   W: 'Winst',
@@ -132,7 +127,7 @@ export function Standings({
                             <span
                               key={i}
                               title={formLabels[result]}
-                              className={`inline-block h-5 w-5 rounded-full text-[10px] font-bold leading-5 text-center text-white ${formColors[result]}`}
+                              className="form-dot" data-r={result}
                             >
                               {formLetter(result)}
                             </span>

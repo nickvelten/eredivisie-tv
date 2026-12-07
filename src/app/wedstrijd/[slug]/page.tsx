@@ -94,7 +94,6 @@ function Timeline({ match, slugs }: { match: Match; slugs: Map<string, string> }
   )
 }
 
-const formColors: Record<FormResult, string> = { W: 'bg-emerald-500', D: 'bg-amber-400', L: 'bg-red-500' }
 const formLabel: Record<FormResult, string> = { W: 'Winst', D: 'Gelijk', L: 'Verlies' }
 
 function FormDots({ form }: { form?: FormResult[] }) {
@@ -102,7 +101,7 @@ function FormDots({ form }: { form?: FormResult[] }) {
   return (
     <span className="inline-flex gap-1">
       {form.map((r, i) => (
-        <span key={i} className={`inline-block h-5 w-5 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`} title={formLabel[r]}>{formLetter(r)}</span>
+        <span key={i} className="form-dot" data-r={r} title={formLabel[r]}>{formLetter(r)}</span>
       ))}
     </span>
   )

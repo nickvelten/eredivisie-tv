@@ -18,6 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Statistieken', href: '/statistieken' },
   { label: 'Clubs', href: '/clubs' },
   { label: 'Eerste divisie', href: '/eerste-divisie' },
+  { label: 'Vrouwen', href: '/vrouwen-eredivisie' },
   { label: 'Beker', href: '/knvb-beker' },
 ]
 

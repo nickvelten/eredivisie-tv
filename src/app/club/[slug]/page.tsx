@@ -33,11 +33,6 @@ export async function generateStaticParams() {
   return clubs.map((c) => ({ slug: c.slug }))
 }
 
-const formColors: Record<FormResult, string> = {
-  W: 'bg-emerald-500',
-  D: 'bg-amber-400',
-  L: 'bg-red-500',
-}
 
 // The latest results as full cards, older ones as one compact row each: a
 // season of cards would add ~7 KB of HTML per match.
@@ -60,7 +55,7 @@ function ResultList({ clubId, matches }: { clubId: string; matches: Match[] }) {
               <Image src={opponent.logo} alt="" width={20} height={20} className="h-5 w-5 shrink-0" />
               <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{opponent.shortName}</span>
               <span className="font-display text-lg font-bold tabular-nums text-foreground">{m.score?.home ?? 0}–{m.score?.away ?? 0}</span>
-              <span className={`inline-block h-5 w-5 shrink-0 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`}>{formLetter(r)}</span>
+              <span className="form-dot shrink-0" data-r={r}>{formLetter(r)}</span>
             </Link>
           </li>
         )
@@ -237,7 +232,7 @@ export default async function ClubPage({ params }: Params) {
                     {standing.form && standing.form.length > 0 && (
                       <span className="flex items-center gap-1" aria-label="Vorm">
                         {standing.form.map((r, i) => (
-                          <span key={i} className={`inline-block h-5 w-5 rounded-full text-center text-[10px] font-bold leading-5 text-white ${formColors[r]}`}>{formLetter(r)}</span>
+                          <span key={i} className="form-dot" data-r={r}>{formLetter(r)}</span>
                         ))}
                       </span>
                     )}

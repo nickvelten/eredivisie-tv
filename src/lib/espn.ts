@@ -782,7 +782,7 @@ export function stadiumSlug(venue: string): string {
   return slugify(venue)
 }
 
-// --- Other competitions on ESPN (KKD, KNVB Beker) ---
+// --- Other competitions on ESPN (KKD, Vrouwen Eredivisie, KNVB Beker) ---
 
 export type Competition = {
   league: string
@@ -792,7 +792,9 @@ export type Competition = {
 }
 
 /** Recent and upcoming matches (and the table, where there is one) of another Dutch competition. */
-export async function fetchCompetition(league: 'ned.2' | 'ned.cup'): Promise<Competition> {
+const COMPETITION_NAMES = { 'ned.2': 'Eerste Divisie', 'ned.w.1': 'Vrouwen Eredivisie', 'ned.cup': 'KNVB Beker' } as const
+
+export async function fetchCompetition(league: keyof typeof COMPETITION_NAMES): Promise<Competition> {
   const season = await fetchSeasonYear()
   const from = new Date()
   from.setUTCDate(from.getUTCDate() - 28)
@@ -800,7 +802,7 @@ export async function fetchCompetition(league: 'ned.2' | 'ned.cup'): Promise<Com
   to.setUTCDate(to.getUTCDate() + DAYS_AHEAD)
   const [events, standings] = await Promise.all([
     fetchEventsBetween(from, to, league),
-    league === 'ned.2'
+    league !== 'ned.cup'
       ? fetch(`${ESPN_API}/v2/sports/soccer/${league}/standings?season=${season}`, { next: { revalidate: REVALIDATE } })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => (d ? transformStandings(d) : []))
@@ -815,5 +817,5 @@ export async function fetchCompetition(league: 'ned.2' | 'ned.cup'): Promise<Com
     ],
   }))
   for (const entry of standings) entry.form = calculateForm(entry.club.id, matches)
-  return { league, name: league === 'ned.2' ? 'Eerste Divisie' : 'KNVB Beker', matches, standings }
+  return { league, name: COMPETITION_NAMES[league], matches, standings }
 }

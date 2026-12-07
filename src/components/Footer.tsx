@@ -43,6 +43,7 @@ const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
     title: 'Meer',
     links: [
       { label: 'Eerste divisie', href: '/eerste-divisie' },
+      { label: 'Vrouwen Eredivisie', href: '/vrouwen-eredivisie' },
       { label: 'Beker', href: '/knvb-beker' },
       { label: 'English', href: '/en', hrefLang: 'en' },
       { label: 'Website te koop', href: '/te-koop' },

@@ -261,3 +261,26 @@ html {
   -webkit-mask: url(/eredivisie-logo.svg) center / contain no-repeat;
   mask: url(/eredivisie-logo.svg) center / contain no-repeat;
 }
+
+/* W/G/V form badges: one short class instead of a long utility string per
+   badge, which repeats a hundred times in a table (HTML and RSC payload). */
+@layer components {
+.form-dot {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: #ffffff;
+  background-color: oklch(63.7% 0.237 25.331);
+}
+.form-dot[data-r='W'] {
+  background-color: oklch(69.6% 0.17 162.48);
+}
+.form-dot[data-r='D'] {
+  background-color: oklch(82.8% 0.189 84.429);
+}
+}

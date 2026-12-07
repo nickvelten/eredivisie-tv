@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Header } from '@/components/Header'
-import { Footer } from '@/components/Footer'
 
 export const metadata: Metadata = {
   title: 'Pagina niet gevonden | Eredivisie.tv',
@@ -48,7 +47,10 @@ export default function NotFound() {
           </ul>
         </div>
       </main>
-      <Footer />
+      {/* No full footer: this component rides along in every page's payload */}
+      <footer className="border-t border-border py-8 text-center text-sm text-muted">
+        <Link href="/" className="font-semibold text-foreground hover:text-accent">eredivisie.tv</Link> · Onafhankelijke gids voor de Eredivisie op TV
+      </footer>
     </>
   )
 }
