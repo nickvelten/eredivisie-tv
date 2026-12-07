@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { EredivisieData } from '@/data/types'
+import { Club, EredivisieData } from '@/data/types'
 import { KitShirt } from './KitShirt'
 import { WinactieBanner } from './WinactieBanner'
 import { playerSlugMap } from '@/lib/players'
@@ -14,6 +14,8 @@ export type SidebarOptions = {
    *  the same table and lists under every page, and the tab bar links to them. */
   showOnMobile?: boolean
   highlightClubIds?: string[]
+  /** Winactie banner: false hides it, a club makes it point to that club's page. */
+  winactie?: false | Pick<Club, 'id' | 'shortName' | 'logo'>
 }
 
 function WidgetHeader({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
@@ -39,9 +41,11 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
 
   return (
     <aside aria-label="Stand en topscorers" className={`${options.showOnMobile ? 'flex' : 'hidden lg:flex'} flex-col gap-5 pb-10 lg:pt-10`}>
-      <div className="hidden lg:block">
-        <WinactieBanner place="sidebar" compact />
-      </div>
+      {options.winactie !== false && (
+        <div className="hidden lg:block">
+          <WinactieBanner place="sidebar" club={options.winactie} compact />
+        </div>
+      )}
       {!options.hideStandings && standings.length > 0 && (
         <section className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <WidgetHeader

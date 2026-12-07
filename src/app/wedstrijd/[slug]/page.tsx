@@ -19,6 +19,8 @@ import { MatchDetailsView } from '@/components/MatchDetailsView'
 import { LiveCentre } from '@/components/LiveCentre'
 import { seasonSlug, stadiumSlug } from '@/lib/espn'
 import { languageAlternates } from '@/lib/i18n'
+import { WinactieBanner } from '@/components/WinactieBanner'
+import { MatchOnward } from '@/components/MatchOnward'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -221,7 +223,7 @@ export default async function MatchPage({ params }: Params) {
             : { label: 'Programma', href: match.status === 'finished' ? '/uitslagen' : '/programma' },
         { label: name, href: `/wedstrijd/${match.slug}` },
       ]}
-      sidebarOptions={{ highlightClubIds: [match.homeTeam.id, match.awayTeam.id] }}
+      sidebarOptions={{ highlightClubIds: [match.homeTeam.id, match.awayTeam.id], winactie: archived ? false : match.homeTeam }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(matchStructuredData(match)) }} />
 
@@ -270,6 +272,12 @@ export default async function MatchPage({ params }: Params) {
         </div>
       </section>
 
+      {!archived && (
+        <div className="w-full lg:hidden">
+          <WinactieBanner club={match.homeTeam} place="wedstrijd" slim />
+        </div>
+      )}
+
       <Timeline match={match} slugs={slugsByName} />
 
       {details && <MatchDetailsView details={details} match={match} slugs={slugsById} />}
@@ -293,6 +301,8 @@ export default async function MatchPage({ params }: Params) {
           </MatchGrid>
         </section>
       )}
+
+      {!archived && <MatchOnward clubs={[match.homeTeam, match.awayTeam]} data={data} round={match.round} excludeIds={[match.id, ...headToHead.map((m) => m.id)]} />}
 
       <section className="w-full py-6">
         <div className="flex flex-wrap gap-2 text-sm">

@@ -11,7 +11,6 @@ import { isToday } from '@/lib/utils'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, organizationStructuredData, SITE_URL, websiteStructuredData } from '@/lib/structured-data'
 import { languageAlternates } from '@/lib/i18n'
-import { WinactieBanner } from '@/components/WinactieBanner'
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE_URL, languages: languageAlternates('/', '/en') },
@@ -42,7 +41,7 @@ export default async function Home() {
     .flatMap(matchStructuredData)
 
   return (
-    <PageShell data={data} sidebarOptions={{ showOnMobile: true }}>
+    <PageShell data={data} sidebarOptions={{ showOnMobile: true, winactie: false }}>
         <div className="pt-6 sm:pt-10">
           <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">
             Eredivisie op TV: wedstrijden, zenders en stand
@@ -52,10 +51,6 @@ export default async function Home() {
             <Link href="/stand" className="font-semibold text-accent hover:underline">actuele stand</Link> en de{' '}
             <Link href="/topscorers" className="font-semibold text-accent hover:underline">topscorers</Link>.
           </p>
-        </div>
-        {/* Desktop shows the same banner in the sidebar */}
-        <div className="mt-5 lg:hidden">
-          <WinactieBanner place="home" />
         </div>
         <FavoriteNextMatch matches={favoriteCandidates(allMatches)} standings={standings} />
         {/* The live or next match leads; the goal feed follows below it */}
