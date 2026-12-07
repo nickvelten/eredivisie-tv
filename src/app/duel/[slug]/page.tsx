@@ -9,6 +9,8 @@ import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { Faq } from '@/components/Faq'
 import { FaqItem, SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime } from '@/lib/utils'
+import { WinactieBanner } from '@/components/WinactieBanner'
+import { MatchOnward } from '@/components/MatchOnward'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -85,7 +87,7 @@ export default async function DuelPage({ params }: Params) {
     <PageShell
       data={data}
       breadcrumbs={[{ label: 'Clubs', href: '/clubs' }, { label: `${a.shortName} – ${b.shortName}`, href: `/duel/${slug}` }]}
-      sidebarOptions={{ highlightClubIds: [a.id, b.id] }}
+      sidebarOptions={{ highlightClubIds: [a.id, b.id], winactie: next?.homeTeam ?? a }}
     >
       <section className="w-full pt-4">
         <div className="flex items-center justify-center gap-4 rounded-2xl bg-card p-6 shadow-sm ring-1 ring-border sm:gap-8">
@@ -102,6 +104,10 @@ export default async function DuelPage({ params }: Params) {
           </Link>
         </div>
       </section>
+
+      <div className="w-full pt-4 lg:hidden">
+        <WinactieBanner club={next?.homeTeam ?? a} place="duel" slim />
+      </div>
 
       {next && (
         <section className="w-full py-8">
@@ -128,6 +134,8 @@ export default async function DuelPage({ params }: Params) {
           {a.name} en {b.name} staan nog niet tegenover elkaar in het gepubliceerde programma. ESPN maakt de speeldata enkele weken vooraf bekend.
         </p>
       )}
+
+      <MatchOnward clubs={[a, b]} data={data} round={next?.round} excludeIds={meetings.map((m) => m.id)} />
 
       <Faq title={`${a.shortName} – ${b.shortName}: veelgestelde vragen`} items={faq} />
     </PageShell>

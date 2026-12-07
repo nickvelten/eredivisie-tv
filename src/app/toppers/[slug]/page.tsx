@@ -10,6 +10,7 @@ import { duelSlug, fetchEredivisieData, fetchSeasonArchive, seasonLabel, seasonO
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime } from '@/lib/utils'
+import { WinactieBanner } from '@/components/WinactieBanner'
 
 export const revalidate = 3600
 export const dynamicParams = false
@@ -68,6 +69,7 @@ export default async function TopperPage({ params }: Params) {
   const playedNow = current.filter((m) => m.status === 'finished').reverse()
   const next = upcoming[0]
   const tv = next?.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
+  const promoClub = next?.homeTeam ?? data.clubs.find((c) => c.slug === topper.clubs[0])
 
   // Head-to-head over the archive window, for two-club rivalries
   let record: { a: number; b: number; draws: number } | null = null
@@ -109,7 +111,7 @@ export default async function TopperPage({ params }: Params) {
   }
 
   return (
-    <PageShell data={data} breadcrumbs={[{ label: 'Toppers', href: '/toppers' }, { label: topper.name, href: `/toppers/${topper.slug}` }]}>
+    <PageShell data={data} breadcrumbs={[{ label: 'Toppers', href: '/toppers' }, { label: topper.name, href: `/toppers/${topper.slug}` }]} sidebarOptions={{ winactie: promoClub }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcoming.flatMap(matchStructuredData)) }} />
       <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{topper.name} op TV</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">{topper.intro}</p>
@@ -118,6 +120,10 @@ export default async function TopperPage({ params }: Params) {
           Volgende: {next.homeTeam.name} – {next.awayTeam.name}, {formatDutchDate(next.date)} om {formatTime(next.date)} op {tv}.
         </p>
       )}
+
+      <div className="w-full pt-5 lg:hidden">
+        <WinactieBanner club={promoClub} place="toppers" slim />
+      </div>
 
       {upcoming.length > 0 && (
         <section className="w-full pt-8">

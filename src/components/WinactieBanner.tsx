@@ -89,7 +89,18 @@ function Pass({ id, name, logo }: { id: string; name: string; logo?: string }) {
   )
 }
 
-export function WinactieBanner({ club: clubProp, place, compact = false }: { club?: Pick<Club, 'id' | 'shortName' | 'logo'>; place: string; compact?: boolean }) {
+export function WinactieBanner({
+  club: clubProp,
+  place,
+  compact = false,
+  slim = false,
+}: {
+  club?: Pick<Club, 'id' | 'shortName' | 'logo'>
+  place: string
+  compact?: boolean
+  /** One low row with a small card, for match, duel and topper pages. */
+  slim?: boolean
+}) {
   // Without a club of its own (home, sidebar) the banner shows the visitor's favourite club
   const { favorite } = useFavoriteClub()
   const club = clubProp ?? (favorite && SKW_SLUG[favorite.id] ? favorite : undefined)
@@ -97,12 +108,40 @@ export function WinactieBanner({ club: clubProp, place, compact = false }: { clu
   const params = new URLSearchParams({ utm_source: 'eredivisie.tv', utm_medium: 'banner', utm_campaign: place })
   const path = club && SKW_SLUG[club.id] ? `/${SKW_SLUG[club.id]}` : '/'
   const glow = club ? (PASS[club.id]?.[0] ?? '#ff5420') : '#ff5420'
+  const href = `${WINACTIE_URL}${path}?${params}`
+  const onClick = () => track('winactie_banner', { place, club: club?.shortName })
+  if (slim) {
+    const pass = club ? { id: club.id, name: club.shortName } : SHOWCASE[0]
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener"
+        onClick={onClick}
+        className="group relative isolate flex items-center gap-4 overflow-hidden rounded-2xl bg-[#0d1410] p-4 text-white shadow-md ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:shadow-lg sm:gap-5 sm:px-5"
+      >
+        <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: `radial-gradient(60% 120% at 0% 50%, ${glow}55, transparent 70%)` }} />
+        <span aria-hidden="true" className="block w-24 shrink-0 -rotate-6 transition-transform duration-500 group-hover:-rotate-2 sm:w-28">
+          <Pass id={pass.id} name={pass.name} logo={club?.logo} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold text-[#ff7a4d]">Gratis winactie</span>
+          <span className="mt-0.5 block font-display text-2xl uppercase leading-[0.9] tracking-tight sm:text-3xl">
+            Win een seizoenkaart <span className="text-[#ff7a4d]">{club ? `van ${club.shortName}` : 'van je club'}</span>
+          </span>
+          <span className="mt-1.5 block text-sm font-extrabold text-white underline decoration-[#ff5420] decoration-2 underline-offset-4 group-hover:text-[#ff7a4d]">
+            Doe gratis mee
+          </span>
+        </span>
+      </a>
+    )
+  }
   return (
     <a
-      href={`${WINACTIE_URL}${path}?${params}`}
+      href={href}
       target="_blank"
       rel="noopener"
-      onClick={() => track('winactie_banner', { place, club: club?.shortName })}
+      onClick={onClick}
       className={`group relative isolate flex overflow-hidden rounded-2xl bg-[#0d1410] text-white shadow-lg ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:shadow-xl ${
         compact ? 'flex-col gap-4 p-5' : 'flex-col-reverse gap-5 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6'
       }`}
