@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react'
 import Image from 'next/image'
 import { Club } from '@/data/types'
-import { clubTheme } from '@/lib/color'
+import { BAR_COLORS, clubBarColors, clubTheme } from '@/lib/color'
 import { track } from '@/lib/analytics'
 
 import { FAVORITE_COOKIE } from '@/lib/favorite-cookie'
@@ -69,6 +69,11 @@ export function FavoriteClubProvider({
       for (const v of ['--club-color', '--club-on', '--club-accent', '--club-accent-dark']) root.style.removeProperty(v)
       delete root.dataset.club
     }
+    // Browser chrome follows the header bar
+    const bar = favorite ? clubBarColors(clubTheme(favorite.color).base) : BAR_COLORS
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+      m.content = m.media.includes('dark') ? bar.dark : bar.light
+    })
   }, [favorite])
 
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current) }, [])

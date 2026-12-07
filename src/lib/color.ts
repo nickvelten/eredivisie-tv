@@ -21,7 +21,7 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-function mix(hex: string, target: [number, number, number], amount: number): string {
+export function mix(hex: string, target: [number, number, number], amount: number): string {
   const rgb = hexToRgb(hex)
   if (!rgb) return hex
   return rgbToHex([
@@ -67,3 +67,23 @@ export function clubTheme(color?: string) {
   }
 }
 
+
+/** Header bar colours (light, dark), matching --bar in globals.css. */
+export const BAR_COLORS = { light: '#c8102e', dark: '#821025' }
+
+/** The bar in a club's colour, for the browser's theme-color. */
+export function clubBarColors(base: string) {
+  return { light: base, dark: mix(base, [15, 17, 23], 0.28) }
+}
+
+/**
+ * A club's main colour as a background for white text: the first kit colour
+ * that is not white (falls back to the ESPN colour), darkened until white
+ * text reads on it.
+ */
+export function heroColor(kitColors: string[] | undefined, espnColor?: string): string {
+  const pick = kitColors?.find((c) => luminance(c) < 0.8) ?? clubTheme(espnColor).base
+  let color = pick
+  while (luminance(color) > 0.16) color = darken(color, 0.08)
+  return color
+}

@@ -5,7 +5,7 @@ import { useLiveMatch } from '@/lib/live-scores'
 import { formatTime } from '@/lib/utils'
 import { KickoffCountdown } from './KickoffCountdown'
 
-/** Kickoff time, or the score and clock, on the match page; follows the live poll. */
+/** Kickoff time, or the score and clock, in the coloured match hero; follows the live poll. */
 export function LiveCentre({ match: initial }: { match: Match }) {
   const match = useLiveMatch(initial)
   return (
@@ -21,10 +21,10 @@ export function LiveCentre({ match: initial }: { match: Match }) {
             {match.score?.home ?? 0}<span className="mx-2 text-muted-light">–</span>{match.score?.away ?? 0}
           </span>
           {match.status === 'live' ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[#c8102e]">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c8102e] opacity-75 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#c8102e]" />
               </span>
               {match.clock ?? 'Live'}
             </span>

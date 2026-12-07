@@ -61,6 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/statistieken`, lastModified: lastResult },
     { url: `${SITE_URL}/vergelijk`, lastModified: lastResult },
     { url: `${SITE_URL}/eerste-divisie`, lastModified: now },
+    { url: `${SITE_URL}/vrouwen-eredivisie`, lastModified: now },
     { url: `${SITE_URL}/knvb-beker`, lastModified: now },
     { url: `${SITE_URL}/widget-insluiten`, lastModified: lastResult },
     { url: `${SITE_URL}/europees-voetbal`, lastModified: now },

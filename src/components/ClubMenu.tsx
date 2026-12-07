@@ -46,7 +46,7 @@ export function ClubMenu({ clubs }: { clubs: Club[] }) {
         aria-label={favorite ? `${favorite.name}, mijn club wijzigen` : 'Mijn club kiezen'}
         className={`flex items-center gap-2 rounded-lg py-2 pl-2.5 pr-3 text-sm font-medium transition-colors ${
           favorite
-            ? 'bg-(--club-color)/12 text-foreground ring-1 ring-(--club-color)/40'
+            ? 'bg-accent-light text-foreground ring-1 ring-border'
             : 'text-muted hover:bg-accent-light hover:text-accent'
         }`}
       >
@@ -70,7 +70,7 @@ export function ClubMenu({ clubs }: { clubs: Club[] }) {
           id={panelId}
           role="listbox"
           aria-label="Kies je club"
-          className="absolute inset-x-3 top-full z-50 mt-2 overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-border sm:inset-x-auto sm:right-0 sm:w-[22rem]"
+          className="bar-panel absolute inset-x-3 top-full z-50 mt-2 overflow-hidden rounded-xl bg-card shadow-lg ring-1 ring-border sm:inset-x-auto sm:right-0 sm:w-[22rem]"
         >
           <div className="border-b border-border px-4 py-3">
             <p className="text-sm font-bold text-foreground">Kies je club</p>

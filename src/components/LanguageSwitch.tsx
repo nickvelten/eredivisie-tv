@@ -28,7 +28,7 @@ export function LanguageSwitch() {
             lang={item.code}
             aria-current="true"
             title={item.title}
-            className="hidden rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-white sm:inline"
+            className="hidden rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-(--bar) sm:inline"
           >
             {item.label}
           </span>

@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { Club } from '@/data/types'
 import { ThemeToggle } from './ThemeToggle'
@@ -19,40 +18,37 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Statistieken', href: '/statistieken' },
   { label: 'Clubs', href: '/clubs' },
   { label: 'Eerste divisie', href: '/eerste-divisie' },
+  { label: 'Vrouwen', href: '/vrouwen-eredivisie' },
   { label: 'Beker', href: '/knvb-beker' },
 ]
 
 /**
- * Two-row header: brand and utilities (search, club picker, theme) on
- * top, page navigation below.
+ * Two-row header: a coloured bar with brand and utilities (search, club
+ * picker, theme) on top, page navigation below. The bar is brand red, or the
+ * favourite club's colour once one is chosen (see --bar in globals.css).
  */
 export function Header({ clubs = [] }: { clubs?: Club[] }) {
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card/90 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-3.5">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Eredivisie.tv, naar de homepage">
-          <Image
-            src="/eredivisie-logo.svg"
-            alt=""
-            width={52}
-            height={52}
-            loading="eager"
-            className="h-8 w-8 shrink-0 dark:brightness-0 dark:invert sm:h-11 sm:w-11"
-          />
-          <span className="whitespace-nowrap text-lg font-extrabold tracking-tight text-foreground sm:text-2xl">
-            eredivisie<span className="text-accent">.tv</span>
-          </span>
-        </Link>
-        <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
-          <SearchBox />
-          <ClubMenu clubs={clubs} />
-          <ThemeToggle />
-          <div className="ml-1 hidden sm:block">
-            <LanguageSwitch />
+    <header className="site-header sticky top-0 z-50 border-b border-border shadow-sm">
+      <div className="topbar">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-3.5">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3" aria-label="Eredivisie.tv, naar de homepage">
+            <span aria-hidden="true" className="brand-mark h-8 w-8 shrink-0 sm:h-11 sm:w-11" />
+            <span className="whitespace-nowrap text-lg font-extrabold tracking-tight sm:text-2xl">
+              eredivisie<span className="font-bold opacity-70">.tv</span>
+            </span>
+          </Link>
+          <div className="flex min-w-0 items-center justify-end gap-0.5 sm:gap-1">
+            <SearchBox />
+            <ClubMenu clubs={clubs} />
+            <ThemeToggle />
+            <div className="ml-1 hidden sm:block">
+              <LanguageSwitch />
+            </div>
           </div>
         </div>
       </div>
-      <div className="border-t border-border">
+      <div className="bg-card/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center gap-1 px-2 sm:px-3">
           <FavoriteClubLink />
           <NavLinks items={NAV_ITEMS} />

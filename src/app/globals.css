@@ -14,6 +14,9 @@
   --accent-light: #fee2e5;
   --club-color: var(--accent);
   --club-on: #ffffff;
+  /* Top bar of the header: brand red, or the favourite club's colour */
+  --bar: #c8102e;
+  --bar-on: #ffffff;
 }
 
 .dark {
@@ -26,6 +29,7 @@
   --muted-light: #8b93a1;
   --accent: #ef4444;
   --accent-light: rgba(239, 68, 68, 0.15);
+  --bar: #821025;
 }
 
 /* Club theming: once a favourite club is chosen (html[data-club]), the
@@ -46,6 +50,15 @@ html[data-club].dark {
   --card-hover: color-mix(in srgb, var(--club-color) 10%, #1a1b23);
   --accent: var(--club-accent-dark);
   --accent-light: color-mix(in srgb, var(--club-accent-dark) 16%, transparent);
+}
+
+html[data-club] {
+  --bar: var(--club-color);
+  --bar-on: var(--club-on);
+}
+
+html[data-club].dark {
+  --bar: color-mix(in srgb, var(--club-color) 72%, #0f1117);
 }
 
 html[data-club] body {
@@ -191,4 +204,83 @@ body {
 }
 .dark .kit-shirt {
   stroke: rgba(255, 255, 255, 0.55);
+}
+
+/* Coloured surfaces (header bar, match hero). The page colours are kept in
+   --page-* so a coloured surface can repaint the shared tokens for its own
+   contents, while panels inside it (search, club picker) get them back. */
+html {
+  --page-foreground: var(--foreground);
+  --page-background: var(--background);
+  --page-muted: var(--muted);
+  --page-muted-light: var(--muted-light);
+  --page-accent: var(--accent);
+  --page-accent-light: var(--accent-light);
+  --page-border: var(--border-color);
+}
+
+.topbar {
+  background: var(--bar);
+  color: var(--bar-on);
+  --foreground: var(--bar-on);
+  --muted: color-mix(in srgb, var(--bar-on) 82%, transparent);
+  --muted-light: color-mix(in srgb, var(--bar-on) 65%, transparent);
+  --accent: var(--bar-on);
+  --accent-light: color-mix(in srgb, var(--bar-on) 14%, transparent);
+  --border-color: color-mix(in srgb, var(--bar-on) 28%, transparent);
+  --background: color-mix(in srgb, var(--bar-on) 10%, transparent);
+  transition: background-color 0.4s ease;
+}
+
+.bar-panel,
+.page-colors {
+  --foreground: var(--page-foreground);
+  --background: var(--page-background);
+  --muted: var(--page-muted);
+  --muted-light: var(--page-muted-light);
+  --accent: var(--page-accent);
+  --accent-light: var(--page-accent-light);
+  --border-color: var(--page-border);
+  color: var(--foreground);
+}
+
+/* Match page scoreboard in the colours of both clubs: always white text */
+.match-hero {
+  color: #ffffff;
+  --foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.82);
+  --muted-light: rgba(255, 255, 255, 0.68);
+  --accent: #ffffff;
+  --accent-light: rgba(255, 255, 255, 0.16);
+  --border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* The Eredivisie mark, painted in the bar's text colour */
+.brand-mark {
+  background-color: currentColor;
+  -webkit-mask: url(/eredivisie-logo.svg) center / contain no-repeat;
+  mask: url(/eredivisie-logo.svg) center / contain no-repeat;
+}
+
+/* W/G/V form badges: one short class instead of a long utility string per
+   badge, which repeats a hundred times in a table (HTML and RSC payload). */
+@layer components {
+.form-dot {
+  display: inline-block;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25rem;
+  color: #ffffff;
+  background-color: oklch(63.7% 0.237 25.331);
+}
+.form-dot[data-r='W'] {
+  background-color: oklch(69.6% 0.17 162.48);
+}
+.form-dot[data-r='D'] {
+  background-color: oklch(82.8% 0.189 84.429);
+}
 }

@@ -13,3 +13,6 @@ jobs:
     timeout-minutes: 3
     steps:
       - run: curl -fsS --max-time 120 https://eredivisie.tv/api/push/run
+      # Links to new ESPN match summaries (samenvattingen) for the match pages
+      - run: curl -fsS --max-time 60 https://eredivisie.tv/api/samenvattingen/sync
+        continue-on-error: true

@@ -7,7 +7,7 @@ import { Faq } from './Faq'
 import { FaqItem, matchStructuredData } from '@/lib/structured-data'
 import { formatDutchDate, formatTime, groupMatchesByDate } from '@/lib/utils'
 
-/** Shared layout for KKD and KNVB Beker: upcoming matches, results and (for KKD) the table. */
+/** Shared layout for KKD, Vrouwen Eredivisie and KNVB Beker: upcoming matches, results and (for the leagues) the table. */
 export function CompetitionView({ data, competition, intro, path }: { data: EredivisieData; competition: Competition; intro: string; path: string }) {
   const upcoming = competition.matches.filter((m) => m.status !== 'finished').sort((a, b) => a.date.localeCompare(b.date))
   const played = competition.matches.filter((m) => m.status === 'finished').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12)

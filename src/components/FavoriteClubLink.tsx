@@ -21,8 +21,8 @@ export function FavoriteClubLink() {
       href={href}
       aria-current={active ? 'page' : undefined}
       title={`Naar de clubpagina van ${favorite.name}`}
-      className={`mr-1 hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-lg py-1.5 pl-1.5 pr-3 text-sm font-semibold transition-colors sm:inline-flex ${
-        active ? 'bg-accent-light text-accent' : 'text-muted hover:bg-accent-light hover:text-accent'
+      className={`relative mr-1 hidden shrink-0 items-center gap-2 whitespace-nowrap py-2.5 pl-1.5 pr-3 text-sm font-semibold transition-colors after:absolute after:inset-x-1.5 after:bottom-0 after:h-[3px] after:rounded-t-sm sm:inline-flex ${
+        active ? 'text-foreground after:bg-accent' : 'text-muted hover:text-foreground'
       }`}
     >
       <Image src={favorite.logo} alt="" width={20} height={20} className="h-5 w-5 object-contain" />
