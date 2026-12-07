@@ -206,10 +206,10 @@ body {
   stroke: rgba(255, 255, 255, 0.55);
 }
 
-/* Coloured top bar. The header keeps the page colours in --page-* so the
-   bar can repaint the shared tokens for its own buttons, while dropdown
-   panels opened from the bar (search, club picker) get them back. */
-.site-header {
+/* Coloured surfaces (header bar, match hero). The page colours are kept in
+   --page-* so a coloured surface can repaint the shared tokens for its own
+   contents, while panels inside it (search, club picker) get them back. */
+html {
   --page-foreground: var(--foreground);
   --page-background: var(--background);
   --page-muted: var(--muted);
@@ -232,7 +232,8 @@ body {
   transition: background-color 0.4s ease;
 }
 
-.topbar .bar-panel {
+.bar-panel,
+.page-colors {
   --foreground: var(--page-foreground);
   --background: var(--page-background);
   --muted: var(--page-muted);
@@ -241,6 +242,17 @@ body {
   --accent-light: var(--page-accent-light);
   --border-color: var(--page-border);
   color: var(--foreground);
+}
+
+/* Match page scoreboard in the colours of both clubs: always white text */
+.match-hero {
+  color: #ffffff;
+  --foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.82);
+  --muted-light: rgba(255, 255, 255, 0.68);
+  --accent: #ffffff;
+  --accent-light: rgba(255, 255, 255, 0.16);
+  --border-color: rgba(255, 255, 255, 0.25);
 }
 
 /* The Eredivisie mark, painted in the bar's text colour */

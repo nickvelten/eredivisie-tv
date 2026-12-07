@@ -75,3 +75,15 @@ export const BAR_COLORS = { light: '#c8102e', dark: '#821025' }
 export function clubBarColors(base: string) {
   return { light: base, dark: mix(base, [15, 17, 23], 0.28) }
 }
+
+/**
+ * A club's main colour as a background for white text: the first kit colour
+ * that is not white (falls back to the ESPN colour), darkened until white
+ * text reads on it.
+ */
+export function heroColor(kitColors: string[] | undefined, espnColor?: string): string {
+  const pick = kitColors?.find((c) => luminance(c) < 0.8) ?? clubTheme(espnColor).base
+  let color = pick
+  while (luminance(color) > 0.16) color = darken(color, 0.08)
+  return color
+}

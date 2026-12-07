@@ -21,6 +21,11 @@ import { seasonSlug, stadiumSlug } from '@/lib/espn'
 import { languageAlternates } from '@/lib/i18n'
 import { WinactieBanner } from '@/components/WinactieBanner'
 import { MatchOnward } from '@/components/MatchOnward'
+import { HighlightVideo } from '@/components/HighlightVideo'
+import { highlightFor } from '@/lib/highlights'
+import { previewStory, reportStory } from '@/lib/match-story'
+import { heroColor } from '@/lib/color'
+import { KITS } from '@/lib/kits'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -36,16 +41,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const result = await findMatch(slug)
   if (!result) return { title: 'Wedstrijd niet gevonden | Eredivisie.tv' }
   const { match } = result
+  const highlight = await highlightFor(match)
   const tv = match.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
   const when = `${formatDutchDate(match.date)} om ${formatTime(match.date)}`
   const name = `${match.homeTeam.name} – ${match.awayTeam.name}`
   const title =
     match.status === 'finished' && match.score
-      ? `${name} ${match.score.home}-${match.score.away}: uitslag en doelpuntenmakers | Eredivisie.tv`
+      ? `${name} ${match.score.home}-${match.score.away}: ${highlight ? 'samenvatting, uitslag en doelpunten' : 'uitslag en doelpuntenmakers'} | Eredivisie.tv`
       : `${name} op TV: ${when} op ${tv} | Eredivisie.tv`
   const description =
     match.status === 'finished' && match.score
-      ? `${name} eindigde ${formatDutchDate(match.date)} in ${match.score.home}-${match.score.away}. Bekijk de doelpuntenmakers, kaarten en het verloop van de Eredivisie-wedstrijd.`
+      ? `${name} eindigde ${formatDutchDate(match.date)} in ${match.score.home}-${match.score.away}. ${highlight ? 'Bekijk de samenvatting, de doelpuntenmakers en het verloop' : 'Bekijk de doelpuntenmakers, kaarten en het verloop'} van de Eredivisie-wedstrijd.`
       : `Waar kijk je ${name}? ${when} live op ${tv}. Aftraptijd, zender, stadion, vorm en voorbeschouwing.`
   const url = `${SITE_URL}/wedstrijd/${match.slug}`
   return {
@@ -104,6 +110,7 @@ function FormDots({ form }: { form?: FormResult[] }) {
 
 /** Side-by-side comparison of both clubs before kickoff. */
 function Preview({ match, data, players }: { match: Match; data: EredivisieData; players: Player[] }) {
+  const story = previewStory(match, data, players)
   const home = data.standings.find((s) => s.club.id === match.homeTeam.id)
   const away = data.standings.find((s) => s.club.id === match.awayTeam.id)
   if (!home || !away) return null
@@ -125,17 +132,14 @@ function Preview({ match, data, players }: { match: Match; data: EredivisieData;
     },
   ]
 
-  const gap = Math.abs(home.position - away.position)
-  const leader = home.position < away.position ? match.homeTeam : match.awayTeam
-  const intro =
-    gap <= 2
-      ? `${match.homeTeam.name} (${home.position}e) en ${match.awayTeam.name} (${away.position}e) staan dicht bij elkaar in de stand.`
-      : `${leader.name} staat ${gap} plaatsen hoger in de stand en begint als favoriet aan de wedstrijd.`
-
   return (
     <section className="w-full py-8">
-      <h2 className="mb-2 text-3xl font-extrabold leading-tight text-foreground">Voorbeschouwing</h2>
-      <p className="mb-4 text-sm text-muted">{intro}</p>
+      <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Voorbeschouwing</h2>
+      <div className="mb-5 max-w-3xl space-y-3 text-[15px] leading-relaxed text-foreground/85">
+        {story.map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
       <div className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-border px-4 py-3 text-sm font-extrabold text-foreground">
           <span className="flex items-center gap-2">
@@ -154,6 +158,20 @@ function Preview({ match, data, players }: { match: Match; data: EredivisieData;
             <span className="text-center text-[11px] font-bold uppercase tracking-wider text-muted-light">{r.label}</span>
             <span className="text-right font-semibold text-foreground">{r.away}</span>
           </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function Report({ paragraphs }: { paragraphs: string[] }) {
+  if (paragraphs.length === 0) return null
+  return (
+    <section className="w-full py-8">
+      <h2 className="mb-3 text-3xl font-extrabold leading-tight text-foreground">Wedstrijdverslag</h2>
+      <div className="max-w-3xl space-y-3 text-[15px] leading-relaxed text-foreground/85">
+        {paragraphs.map((p, i) => (
+          <p key={i}>{p}</p>
         ))}
       </div>
     </section>
@@ -194,7 +212,7 @@ export default async function MatchPage({ params }: Params) {
   // Old numeric URLs and renamed clubs land on the canonical slug
   if (slug !== match.slug) permanentRedirect(`/wedstrijd/${match.slug}`)
 
-  const [players, details] = await Promise.all([fetchAllPlayers(), fetchMatchDetails(match)])
+  const [players, details, highlight] = await Promise.all([fetchAllPlayers(), fetchMatchDetails(match), highlightFor(match)])
   const slugsByName = new Map(players.map((p) => [p.name, p.slug]))
   const slugsById = new Map(players.map((p) => [p.id, p.slug]))
   // Archived matches: the current table says nothing about that season
@@ -211,6 +229,11 @@ export default async function MatchPage({ params }: Params) {
   const homeForm = archived ? undefined : data.standings.find((s) => s.club.id === match.homeTeam.id)
   const awayForm = archived ? undefined : data.standings.find((s) => s.club.id === match.awayTeam.id)
   const name = `${match.homeTeam.name} – ${match.awayTeam.name}`
+  const homeColor = heroColor(KITS[match.homeTeam.slug]?.colors, match.homeTeam.color)
+  const awayColor = heroColor(KITS[match.awayTeam.slug]?.colors, match.awayTeam.color)
+  const heroStyle = {
+    background: `linear-gradient(110deg, ${homeColor} 0%, ${homeColor} 36%, ${awayColor} 64%, ${awayColor} 100%)`,
+  }
 
   return (
     <PageShell
@@ -236,39 +259,51 @@ export default async function MatchPage({ params }: Params) {
           {match.status === 'scheduled' && <span className="text-muted"> op TV</span>}
           {match.status === 'finished' && <span className="text-muted">: uitslag</span>}
         </h1>
-        <div className="rounded-2xl bg-card p-6 shadow-sm ring-1 ring-border sm:p-8">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-            <Link href={`/club/${match.homeTeam.slug}`} className="flex min-w-0 flex-col items-center gap-3 text-center hover:text-accent">
-              <Image src={match.homeTeam.logo} alt={`Logo ${match.homeTeam.name}`} width={96} height={96} loading="eager" className="h-20 w-20 sm:h-24 sm:w-24" />
-              <span className="text-sm font-extrabold text-foreground sm:text-lg">{match.homeTeam.name}</span>
-              {homeForm && <span className="text-xs text-muted">{match.status === 'finished' ? 'Nu ' : ''}{homeForm.position}e · {homeForm.points} pt</span>}
-            </Link>
-            <LiveCentre match={match} />
-            <Link href={`/club/${match.awayTeam.slug}`} className="flex min-w-0 flex-col items-center gap-3 text-center hover:text-accent">
-              <Image src={match.awayTeam.logo} alt={`Logo ${match.awayTeam.name}`} width={96} height={96} loading="eager" className="h-20 w-20 sm:h-24 sm:w-24" />
-              <span className="text-sm font-extrabold text-foreground sm:text-lg">{match.awayTeam.name}</span>
-              {awayForm && <span className="text-xs text-muted">{match.status === 'finished' ? 'Nu ' : ''}{awayForm.position}e · {awayForm.points} pt</span>}
-            </Link>
+        <div className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
+          <div className="match-hero relative px-4 py-6 sm:px-8 sm:py-8" style={heroStyle}>
+            {/* Soft light from the top so the colours read as a floodlit pitch, not a flat flag */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgba(255,255,255,0.16),transparent_70%)]" />
+            <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
+              {[
+                { club: match.homeTeam, row: homeForm },
+                null,
+                { club: match.awayTeam, row: awayForm },
+              ].map((side, i) =>
+                side ? (
+                  <Link key={side.club.id} href={`/club/${side.club.slug}`} className="group flex min-w-0 flex-col items-center gap-2.5 text-center">
+                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-lg ring-4 ring-white/20 transition-transform group-hover:scale-105 sm:h-24 sm:w-24">
+                      <Image src={side.club.logo} alt={`Logo ${side.club.name}`} width={72} height={72} loading="eager" className="h-14 w-14 object-contain sm:h-16 sm:w-16" />
+                    </span>
+                    <span className="text-sm font-extrabold leading-tight sm:text-lg">{side.club.name}</span>
+                    {side.row && <span className="text-xs text-muted">{match.status === 'finished' ? 'Nu ' : ''}{side.row.position}e · {side.row.points} pt</span>}
+                  </Link>
+                ) : (
+                  <LiveCentre key={i} match={match} />
+                )
+              )}
+            </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-border pt-5 text-sm text-muted">
-            {match.venue && (
-              <Link href={`/stadion/${stadiumSlug(match.venue)}`} className="inline-flex items-center gap-1.5 hover:text-accent hover:underline">
-                <StadiumIcon /> {match.venue}{match.city ? `, ${match.city}` : ''}
-              </Link>
-            )}
-            <span className="flex items-center gap-2">
-              Kijk op:
-              {tv && <BroadcastBadge broadcast={tv} />}
-              {online && <BroadcastBadge broadcast={online} />}
-            </span>
-          </div>
+          <div className="px-5 pb-5 sm:px-8">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-5 text-sm text-muted">
+              {match.venue && (
+                <Link href={`/stadion/${stadiumSlug(match.venue)}`} className="inline-flex items-center gap-1.5 hover:text-accent hover:underline">
+                  <StadiumIcon /> {match.venue}{match.city ? `, ${match.city}` : ''}
+                </Link>
+              )}
+              <span className="flex items-center gap-2">
+                Kijk op:
+                {tv && <BroadcastBadge broadcast={tv} />}
+                {online && <BroadcastBadge broadcast={online} />}
+              </span>
+            </div>
 
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {match.status !== 'finished' && <MatchCalendarButton matchId={match.id} />}
-            {match.odds && match.status === 'scheduled' && <OddsBar odds={match.odds} variant="large" />}
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {match.status !== 'finished' && <MatchCalendarButton matchId={match.id} />}
+              {match.odds && match.status === 'scheduled' && <OddsBar odds={match.odds} variant="large" />}
+            </div>
+            {match.odds && match.status === 'scheduled' && SHOW_ODDS && <BettingNotice className="mt-3 text-center" />}
           </div>
-          {match.odds && match.status === 'scheduled' && SHOW_ODDS && <BettingNotice className="mt-3 text-center" />}
         </div>
       </section>
 
@@ -277,6 +312,10 @@ export default async function MatchPage({ params }: Params) {
           <WinactieBanner club={match.homeTeam} place="wedstrijd" slim />
         </div>
       )}
+
+      {highlight && <HighlightVideo highlight={highlight} match={match} />}
+
+      <Report paragraphs={reportStory(match, data, archived)} />
 
       <Timeline match={match} slugs={slugsByName} />
 
