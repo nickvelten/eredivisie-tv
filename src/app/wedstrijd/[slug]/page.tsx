@@ -261,7 +261,7 @@ export default async function MatchPage({ params }: Params) {
         <div className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
           <div className="match-hero relative px-4 py-6 sm:px-8 sm:py-8" style={heroStyle}>
             {/* Soft light from the top so the colours read as a floodlit pitch, not a flat flag */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgba(255,255,255,0.16),transparent_70%)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgba(255,255,255,0.16),transparent_70%)] dark:bg-black/25" />
             <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
               {[
                 { club: match.homeTeam, row: homeForm },
@@ -297,10 +297,12 @@ export default async function MatchPage({ params }: Params) {
               </span>
             </div>
 
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              {match.status !== 'finished' && <MatchCalendarButton matchId={match.id} />}
-              {match.odds && match.status === 'scheduled' && <OddsBar odds={match.odds} variant="large" />}
-            </div>
+            {match.status !== 'finished' && (
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <MatchCalendarButton matchId={match.id} />
+                {match.odds && match.status === 'scheduled' && <OddsBar odds={match.odds} variant="large" />}
+              </div>
+            )}
             {match.odds && match.status === 'scheduled' && SHOW_ODDS && <BettingNotice className="mt-3 text-center" />}
           </div>
         </div>

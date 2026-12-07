@@ -82,7 +82,7 @@ export function previewStory(match: Match, data: EredivisieData, players: Player
   const awayTable = computeTable(data.allMatches, data.clubs, { scope: 'away' }).find((r) => r.club.id === away.id)
   const hr = record(homeTable)
   const ar = record(awayTable)
-  if (hr && ar) out.push(`Thuis haalde ${home.shortName} dit seizoen ${hr}. ${away.shortName} pakte uit ${ar}.`)
+  if (hr && ar) out.push(`Thuis haalde ${home.shortName} dit seizoen ${hr}. ${away.shortName} haalde in uitwedstrijden ${ar}.`)
 
   if (h && a && h.played > 0 && a.played > 0) {
     const scorer = (club: Club) =>
