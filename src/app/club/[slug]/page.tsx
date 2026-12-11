@@ -238,11 +238,11 @@ export default async function ClubPage({ params }: Params) {
                     )}
                   </div>
                 )}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <SetFavoriteButton clubId={club.id} />
-                <ClubCalendarButton slug={club.slug} clubName={club.name} onHero />
-                <PushButton club={club} onHero />
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <SetFavoriteButton clubId={club.id} />
+                  <ClubCalendarButton slug={club.slug} clubName={club.name} onHero />
+                  <PushButton club={club} onHero />
+                </div>
               </div>
             </div>
           </div>
