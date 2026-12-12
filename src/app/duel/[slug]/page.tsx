@@ -1,16 +1,21 @@
 import type { Metadata } from 'next'
-import { OG_DEFAULT_IMAGES } from '@/lib/og'
-import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { findDuel } from '@/lib/espn'
+import { fetchSeasonYear, findDuel } from '@/lib/espn'
 import { PageShell } from '@/components/PageShell'
 import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { Faq } from '@/components/Faq'
-import { FaqItem, SITE_URL } from '@/lib/structured-data'
+import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime } from '@/lib/utils'
 import { WinactieBanner } from '@/components/WinactieBanner'
 import { MatchOnward } from '@/components/MatchOnward'
+import { OnwardStrip } from '@/components/OnwardStrip'
+import { ClubsHero } from '@/components/ClubsHero'
+import { HeadToHead } from '@/components/HeadToHead'
+import { fetchArchivedMeetings, headToHeadRecord } from '@/lib/head-to-head'
+import { languageAlternates } from '@/lib/i18n'
+import { TOPPERS } from '@/data/toppers'
+import { Club, EredivisieData, Match } from '@/data/types'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -21,41 +26,93 @@ export async function generateStaticParams() {
   return []
 }
 
+const between = (a: Club, b: Club) => (m: Match) =>
+  (m.homeTeam.id === a.id && m.awayTeam.id === b.id) || (m.homeTeam.id === b.id && m.awayTeam.id === a.id)
+
+async function load(slug: string) {
+  const result = await findDuel(slug)
+  if (!result) return null
+  const { clubs: [a, b], data } = result
+  const [archived, currentYear] = await Promise.all([fetchArchivedMeetings([a, b]), fetchSeasonYear()])
+  const meetings = data.allMatches.filter(between(a, b)).sort((x, y) => x.date.localeCompare(y.date))
+  const next = meetings.find((m) => m.status !== 'finished')
+  const played = meetings.filter((m) => m.status === 'finished' && m.score)
+  // Newest first: this season's results, then the archive
+  const history = [...[...played].reverse(), ...archived]
+  return { a, b, data, meetings, next, played, history, currentYear }
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params
-  const result = await findDuel(slug)
-  if (!result) return { title: 'Duel niet gevonden | Eredivisie.tv' }
-  const [a, b] = result.clubs
-  // Without a meeting in the published window the page is thin: keep it out of the index
-  const hasMeetings = result.data.allMatches.some(
-    (m) => (m.homeTeam.id === a.id && m.awayTeam.id === b.id) || (m.homeTeam.id === b.id && m.awayTeam.id === a.id)
-  )
-  const title = `${a.name} – ${b.name} op TV: datum, zender en uitslagen | Eredivisie.tv`
-  const description = `Wanneer spelen ${a.name} en ${b.name} tegen elkaar en op welke zender? De onderlinge wedstrijden van dit seizoen, de stand en de vorm van beide clubs.`
+  const duel = await load(slug)
+  if (!duel) return { title: 'Duel niet gevonden | Eredivisie.tv' }
+  const { a, b, meetings, next, history } = duel
+  const r = headToHeadRecord(a, history)
+  const tv = next?.broadcasts.find((x) => x.type === 'tv')?.name ?? 'ESPN'
+  const title = `${a.name} – ${b.name} op TV: datum, zender en onderlinge uitslagen | Eredivisie.tv`
+  const record = r.played > 0 ? ` Onderling: ${r.aWins} keer ${a.shortName}, ${r.draws} keer gelijk, ${r.bWins} keer ${b.shortName}.` : ''
+  const description = next
+    ? `${next.homeTeam.name} – ${next.awayTeam.name} is op ${formatDutchDate(next.date)} om ${formatTime(next.date)} live op ${tv}.${record}`
+    : history[0]
+      ? `${a.name} – ${b.name}: laatste uitslag ${history[0].homeTeam.shortName} – ${history[0].awayTeam.shortName} ${history[0].score!.home}-${history[0].score!.away}.${record} Plus datum en zender van de volgende ontmoeting.`
+      : `Wanneer spelen ${a.name} en ${b.name} tegen elkaar en op welke zender? De onderlinge uitslagen, de stand en de vorm van beide clubs.`
   const url = `${SITE_URL}/duel/${slug}`
   return {
     title,
     description,
-    alternates: { canonical: url },
-    robots: hasMeetings ? undefined : { index: false, follow: true },
-    openGraph: { title, description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv', images: OG_DEFAULT_IMAGES },
+    alternates: { canonical: url, languages: languageAlternates(`/duel/${slug}`, `/en/head-to-head/${slug}`) },
+    // Without a meeting in the published window the page is thin: keep it out of the index
+    robots: meetings.length > 0 ? undefined : { index: false, follow: true },
+    openGraph: { title, description, url, type: 'website', locale: 'nl_NL', siteName: 'Eredivisie.tv' },
   }
+}
+
+function heroCentre(next: Match | undefined, last: Match | undefined) {
+  if (next) {
+    const tv = next.broadcasts.find((x) => x.type === 'tv')?.name ?? 'ESPN'
+    return (
+      <>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Volgende</span>
+        <span className="mt-1 font-display text-4xl font-bold leading-none tabular-nums sm:text-5xl">{formatTime(next.date)}</span>
+        <span className="mt-1.5 text-xs font-semibold text-muted">{formatDutchDate(next.date)}</span>
+        <span className="text-xs text-muted">{tv}</span>
+      </>
+    )
+  }
+  if (last?.score) {
+    return (
+      <>
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">Laatste duel</span>
+        <span className="mt-1 font-display text-4xl font-bold leading-none tabular-nums sm:text-5xl">
+          {last.score.home}<span className="mx-1.5 text-muted">–</span>{last.score.away}
+        </span>
+        <span className="mt-1.5 text-xs text-muted">{formatDutchDate(last.date)}</span>
+      </>
+    )
+  }
+  return <span className="font-display text-3xl font-bold text-muted">vs</span>
+}
+
+function topperFor(a: Club, b: Club) {
+  return TOPPERS.find((t) => t.clubs.includes(a.slug) && t.clubs.includes(b.slug))
+}
+
+function note(data: EredivisieData, club: Club): string | undefined {
+  const s = data.standings.find((x) => x.club.id === club.id)
+  return s ? `${s.position}e · ${s.points} pt` : undefined
 }
 
 export default async function DuelPage({ params }: Params) {
   const { slug } = await params
-  const result = await findDuel(slug)
-  if (!result) notFound()
-  const { clubs: [a, b], data } = result
-
-  const meetings = data.allMatches
-    .filter((m) => (m.homeTeam.id === a.id && m.awayTeam.id === b.id) || (m.homeTeam.id === b.id && m.awayTeam.id === a.id))
-    .sort((x, y) => new Date(x.date).getTime() - new Date(y.date).getTime())
-  const next = meetings.find((m) => m.status !== 'finished')
-  const played = meetings.filter((m) => m.status === 'finished')
-  const sa = data.standings.find((s) => s.club.id === a.id)
-  const sb = data.standings.find((s) => s.club.id === b.id)
+  const duel = await load(slug)
+  if (!duel) notFound()
+  const { a, b, data, meetings, next, played, history, currentYear } = duel
+  const r = headToHeadRecord(a, history)
   const tv = next?.broadcasts.find((x) => x.type === 'tv')?.name ?? 'ESPN'
+  const topper = topperFor(a, b)
+  // The hero reads like a scoreboard: home side left, as in the match it shows
+  const shown = next ?? history[0]
+  const heroSides: Club[] = shown ? [shown.homeTeam.id === b.id || shown.homeTeam.slug === b.slug ? b : a, shown.homeTeam.id === b.id || shown.homeTeam.slug === b.slug ? a : b] : [a, b]
 
   const faq: FaqItem[] = [
     {
@@ -69,17 +126,21 @@ export default async function DuelPage({ params }: Params) {
     {
       question: `Op welke zender is ${a.name} – ${b.name} te zien?`,
       answer: next
-        ? `${next.homeTeam.name} – ${next.awayTeam.name} is live te zien op ${tv}.`
+        ? `${next.homeTeam.name} – ${next.awayTeam.name} is live te zien op ${tv}. De zender is onze verwachting tot ESPN de indeling bekendmaakt.`
         : `Alle Eredivisie-wedstrijden, dus ook ${a.name} – ${b.name}, zijn live te zien op ESPN.`,
     },
   ]
-  if (played.length > 0) {
+  if (history.length > 0) {
+    const last = history[0]
     faq.push({
       question: `Wat was de laatste uitslag van ${a.name} – ${b.name}?`,
-      answer: (() => {
-        const last = played[played.length - 1]
-        return `${last.homeTeam.name} – ${last.awayTeam.name} eindigde op ${formatDutchDate(last.date)} in ${last.score?.home}-${last.score?.away}.`
-      })(),
+      answer: `${last.homeTeam.name} – ${last.awayTeam.name} eindigde op ${formatDutchDate(last.date)} in ${last.score!.home}-${last.score!.away}.`,
+    })
+  }
+  if (r.played > 1) {
+    faq.push({
+      question: `Wie wint het vaakst: ${a.shortName} of ${b.shortName}?`,
+      answer: `In de laatste ${r.played} Eredivisie-ontmoetingen won ${a.shortName} ${r.aWins} keer en ${b.shortName} ${r.bWins} keer; ${r.draws} keer werd het gelijk. Het doelsaldo is ${r.aGoals}-${r.bGoals}.`,
     })
   }
 
@@ -89,21 +150,20 @@ export default async function DuelPage({ params }: Params) {
       breadcrumbs={[{ label: 'Clubs', href: '/clubs' }, { label: `${a.shortName} – ${b.shortName}`, href: `/duel/${slug}` }]}
       sidebarOptions={{ highlightClubIds: [a.id, b.id], winactie: next?.homeTeam ?? a }}
     >
-      <section className="w-full pt-4">
-        <div className="flex items-center justify-center gap-4 rounded-2xl bg-card p-6 shadow-sm ring-1 ring-border sm:gap-8">
-          <Link href={`/club/${a.slug}`} className="flex flex-col items-center gap-2 text-center hover:text-accent">
-            <Image src={a.logo} alt={`Logo ${a.name}`} width={72} height={72} loading="eager" className="h-16 w-16 sm:h-20 sm:w-20" />
-            {sa && <span className="text-xs text-muted">{sa.position}e · {sa.points} pt</span>}
-          </Link>
-          <h1 className="text-center text-xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-            {a.name} – {b.name}
-          </h1>
-          <Link href={`/club/${b.slug}`} className="flex flex-col items-center gap-2 text-center hover:text-accent">
-            <Image src={b.logo} alt={`Logo ${b.name}`} width={72} height={72} loading="eager" className="h-16 w-16 sm:h-20 sm:w-20" />
-            {sb && <span className="text-xs text-muted">{sb.position}e · {sb.points} pt</span>}
-          </Link>
-        </div>
+      {next && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(matchStructuredData(next)) }} />}
+      <section className="w-full pt-6">
+        {topper && (
+          <p className="text-center text-xs font-bold uppercase tracking-widest text-accent">
+            <Link href={`/toppers/${topper.slug}`} className="hover:underline">{topper.name}</Link>
+          </p>
+        )}
+        <h1 className="mb-4 mt-1 text-center text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+          {a.name} – {b.name}
+        </h1>
+        <ClubsHero sides={heroSides.map((club) => ({ club, note: note(data, club) }))} centre={heroCentre(next, history[0])} />
       </section>
+
+      <OnwardStrip clubs={[a, b]} data={data} round={next?.round} excludeIds={meetings.map((m) => m.id)} />
 
       <div className="w-full pt-4 lg:hidden">
         <WinactieBanner club={next?.homeTeam ?? a} place="duel" slim />
@@ -129,7 +189,9 @@ export default async function DuelPage({ params }: Params) {
         </section>
       )}
 
-      {!next && played.length === 0 && (
+      <HeadToHead a={a} b={b} meetings={history} currentYear={currentYear} />
+
+      {!next && history.length === 0 && (
         <p className="py-8 text-sm text-muted">
           {a.name} en {b.name} staan nog niet tegenover elkaar in het gepubliceerde programma. ESPN maakt de speeldata enkele weken vooraf bekend.
         </p>

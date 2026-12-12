@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { EnShell } from '@/components/en/EnShell'
 import { KickoffTime } from '@/components/en/KickoffTime'
-import { findMatch } from '@/lib/espn'
+import { duelSlug, findMatch } from '@/lib/espn'
 import { enMetadata, formatAmsTime, formatEnglishDate } from '@/lib/i18n'
 import { MatchEvent } from '@/data/types'
 
@@ -117,7 +117,15 @@ export default async function EnMatch({ params }: Params) {
         </p>
       )}
       <p className="pt-6 text-sm">
-        <Link href={`/wedstrijd/${match.slug}`} hrefLang="nl" className="font-semibold text-accent hover:underline">Line-ups, stats and head-to-head (Dutch) →</Link>
+        {!result.archived && (
+          <>
+            <Link href={`/en/head-to-head/${duelSlug(match.homeTeam, match.awayTeam)}`} className="font-semibold text-accent hover:underline">
+              {match.homeTeam.shortName} vs {match.awayTeam.shortName}: head-to-head record
+            </Link>
+            {' · '}
+          </>
+        )}
+        <Link href={`/wedstrijd/${match.slug}`} hrefLang="nl" className="font-semibold text-accent hover:underline">Line-ups and stats (Dutch)</Link>
       </p>
     </EnShell>
   )

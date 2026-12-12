@@ -83,6 +83,7 @@ export default async function SpeelrondePage({ params }: Params) {
     .filter((m) => m.status !== 'finished')
     .sort((a, b) => (rank.get(a.homeTeam.id) ?? 18) + (rank.get(a.awayTeam.id) ?? 18) - ((rank.get(b.homeTeam.id) ?? 18) + (rank.get(b.awayTeam.id) ?? 18)))[0]
   const text = summary(week.matches)
+  const finishedCount = week.matches.filter((m) => m.status === 'finished').length
   const sorted = [...week.matches].sort((a, b) => a.date.localeCompare(b.date))
   const intro = preview(week.matches, data.standings)
   const predict: PredictMatch[] = sorted.map((m) => ({
@@ -97,12 +98,27 @@ export default async function SpeelrondePage({ params }: Params) {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Programma', href: '/programma' }, { label: `Speelronde ${week.round}`, href: `/speelronde/${week.round}` }]}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(sorted.flatMap(matchStructuredData)) }} />
-      <div className="flex items-center justify-between gap-3 pt-6">
-        {prev ? <Link href={`/speelronde/${prev}`} className="text-sm font-semibold text-muted hover:text-accent">← Ronde {prev}</Link> : <span />}
-        {next ? <Link href={`/speelronde/${next}`} className="text-sm font-semibold text-muted hover:text-accent">Ronde {next} →</Link> : <span />}
-      </div>
-      <h1 className="pt-2 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie speelronde {week.round}</h1>
-      <p className="mt-1 text-sm text-muted">{week.label}</p>
+      <section className="w-full pt-6">
+        <div className="topbar relative overflow-hidden rounded-2xl px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgba(255,255,255,0.16),transparent_70%)] dark:bg-black/25" />
+          <div className="relative flex items-center justify-between gap-3 text-sm font-semibold text-muted">
+            {prev ? <Link href={`/speelronde/${prev}`} className="hover:text-foreground hover:underline">← Ronde {prev}</Link> : <span />}
+            {next ? <Link href={`/speelronde/${next}`} className="hover:text-foreground hover:underline">Ronde {next} →</Link> : <span />}
+          </div>
+          <div className="relative mt-3 flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie speelronde {week.round}</h1>
+              <p className="mt-1.5 text-sm text-muted">{week.label}</p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="font-display text-5xl font-bold leading-none tabular-nums text-foreground sm:text-6xl">
+                {finishedCount}<span className="text-muted">/{week.matches.length}</span>
+              </p>
+              <p className="mt-1 text-xs font-semibold text-muted">gespeeld</p>
+            </div>
+          </div>
+        </div>
+      </section>
       {intro && <p className="mt-4 max-w-2xl text-sm text-foreground">{intro}</p>}
       {text && <p className="mt-4 max-w-2xl text-sm text-foreground">{text}</p>}
       {topper && (

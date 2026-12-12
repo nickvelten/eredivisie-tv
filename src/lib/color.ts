@@ -1,4 +1,4 @@
-/** Small colour helpers for club theming (no dependencies). */
+/** Small colour helpers for club theming. */
 
 function hexToRgb(hex: string): [number, number, number] | null {
   const clean = hex.replace('#', '')

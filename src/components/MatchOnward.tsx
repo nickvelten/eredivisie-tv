@@ -5,12 +5,8 @@ import { MatchCard, MatchGrid } from './MatchCard'
 const plays = (club: Club) => (m: Match) => m.homeTeam.id === club.id || m.awayTeam.id === club.id
 const byDate = (a: Match, b: Match) => a.date.localeCompare(b.date)
 
-/**
- * "Where next" below a match or duel page: the next match of each club and the
- * rest of the round, so a visitor from Google has somewhere to go after the
- * one match they searched for.
- */
-export function MatchOnward({ clubs, data, round, excludeIds = [] }: { clubs: Club[]; data: EredivisieData; round?: number; excludeIds?: string[] }) {
+/** The next match of each club (once when they meet) and the rest of the round. */
+export function onwardMatches({ clubs, data, round, excludeIds = [] }: { clubs: Club[]; data: EredivisieData; round?: number; excludeIds?: string[] }) {
   const skip = new Set(excludeIds)
   const upcoming = data.allMatches.filter((m) => m.status !== 'finished' && !skip.has(m.id)).sort(byDate)
 
@@ -23,6 +19,16 @@ export function MatchOnward({ clubs, data, round, excludeIds = [] }: { clubs: Cl
 
   const shown = new Set([...skip, ...next.map((m) => m.id)])
   const sameRound = round ? data.allMatches.filter((m) => m.round === round && !shown.has(m.id)).sort(byDate) : []
+  return { next, sameRound }
+}
+
+/**
+ * "Where next" below a match or duel page: the next match of each club and the
+ * rest of the round, so a visitor from Google has somewhere to go after the
+ * one match they searched for.
+ */
+export function MatchOnward({ clubs, data, round, excludeIds = [] }: { clubs: Club[]; data: EredivisieData; round?: number; excludeIds?: string[] }) {
+  const { next, sameRound } = onwardMatches({ clubs, data, round, excludeIds })
 
   if (next.length === 0 && sameRound.length === 0) return null
   return (

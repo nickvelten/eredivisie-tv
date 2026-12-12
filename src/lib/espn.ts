@@ -52,6 +52,8 @@ interface ESPNEvent {
   id: string
   date: string
   name: string
+  /** Cup competitions: the round, e.g. "second-round", "quarterfinals" */
+  season?: { slug?: string }
   competitions: Array<{
     competitors: ESPNCompetitor[]
     status: {
@@ -818,4 +820,50 @@ export async function fetchCompetition(league: keyof typeof COMPETITION_NAMES): 
   }))
   for (const entry of standings) entry.form = calculateForm(entry.club.id, matches)
   return { league, name: COMPETITION_NAMES[league], matches, standings }
+}
+
+// --- KNVB Beker (whole season, grouped into rounds) ---
+
+export type CupRound = { slug: string; name: string; preliminary: boolean; matches: Match[]; from: string; to: string }
+
+const CUP_ROUNDS: Record<string, string> = {
+  'first-preliminary-round': 'Eerste voorronde',
+  'second-preliminary-round': 'Tweede voorronde',
+  'first-round': 'Eerste ronde',
+  'second-round': 'Tweede ronde',
+  'round-of-16': 'Achtste finales',
+  quarterfinals: 'Kwartfinales',
+  semifinals: 'Halve finales',
+  final: 'Finale',
+}
+
+/** Every KNVB Beker match ESPN lists for the current season, grouped by ESPN's round, oldest round first. */
+export async function fetchCupSeason(): Promise<CupRound[]> {
+  const season = await fetchSeasonYear()
+  const events = await fetchEventsBetween(new Date(Date.UTC(season, 6, 1)), new Date(Date.UTC(season + 1, 5, 30)), 'ned.cup')
+  const rounds = new Map<string, Match[]>()
+  for (const event of events) {
+    const slug = event.season?.slug ?? 'ronde'
+    const match = {
+      ...transformEvent(event),
+      broadcasts: [
+        { name: 'ESPN', type: 'tv' as const },
+        { name: 'ESPN Watch', type: 'online' as const },
+      ],
+    }
+    rounds.set(slug, [...(rounds.get(slug) ?? []), match])
+  }
+  return [...rounds]
+    .map(([slug, matches]) => {
+      const sorted = matches.sort((a, b) => a.date.localeCompare(b.date))
+      return {
+        slug,
+        name: CUP_ROUNDS[slug] ?? slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()),
+        preliminary: slug.includes('preliminary'),
+        matches: sorted,
+        from: sorted[0].date,
+        to: sorted[sorted.length - 1].date,
+      }
+    })
+    .sort((a, b) => a.from.localeCompare(b.from))
 }
