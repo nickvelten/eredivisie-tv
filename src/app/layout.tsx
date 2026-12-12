@@ -6,7 +6,7 @@ import { FAVORITE_COOKIE } from '@/lib/favorite-cookie'
 import { clubTheme } from '@/lib/color'
 import { ScrollReset } from '@/components/ScrollReset'
 import { AnalyticsListener } from '@/components/AnalyticsListener'
-import { Analytics as VercelAnalytics } from '@vercel/analytics/next'
+import { SiteAnalytics } from '@/components/SiteAnalytics'
 import { HtmlRoot } from '@/components/HtmlRoot'
 import { KitDefs } from '@/components/KitShirt'
 import './globals.css'
@@ -105,7 +105,7 @@ export default async function RootLayout({
         <AnalyticsListener />
         {children}
         {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
-        <VercelAnalytics />
+        <SiteAnalytics />
       </body>
     </HtmlRoot>
   )

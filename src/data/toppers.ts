@@ -47,20 +47,38 @@ export const TOPPERS: Topper[] = [
   {
     slug: 'brabantse-derby',
     name: 'Brabantse derby',
-    clubs: ['psv', 'willem-ii'],
-    intro: 'PSV tegen Willem II: Eindhoven tegen Tilburg in de strijd om Brabant.',
+    clubs: ['psv', 'willem-ii', 'nac'],
+    intro: 'PSV, Willem II en NAC: Eindhoven, Tilburg en Breda in de strijd om Brabant, met NAC – Willem II als de felste.',
   },
   {
     slug: 'noord-hollandse-derby',
     name: 'Noord-Hollandse derby',
-    clubs: ['ajax', 'az', 'telstar'],
-    intro: 'Ajax, AZ en Telstar: de derby’s van Noord-Holland, met Ajax – AZ als de grootste.',
+    clubs: ['ajax', 'az', 'telstar', 'volendam'],
+    intro: 'Ajax, AZ, Telstar en FC Volendam: de derby’s van Noord-Holland, met Ajax – AZ als de grootste.',
   },
   {
     slug: 'overijsselse-derby',
     name: 'Overijsselse derby',
     clubs: ['fc-twente', 'go-ahead-eagles', 'pec-zwolle'],
     intro: 'FC Twente, Go Ahead Eagles en PEC Zwolle: Enschede, Deventer en Zwolle in de strijd om Overijssel.',
+  },
+  {
+    slug: 'twentse-derby',
+    name: 'Twentse derby',
+    clubs: ['fc-twente', 'heracles'],
+    intro: 'FC Twente tegen Heracles Almelo: Enschede tegen Almelo, de derby van Twente.',
+  },
+  {
+    slug: 'ajax-fc-utrecht',
+    name: 'Ajax – FC Utrecht',
+    clubs: ['ajax', 'fc-utrecht'],
+    intro: 'Ajax tegen FC Utrecht is een van de beladenste duels van het seizoen: de Utrechtse aanhang kijkt er elk jaar naar uit.',
+  },
+  {
+    slug: 'ado-den-haag-feyenoord',
+    name: 'ADO Den Haag – Feyenoord',
+    clubs: ['ado-den-haag', 'feyenoord'],
+    intro: 'ADO Den Haag tegen Feyenoord: Den Haag tegen Rotterdam, een Zuid-Hollandse rivaliteit met een lange geschiedenis.',
   },
 ]
 

@@ -34,6 +34,7 @@ const PAIRS: Pair[] = [
   param('/wedstrijd', '/en/match'),
   param('/speler', '/en/player'),
   param('/speelronde', '/en/matchday', '\\d+'),
+  param('/duel', '/en/head-to-head'),
 ]
 
 export function enPathFor(nlPath: string): string | null {

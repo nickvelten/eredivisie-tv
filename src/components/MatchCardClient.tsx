@@ -50,7 +50,7 @@ function LiveClock({ clock, small = false }: { clock?: string; small?: boolean }
 }
 
 
-function Team({ club, winner, large }: { club: Club; winner: boolean; large: boolean }) {
+function Team({ club, winner, loser = false, large }: { club: Club; winner: boolean; loser?: boolean; large: boolean }) {
   const size = large ? 64 : 48
   return (
     <div className="flex min-w-0 flex-col items-center gap-2 text-center">
@@ -59,12 +59,12 @@ function Team({ club, winner, large }: { club: Club; winner: boolean; large: boo
         alt=""
         width={size}
         height={size}
-        className={large ? 'h-16 w-16' : 'h-12 w-12'}
+        className={`${large ? 'h-16 w-16' : 'h-12 w-12'} ${loser ? 'opacity-60 grayscale-[35%]' : ''}`}
       />
       {/* No kit shirt here: the large logo already identifies the club */}
       <span
         className={`line-clamp-2 w-full text-xs leading-tight sm:text-[13px] ${
-          winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/80'
+          winner ? 'font-extrabold text-foreground' : loser ? 'font-semibold text-muted' : 'font-semibold text-foreground/80'
         }`}
       >
         {club.shortName}
@@ -85,15 +85,19 @@ function Centre({ match, flash, large }: { match: Match; flash: number; large: b
     )
   }
   const live = match.status === 'live'
+  // Scoreboard: after the final whistle the losing side's number steps back
+  const finished = match.status === 'finished' && !!match.score
+  const dimHome = finished && match.score!.home < match.score!.away
+  const dimAway = finished && match.score!.away < match.score!.home
   return (
     <div className="flex flex-col items-center gap-1.5">
       <span
         key={flash}
         className={`font-display font-bold leading-none tabular-nums text-foreground ${large || live ? 'text-5xl' : 'text-4xl'} ${flash ? 'score-pop' : ''}`}
       >
-        {match.score?.home ?? 0}
+        <span className={dimHome ? 'text-muted-light' : ''}>{match.score?.home ?? 0}</span>
         <span className="mx-1.5 text-muted-light">–</span>
-        {match.score?.away ?? 0}
+        <span className={dimAway ? 'text-muted-light' : ''}>{match.score?.away ?? 0}</span>
       </span>
       {live ? (
         <LiveClock clock={match.clock} />
@@ -109,13 +113,14 @@ function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Matc
   const tv = match.broadcasts.find((b) => b.type === 'tv')
   const played = match.status !== 'scheduled'
   const live = match.status === 'live'
+  const decided = match.status === 'finished' && (homeWins || awayWins)
   const teamRow = (club: Club, score: number | undefined, winner: boolean) => (
     <span className="flex min-w-0 items-center gap-2">
-      <Image src={club.logo} alt="" width={20} height={20} className="h-5 w-5 shrink-0" />
-      <span className={`min-w-0 flex-1 truncate text-sm ${winner ? 'font-extrabold text-foreground' : 'font-semibold text-foreground/85'}`}>{club.shortName}</span>
+      <Image src={club.logo} alt="" width={20} height={20} className={`h-5 w-5 shrink-0 ${decided && !winner ? 'opacity-60' : ''}`} />
+      <span className={`min-w-0 flex-1 truncate text-sm ${winner ? 'font-extrabold text-foreground' : decided ? 'font-semibold text-muted' : 'font-semibold text-foreground/85'}`}>{club.shortName}</span>
       <KitShirt club={club} size={18} />
       {played && (
-        <span key={flash} className={`shrink-0 font-display text-lg font-bold leading-none tabular-nums ${live ? 'text-accent' : 'text-foreground'} ${flash ? 'score-pop' : ''}`}>
+        <span key={flash} className={`w-5 shrink-0 text-right font-display text-xl font-bold leading-none tabular-nums ${live ? 'text-accent' : decided && !winner ? 'text-muted-light' : 'text-foreground'} ${flash ? 'score-pop' : ''}`}>
           {score ?? 0}
         </span>
       )}
@@ -215,9 +220,9 @@ export function MatchCardClient({
       </div>
 
       <div className="pointer-events-none relative z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-4">
-        <Team club={match.homeTeam} winner={homeWins} large={featured} />
+        <Team club={match.homeTeam} winner={homeWins} loser={awayWins} large={featured} />
         <Centre match={match} flash={flash} large={featured} />
-        <Team club={match.awayTeam} winner={awayWins} large={featured} />
+        <Team club={match.awayTeam} winner={awayWins} loser={homeWins} large={featured} />
       </div>
 
       <div className="relative z-10 mt-auto flex items-center gap-2 border-t border-border px-4 py-2.5">

@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
-import { duelSlug, fetchEredivisieData, findMatch } from '@/lib/espn'
+import { duelSlug, fetchEredivisieData, fetchSeasonYear, findMatch } from '@/lib/espn'
+import { fetchArchivedMeetings } from '@/lib/head-to-head'
+import { HeadToHead } from '@/components/HeadToHead'
+import { OnwardStrip } from '@/components/OnwardStrip'
 import { fetchAllPlayers } from '@/lib/players'
 import { EventIcon, StadiumIcon } from '@/components/Icons'
 import { PageShell } from '@/components/PageShell'
@@ -24,8 +27,7 @@ import { MatchOnward } from '@/components/MatchOnward'
 import { HighlightVideo } from '@/components/HighlightVideo'
 import { highlightFor } from '@/lib/highlights'
 import { previewStory, reportStory } from '@/lib/match-story'
-import { heroColor } from '@/lib/color'
-import { KITS } from '@/lib/kits'
+import { ClubsHero } from '@/components/ClubsHero'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -211,7 +213,13 @@ export default async function MatchPage({ params }: Params) {
   // Old numeric URLs and renamed clubs land on the canonical slug
   if (slug !== match.slug) permanentRedirect(`/wedstrijd/${match.slug}`)
 
-  const [players, details, highlight] = await Promise.all([fetchAllPlayers(), fetchMatchDetails(match), highlightFor(match)])
+  const [players, details, highlight, archivedMeetings, currentYear] = await Promise.all([
+    fetchAllPlayers(),
+    fetchMatchDetails(match),
+    highlightFor(match),
+    archived ? Promise.resolve([]) : fetchArchivedMeetings([match.homeTeam, match.awayTeam]),
+    fetchSeasonYear(),
+  ])
   const slugsByName = new Map(players.map((p) => [p.name, p.slug]))
   const slugsById = new Map(players.map((p) => [p.id, p.slug]))
   // Archived matches: the current table says nothing about that season
@@ -228,11 +236,6 @@ export default async function MatchPage({ params }: Params) {
   const homeForm = archived ? undefined : data.standings.find((s) => s.club.id === match.homeTeam.id)
   const awayForm = archived ? undefined : data.standings.find((s) => s.club.id === match.awayTeam.id)
   const name = `${match.homeTeam.name} – ${match.awayTeam.name}`
-  const homeColor = heroColor(KITS[match.homeTeam.slug]?.colors, match.homeTeam.color)
-  const awayColor = heroColor(KITS[match.awayTeam.slug]?.colors, match.awayTeam.color)
-  const heroStyle = {
-    background: `linear-gradient(110deg, ${homeColor} 0%, ${homeColor} 36%, ${awayColor} 64%, ${awayColor} 100%)`,
-  }
 
   return (
     <PageShell
@@ -258,32 +261,14 @@ export default async function MatchPage({ params }: Params) {
           {match.status === 'scheduled' && <span className="text-muted"> op TV</span>}
           {match.status === 'finished' && <span className="text-muted">: uitslag</span>}
         </h1>
-        <div className="overflow-hidden rounded-2xl bg-card shadow-sm ring-1 ring-border">
-          <div className="match-hero relative px-4 py-6 sm:px-8 sm:py-8" style={heroStyle}>
-            {/* Soft light from the top so the colours read as a floodlit pitch, not a flat flag */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_90%_at_50%_0%,rgba(255,255,255,0.16),transparent_70%)] dark:bg-black/25" />
-            <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-4">
-              {[
-                { club: match.homeTeam, row: homeForm },
-                null,
-                { club: match.awayTeam, row: awayForm },
-              ].map((side, i) =>
-                side ? (
-                  <Link key={side.club.id} href={`/club/${side.club.slug}`} className="group flex min-w-0 flex-col items-center gap-2.5 text-center">
-                    <span className="flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-lg ring-4 ring-white/20 transition-transform group-hover:scale-105 sm:h-24 sm:w-24">
-                      <Image src={side.club.logo} alt={`Logo ${side.club.name}`} width={72} height={72} loading="eager" className="h-14 w-14 object-contain sm:h-16 sm:w-16" />
-                    </span>
-                    <span className="text-sm font-extrabold leading-tight sm:text-lg">{side.club.name}</span>
-                    {side.row && <span className="text-xs text-muted">{match.status === 'finished' ? 'Nu ' : ''}{side.row.position}e · {side.row.points} pt</span>}
-                  </Link>
-                ) : (
-                  <LiveCentre key={i} match={match} />
-                )
-              )}
-            </div>
-          </div>
-
-          <div className="px-5 pb-5 sm:px-8">
+        <ClubsHero
+          sides={[
+            { club: match.homeTeam, note: homeForm ? `${match.status === 'finished' ? 'Nu ' : ''}${homeForm.position}e · ${homeForm.points} pt` : undefined },
+            { club: match.awayTeam, note: awayForm ? `${match.status === 'finished' ? 'Nu ' : ''}${awayForm.position}e · ${awayForm.points} pt` : undefined },
+          ]}
+          centre={<LiveCentre match={match} />}
+          footer={
+            <>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-5 text-sm text-muted">
               {match.venue && (
                 <Link href={`/stadion/${stadiumSlug(match.venue)}`} className="inline-flex items-center gap-1.5 hover:text-accent hover:underline">
@@ -304,12 +289,17 @@ export default async function MatchPage({ params }: Params) {
               </div>
             )}
             {match.odds && match.status === 'scheduled' && SHOW_ODDS && <BettingNotice className="mt-3 text-center" />}
-          </div>
-        </div>
+            </>
+          }
+        />
       </section>
 
       {!archived && (
-        <div className="w-full lg:hidden">
+        <OnwardStrip clubs={[match.homeTeam, match.awayTeam]} data={data} round={match.round} excludeIds={[match.id]} />
+      )}
+
+      {!archived && (
+        <div className="w-full pt-4 lg:hidden">
           <WinactieBanner club={match.homeTeam} place="wedstrijd" slim />
         </div>
       )}
@@ -342,21 +332,31 @@ export default async function MatchPage({ params }: Params) {
         </section>
       )}
 
+      {!archived && (
+        <HeadToHead
+          a={match.homeTeam}
+          b={match.awayTeam}
+          currentYear={currentYear}
+          meetings={[...[...headToHead, match].filter((m) => m.status === 'finished' && m.score).sort((x, y) => y.date.localeCompare(x.date)), ...archivedMeetings]}
+        />
+      )}
+
       {!archived && <MatchOnward clubs={[match.homeTeam, match.awayTeam]} data={data} round={match.round} excludeIds={[match.id, ...headToHead.map((m) => m.id)]} />}
 
-      <section className="w-full py-6">
-        <div className="flex flex-wrap gap-2 text-sm">
-          <Link href={`/duel/${duelSlug(match.homeTeam, match.awayTeam)}`} className="rounded-full bg-card px-4 py-2 font-semibold text-foreground shadow-sm ring-1 ring-border hover:text-accent">
-            Alles over {match.homeTeam.shortName} – {match.awayTeam.shortName} →
-          </Link>
-          <Link href={`/club/${match.homeTeam.slug}`} className="rounded-full bg-card px-4 py-2 font-semibold text-muted shadow-sm ring-1 ring-border hover:text-accent">
-            Alle wedstrijden van {match.homeTeam.shortName}
-          </Link>
-          <Link href={`/club/${match.awayTeam.slug}`} className="rounded-full bg-card px-4 py-2 font-semibold text-muted shadow-sm ring-1 ring-border hover:text-accent">
-            Alle wedstrijden van {match.awayTeam.shortName}
-          </Link>
-        </div>
-      </section>
+      <p className="w-full py-6 text-sm text-muted">
+        Meer:{' '}
+        <Link href={`/duel/${duelSlug(match.homeTeam, match.awayTeam)}`} className="font-semibold text-accent hover:underline">
+          alles over {match.homeTeam.shortName} – {match.awayTeam.shortName}
+        </Link>
+        {' · '}
+        <Link href={`/club/${match.homeTeam.slug}`} className="font-semibold text-accent hover:underline">
+          {match.homeTeam.shortName}
+        </Link>
+        {' · '}
+        <Link href={`/club/${match.awayTeam.slug}`} className="font-semibold text-accent hover:underline">
+          {match.awayTeam.shortName}
+        </Link>
+      </p>
     </PageShell>
   )
 }
