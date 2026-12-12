@@ -195,7 +195,7 @@ export default async function ClubPage({ params }: Params) {
     <PageShell
       data={data}
       breadcrumbs={[{ label: 'Clubs', href: '/clubs' }, { label: club.name, href: `/club/${club.slug}` }]}
-      sidebarOptions={{ highlightClubIds: [club.id] }}
+      sidebarOptions={{ highlightClubIds: [club.id], winactie: false }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 

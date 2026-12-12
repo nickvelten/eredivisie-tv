@@ -66,7 +66,7 @@ export function WinactieBanner({
           <Image src={club.logo || crest(club.id)} alt="" width={40} height={40} className="h-5 w-5 object-contain" />
         </span>
       )}
-      <span className={`min-w-0 flex-1 text-sm font-bold leading-tight ${compact ? '' : 'truncate'}`}>
+      <span className={`min-w-0 flex-1 text-sm font-bold leading-tight`}>
         Win een seizoenkaart <span className="text-[#ff7a4d]">{club ? `van ${club.shortName}` : 'van je club'}</span>
       </span>
       <span className="shrink-0 text-sm font-extrabold underline decoration-[#ff5420] decoration-2 underline-offset-4 group-hover:text-[#ff7a4d]">
