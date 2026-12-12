@@ -7,6 +7,7 @@ import { TodayHighlight } from '@/components/TodayHighlight'
 import { RoundSchedule } from '@/components/RoundSchedule'
 import { Providers } from '@/components/Providers'
 import { MatchdayTicker } from '@/components/MatchdayTicker'
+import { WeekendStrip } from '@/components/WeekendStrip'
 import { isToday } from '@/lib/utils'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, organizationStructuredData, SITE_URL, websiteStructuredData } from '@/lib/structured-data'
@@ -52,6 +53,8 @@ export default async function Home() {
             <Link href="/topscorers" className="font-semibold text-accent hover:underline">topscorers</Link>.
           </p>
         </div>
+        {/* Tomorrow and the rest of the weekend, visible without scrolling */}
+        <WeekendStrip matches={allMatches} />
         <FavoriteNextMatch matches={favoriteCandidates(allMatches)} standings={standings} />
         {/* The live or next match leads; the goal feed follows below it */}
         <TodayHighlight matches={allMatches} standings={standings} />
