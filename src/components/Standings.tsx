@@ -11,8 +11,8 @@ const formLabels: Record<FormResult, string> = {
   L: 'Verlies',
 }
 
-// Dot color per position, matching the legend below the table
-function positionDot(pos: number): { color: string; label: string } | null {
+// Zone colour per position, matching the legend below the table (also used by the sidebar)
+export function positionDot(pos: number): { color: string; label: string } | null {
   if (pos === 1) return { color: 'bg-yellow-400', label: 'Kampioen / Champions League' }
   if (pos <= 3) return { color: 'bg-blue-400', label: 'Europa League' }
   if (pos === 4) return { color: 'bg-emerald-400', label: 'Conference League' }
@@ -86,15 +86,10 @@ export function Standings({
                  
                   className="border-b border-border transition-colors last:border-b-0 hover:bg-background"
                 >
-                  <td className="px-3 py-3 sm:px-4">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-5 font-bold text-muted">{entry.position}</span>
-                      {dot ? (
-                        <span title={dot.label} className={`h-2 w-2 shrink-0 rounded-full ${dot.color}`} />
-                      ) : (
-                        <span className="h-2 w-2 shrink-0" />
-                      )}
-                    </div>
+                  <td className="relative px-3 py-3 sm:px-4">
+                    {/* Zone as a bar on the left edge, like a printed table */}
+                    {dot && <span title={dot.label} aria-label={dot.label} className={`absolute inset-y-1.5 left-0 w-1 rounded-r ${dot.color}`} />}
+                    <span className="font-bold tabular-nums text-muted">{entry.position}</span>
                   </td>
                   <td className="px-2 py-3 sm:px-4">
                     <Link href={`/club/${entry.club.slug}`} className="flex items-center gap-2.5 hover:text-accent">
@@ -140,19 +135,19 @@ export function Standings({
       </div>
       {zones && <div className="mt-4 flex flex-wrap gap-5 text-xs font-medium text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-yellow-400" /> Champions League
+          <span className="h-3 w-1 rounded-sm bg-yellow-400" /> Champions League
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-blue-400" /> Europa League
+          <span className="h-3 w-1 rounded-sm bg-blue-400" /> Europa League
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /> Conference League
+          <span className="h-3 w-1 rounded-sm bg-emerald-400" /> Conference League
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-orange-400" /> Nacompetitie
+          <span className="h-3 w-1 rounded-sm bg-orange-400" /> Nacompetitie
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400" /> Degradatie
+          <span className="h-3 w-1 rounded-sm bg-red-400" /> Degradatie
         </span>
       </div>}
     </section>

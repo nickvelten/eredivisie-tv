@@ -12,6 +12,7 @@ import { SetFavoriteButton } from '@/components/SetFavoriteButton'
 import { PushButton } from '@/components/PushButton'
 import { WinactieBanner } from '@/components/WinactieBanner'
 import { Faq } from '@/components/Faq'
+import { FixtureDifficulty } from '@/components/FixtureDifficulty'
 import { TOPPERS } from '@/data/toppers'
 import { PlayerTile } from '@/components/PlayerTile'
 import { TrophyIcon } from '@/components/Icons'
@@ -220,7 +221,7 @@ export default async function ClubPage({ params }: Params) {
     <PageShell
       data={data}
       breadcrumbs={[{ label: 'Clubs', href: '/clubs' }, { label: club.name, href: `/club/${club.slug}` }]}
-      sidebarOptions={{ highlightClubIds: [club.id], winactie: false }}
+      sidebarOptions={{ highlightClubIds: [club.id], winactie: false, hideMyClub: true }}
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
@@ -298,6 +299,8 @@ export default async function ClubPage({ params }: Params) {
             </MatchGrid>
           </section>
         )}
+
+        <FixtureDifficulty club={club} upcoming={upcoming} standings={data.standings} />
 
         {upcoming.length > 1 && (
           <section className="w-full py-8">

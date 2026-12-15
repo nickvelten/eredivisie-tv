@@ -9,6 +9,8 @@ import { EredivisieData, Match, StandingEntry } from '@/data/types'
 import { PredictMatch, RoundPredictor } from '@/components/RoundPredictor'
 import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
+import { computeTable } from '@/lib/table'
+import Image from 'next/image'
 
 type Params = { params: Promise<{ nr: string }> }
 
@@ -65,6 +67,36 @@ function preview(matches: Match[], standings: StandingEntry[]): string | null {
   return parts.join(' ')
 }
 
+/** Round review: how the table moved (before vs after this round's results) and who scored. */
+function review(data: EredivisieData, week: { round?: number; matches: Match[] }) {
+  const ids = new Set(week.matches.map((m) => m.id))
+  const done = week.matches.filter((m) => m.status === 'finished')
+  if (done.length < Math.ceil(week.matches.length / 2)) return null
+  const start = [...week.matches].sort((a, b) => a.date.localeCompare(b.date))[0].date
+  const before = computeTable(data.allMatches.filter((m) => !ids.has(m.id) && m.date < start), data.clubs)
+  const after = computeTable(data.allMatches.filter((m) => ids.has(m.id) || m.date < start), data.clubs)
+  if (before.every((s) => s.played === 0)) return null
+  const was = new Map(before.map((s) => [s.club.id, s.position]))
+  const moves = after
+    .map((s) => ({ entry: s, delta: (was.get(s.club.id) ?? s.position) - s.position }))
+    .filter((m) => m.delta !== 0)
+  const risers = [...moves].sort((a, b) => b.delta - a.delta).filter((m) => m.delta > 0).slice(0, 3)
+  const fallers = [...moves].sort((a, b) => a.delta - b.delta).filter((m) => m.delta < 0).slice(0, 3)
+  const goals = new Map<string, { name: string; club: Match['homeTeam']; goals: number }>()
+  for (const m of done) {
+    for (const e of m.events ?? []) {
+      if (e.type !== 'goal' && e.type !== 'penalty') continue
+      const club = e.teamId === m.homeTeam.id ? m.homeTeam : m.awayTeam
+      const key = `${e.player}-${club.id}`
+      const g = goals.get(key) ?? { name: e.player, club, goals: 0 }
+      g.goals++
+      goals.set(key, g)
+    }
+  }
+  const scorers = [...goals.values()].sort((a, b) => b.goals - a.goals || a.name.localeCompare(b.name)).slice(0, 6)
+  return { leader: after[0], risers, fallers, scorers }
+}
+
 function outcome(m: Match): PredictMatch['outcome'] {
   if (isUpcoming(m) || !m.score) return undefined
   return m.score.home > m.score.away ? '1' : m.score.home < m.score.away ? '2' : 'X'
@@ -83,6 +115,7 @@ export default async function SpeelrondePage({ params }: Params) {
     .filter((m) => isUpcoming(m))
     .sort((a, b) => (rank.get(a.homeTeam.id) ?? 18) + (rank.get(a.awayTeam.id) ?? 18) - ((rank.get(b.homeTeam.id) ?? 18) + (rank.get(b.awayTeam.id) ?? 18)))[0]
   const text = summary(week.matches)
+  const recap = review(data, week)
   const finishedCount = week.matches.filter((m) => m.status === 'finished').length
   const sorted = [...week.matches].sort((a, b) => a.date.localeCompare(b.date))
   const intro = preview(week.matches, data.standings)
@@ -121,6 +154,48 @@ export default async function SpeelrondePage({ params }: Params) {
       </section>
       {intro && <p className="mt-4 max-w-2xl text-sm text-foreground">{intro}</p>}
       {text && <p className="mt-4 max-w-2xl text-sm text-foreground">{text}</p>}
+      {recap && (
+        <section className="w-full pt-8">
+          <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Nabeschouwing</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            <div className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-border">
+              <h3 className="text-xl font-extrabold text-foreground">Wat deed de stand?</h3>
+              <p className="mt-1 text-sm text-muted">
+                Na deze ronde staat <Link href={`/club/${recap.leader.club.slug}`} className="font-semibold text-accent hover:underline">{recap.leader.club.name}</Link> bovenaan met {recap.leader.points} punten.
+              </p>
+              <ul className="mt-3 space-y-1.5 text-sm">
+                {[...recap.risers, ...recap.fallers].map(({ entry, delta }) => (
+                  <li key={entry.club.id} className="flex items-center gap-2">
+                    <span className={`w-9 font-display text-base font-bold tabular-nums ${delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+                      {delta > 0 ? '▲' : '▼'}{Math.abs(delta)}
+                    </span>
+                    <Image src={entry.club.logo} alt="" width={16} height={16} className="h-4 w-4" />
+                    <Link href={`/club/${entry.club.slug}`} className="font-semibold text-foreground hover:text-accent">{entry.club.shortName}</Link>
+                    <span className="text-muted">naar plek {entry.position}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] text-muted-light">Berekend uit de uitslagen; de officiële stand staat op de standpagina.</p>
+            </div>
+            {recap.scorers.length > 0 && (
+              <div className="rounded-xl bg-card p-4 shadow-sm ring-1 ring-border">
+                <h3 className="text-xl font-extrabold text-foreground">Uitblinkers van de ronde</h3>
+                <p className="mt-1 text-sm text-muted">Wie het vaakst scoorde in speelronde {week.round}.</p>
+                <ol className="mt-3 space-y-1.5 text-sm">
+                  {recap.scorers.map((s) => (
+                    <li key={`${s.name}-${s.club.id}`} className="flex items-center gap-2">
+                      <Image src={s.club.logo} alt="" width={16} height={16} className="h-4 w-4" />
+                      <span className="min-w-0 flex-1 truncate font-semibold text-foreground">{s.name}</span>
+                      <span className="text-xs text-muted">{s.club.shortName}</span>
+                      <span className="w-6 text-right font-display text-base font-bold tabular-nums text-foreground">{s.goals}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
       {topper && (
         <section className="w-full pt-8">
           <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">De topper</h2>

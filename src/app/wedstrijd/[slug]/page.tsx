@@ -22,6 +22,7 @@ import { MatchDetailsView } from '@/components/MatchDetailsView'
 import { LiveCentre } from '@/components/LiveCentre'
 import { seasonSlug, stadiumSlug } from '@/lib/espn'
 import { languageAlternates } from '@/lib/i18n'
+import { channelNumbersLine } from '@/lib/channels'
 import { MatchOnward } from '@/components/MatchOnward'
 import { HighlightVideo } from '@/components/HighlightVideo'
 import { highlightFor } from '@/lib/highlights'
@@ -283,6 +284,11 @@ export default async function MatchPage({ params }: Params) {
                 {tv && <BroadcastBadge broadcast={tv} />}
                 {online && <BroadcastBadge broadcast={online} />}
               </span>
+              {isUpcoming(match) && tv && channelNumbersLine(tv.name) && (
+                <Link href={`/zender/${tv.name.toLowerCase().replace(' ', '-')}`} className="w-full text-center text-xs text-muted hover:text-accent">
+                  Kanaal: {channelNumbersLine(tv.name)}
+                </Link>
+              )}
             </div>
 
             {isUpcoming(match) && (

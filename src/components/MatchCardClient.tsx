@@ -85,7 +85,8 @@ function Centre({ match, flash, large }: { match: Match; flash: number; large: b
   if (match.status === 'scheduled') {
     return (
       <div className="flex flex-col items-center gap-1">
-        <span className={`rounded-lg bg-accent-light px-3 py-0.5 font-display font-bold tabular-nums text-accent ${large ? 'text-3xl' : 'text-2xl'}`}>
+        {/* Kickoff like a scoreboard: big figures, no coloured box */}
+        <span className={`font-display font-bold leading-none tabular-nums text-foreground ${large ? 'text-5xl' : 'text-4xl'}`}>
           {formatTime(match.date)}
         </span>
         <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-light">aftrap</span>
@@ -117,7 +118,7 @@ function Centre({ match, flash, large }: { match: Match; flash: number; large: b
 }
 
 /** Phone layout: one row per match (time or score, both teams, channel), about a third of the card height. */
-function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Match; homeWins: boolean; awayWins: boolean; hasOdds: boolean; flash: number }) {
+function CompactRow({ match, homeWins, awayWins, hasOdds, flash, always = false }: { match: Match; homeWins: boolean; awayWins: boolean; hasOdds: boolean; flash: number; always?: boolean }) {
   const tv = match.broadcasts.find((b) => b.type === 'tv')
   const played = match.status === 'live' || match.status === 'finished'
   const live = match.status === 'live'
@@ -135,7 +136,7 @@ function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Matc
     </span>
   )
   return (
-    <div className="pointer-events-none relative z-10 flex items-center gap-3 px-3 py-2.5 sm:hidden">
+    <div className={`pointer-events-none relative z-10 flex items-center gap-3 px-3 py-2.5 ${always ? '' : 'sm:hidden'}`}>
       <div className="flex w-12 shrink-0 flex-col items-center">
         {match.status === 'postponed' ? (
           <span className="text-[10px] font-semibold uppercase leading-tight tracking-wider text-accent">Uitg.</span>
@@ -170,7 +171,10 @@ export function MatchCardClient({
   link = true,
   label,
   watchNote = 'Ook in de ESPN Watch-app',
+  row = false,
 }: {
+  /** List view on every screen size: one compact row (programma, uitslagen) */
+  row?: boolean
   match: Match
   featured?: boolean
   showDate?: boolean
@@ -213,8 +217,8 @@ export function MatchCardClient({
         aria-label={`${match.homeTeam.name} – ${match.awayTeam.name}`}
       />}
 
-      {!featured && <CompactRow match={match} homeWins={homeWins} awayWins={awayWins} hasOdds={hasOdds} flash={flash} />}
-      <div className={`${featured ? 'flex' : 'hidden sm:flex'} flex-1 flex-col`}>
+      {!featured && <CompactRow match={match} homeWins={homeWins} awayWins={awayWins} hasOdds={hasOdds} flash={flash} always={row} />}
+      <div className={`${featured ? 'flex' : row ? 'hidden' : 'hidden sm:flex'} flex-1 flex-col`}>
       <div className="pointer-events-none relative z-10 flex items-center justify-between gap-3 px-4 pt-3 text-[11px] font-semibold uppercase tracking-wider text-muted-light">
         <span className="shrink-0 whitespace-nowrap">
           {featured && (

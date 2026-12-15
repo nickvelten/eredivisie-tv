@@ -39,9 +39,9 @@ export function Results({ matchweeks, title = 'Uitslagen', link = true }: { matc
               </h3>
               <div className="h-px flex-1 bg-accent/20" />
             </div>
-            <MatchGrid>
+            <MatchGrid rows>
               {matches.map((match) => (
-                <MatchCard key={match.id} match={match} link={link} />
+                <MatchCard key={match.id} match={match} link={link} row />
               ))}
             </MatchGrid>
           </div>

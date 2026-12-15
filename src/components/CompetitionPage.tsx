@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 import { EredivisieData } from '@/data/types'
 import type { Competition } from '@/lib/espn'
 import { MatchCard, MatchGrid } from './MatchCard'
@@ -79,10 +80,17 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
                   <tr key={s.club.id} className="border-t border-border">
                     <td className="px-3 py-2.5 font-bold text-muted">{s.position}</td>
                     <td className="px-2 py-2.5">
-                      <span className="flex items-center gap-2 font-semibold text-foreground">
-                        <Image src={s.club.logo} alt="" width={20} height={20} className="h-5 w-5" />
-                        {s.club.shortName}
-                      </span>
+                      {path === '/eerste-divisie' ? (
+                        <Link href={`${path}/${s.club.slug}`} className="flex items-center gap-2 font-semibold text-foreground hover:text-accent">
+                          <Image src={s.club.logo} alt="" width={20} height={20} className="h-5 w-5" />
+                          {s.club.shortName}
+                        </Link>
+                      ) : (
+                        <span className="flex items-center gap-2 font-semibold text-foreground">
+                          <Image src={s.club.logo} alt="" width={20} height={20} className="h-5 w-5" />
+                          {s.club.shortName}
+                        </span>
+                      )}
                     </td>
                     <td className="px-2 py-2.5 text-center text-muted">{s.played}</td>
                     <td className="hidden px-2 py-2.5 text-center text-muted sm:table-cell">{s.won}-{s.drawn}-{s.lost}</td>

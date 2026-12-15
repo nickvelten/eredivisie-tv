@@ -31,6 +31,7 @@ export function MatchCard({ match, ...rest }: ComponentProps<typeof MatchCardCli
   return <MatchCardClient match={forCard(match)} {...rest} />
 }
 
-export function MatchGrid({ children }: { children: ReactNode }) {
-  return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{children}</div>
+/** Cards in 2-3 columns, or with `rows` a list of compact rows in two columns (like BBC and FotMob fixtures). */
+export function MatchGrid({ children, rows = false }: { children: ReactNode; rows?: boolean }) {
+  return <div className={`grid gap-3 ${rows ? 'gap-2 lg:grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>{children}</div>
 }
