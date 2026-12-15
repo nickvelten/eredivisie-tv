@@ -14,7 +14,6 @@ import { OnwardStrip } from '@/components/OnwardStrip'
 import { Club } from '@/data/types'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime } from '@/lib/utils'
-import { WinactieBanner } from '@/components/WinactieBanner'
 
 export const revalidate = 3600
 export const dynamicParams = false
@@ -147,9 +146,6 @@ export default async function TopperPage({ params }: Params) {
 
       <OnwardStrip clubs={next ? [next.homeTeam, next.awayTeam] : []} data={data} round={next?.round} excludeIds={current.map((m) => m.id)} />
 
-      <div className="w-full pt-5 lg:hidden">
-        <WinactieBanner club={promoClub} place="toppers" slim />
-      </div>
 
       {upcoming.length > 0 && (
         <section className="w-full pt-8">

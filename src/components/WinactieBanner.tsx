@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { usePathname } from 'next/navigation'
 import { Club } from '@/data/types'
 import { track } from '@/lib/analytics'
 import { useFavoriteClub } from '@/lib/favorite-club'
@@ -33,7 +34,7 @@ const crest = (id: string) => `https://a.espncdn.com/i/teamlogos/soccer/500/${id
 
 export function WinactieBanner({
   club: clubProp,
-  place,
+  place: placeProp,
   compact = false,
 }: {
   club?: Pick<Club, 'id' | 'shortName' | 'logo'>
@@ -44,6 +45,9 @@ export function WinactieBanner({
 }) {
   // Without a club of its own (home, sidebar) the banner shows the visitor's favourite club
   const { favorite } = useFavoriteClub()
+  // The shared top strip reports the section it is on (top-wedstrijd, top-stand, ...)
+  const section = usePathname()?.split('/')[1] || 'home'
+  const place = placeProp === 'top' ? `top-${section}` : placeProp
   const club = clubProp ?? (favorite && SKW_SLUG[favorite.id] ? favorite : undefined)
   if (!WINACTIE_LIVE || !actieLoopt()) return null
   const params = new URLSearchParams({ utm_source: 'eredivisie.tv', utm_medium: 'banner', utm_campaign: place })

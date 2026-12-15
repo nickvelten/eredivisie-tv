@@ -22,7 +22,6 @@ import { MatchDetailsView } from '@/components/MatchDetailsView'
 import { LiveCentre } from '@/components/LiveCentre'
 import { seasonSlug, stadiumSlug } from '@/lib/espn'
 import { languageAlternates } from '@/lib/i18n'
-import { WinactieBanner } from '@/components/WinactieBanner'
 import { MatchOnward } from '@/components/MatchOnward'
 import { HighlightVideo } from '@/components/HighlightVideo'
 import { highlightFor } from '@/lib/highlights'
@@ -298,11 +297,6 @@ export default async function MatchPage({ params }: Params) {
         <OnwardStrip clubs={[match.homeTeam, match.awayTeam]} data={data} round={match.round} excludeIds={[match.id]} />
       )}
 
-      {!archived && (
-        <div className="w-full pt-4 lg:hidden">
-          <WinactieBanner club={match.homeTeam} place="wedstrijd" slim />
-        </div>
-      )}
 
       {highlight && <HighlightVideo highlight={highlight} match={match} />}
 

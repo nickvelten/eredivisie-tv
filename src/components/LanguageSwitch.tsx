@@ -9,11 +9,12 @@ import { enPathFor, nlPathFor } from '@/lib/i18n'
  * to the other edition's homepage when the page exists in one language only.
  * On phones only the other language is shown, to save room.
  */
-export function LanguageSwitch() {
+export function LanguageSwitch({ size = 'md' }: { size?: 'sm' | 'md' } = {}) {
   const path = usePathname() ?? '/'
   const english = path === '/en' || path.startsWith('/en/')
   const nlHref = english ? (nlPathFor(path) ?? '/') : path
   const enHref = english ? path : (enPathFor(path) ?? '/en')
+  const pad = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
   const items = [
     { code: 'nl', label: 'NL', href: nlHref, active: !english, title: 'Nederlands' },
     { code: 'en', label: 'EN', href: enHref, active: english, title: 'English' },
@@ -28,7 +29,7 @@ export function LanguageSwitch() {
             lang={item.code}
             aria-current="true"
             title={item.title}
-            className="hidden rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-(--bar) sm:inline"
+            className={`hidden rounded-full bg-accent font-bold sm:inline ${pad} ${size === 'sm' ? 'text-[#0b0d12]' : 'text-(--bar)'}`}
           >
             {item.label}
           </span>
@@ -40,7 +41,7 @@ export function LanguageSwitch() {
             lang={item.code}
             title={item.title}
             aria-label={item.title}
-            className="rounded-full px-2.5 py-1 text-xs font-bold text-muted transition-colors hover:text-accent"
+            className={`rounded-full font-bold text-muted transition-colors hover:text-accent ${pad}`}
           >
             {item.label}
           </Link>

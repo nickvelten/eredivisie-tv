@@ -232,6 +232,14 @@ html {
   transition: background-color 0.4s ease;
 }
 
+.comp-bar {
+  /* A darker shade of the bar colour, so it reads as part of the header but sits a level above it */
+  background: color-mix(in srgb, var(--bar) 38%, #0b0d12);
+  /* Always light text: with a light club colour (Cambuur, Fortuna) the mix is still dark */
+  --bar-on: #ffffff;
+  border-bottom: 1px solid color-mix(in srgb, var(--bar-on) 10%, transparent);
+}
+
 .bar-panel,
 .page-colors {
   --foreground: var(--page-foreground);

@@ -9,6 +9,7 @@ import { Footer } from './Footer'
 import { SiteNotices } from './SiteNotices'
 import { EnglishHint } from './EnglishHint'
 import { Sidebar, SidebarOptions } from './Sidebar'
+import { WinactieBanner } from './WinactieBanner'
 import { Breadcrumbs, Crumb } from './Breadcrumbs'
 import { LiveScoresProvider } from '@/lib/live-scores'
 import { matchesAroundNow } from '@/lib/utils'
@@ -41,6 +42,12 @@ export function PageShell({
     <FavoriteClubProvider clubs={data.clubs}>
       <Header clubs={data.clubs} />
       <LiveBar matches={nearby} />
+      {/* Giveaway strip across the full width, on top of the page instead of in the sidebar (Nick, 15 dec 2026) */}
+      {sidebar && sidebarOptions?.winactie !== false && (
+        <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-5">
+          <WinactieBanner place="top" club={sidebarOptions?.winactie} />
+        </div>
+      )}
       <div
         className={`mx-auto w-full max-w-7xl flex-1 px-4 sm:px-5 ${
           sidebar ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8' : ''

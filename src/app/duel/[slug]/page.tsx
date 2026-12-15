@@ -7,7 +7,6 @@ import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { Faq } from '@/components/Faq'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime } from '@/lib/utils'
-import { WinactieBanner } from '@/components/WinactieBanner'
 import { MatchOnward } from '@/components/MatchOnward'
 import { OnwardStrip } from '@/components/OnwardStrip'
 import { ClubsHero } from '@/components/ClubsHero'
@@ -165,9 +164,6 @@ export default async function DuelPage({ params }: Params) {
 
       <OnwardStrip clubs={[a, b]} data={data} round={next?.round} excludeIds={meetings.map((m) => m.id)} />
 
-      <div className="w-full pt-4 lg:hidden">
-        <WinactieBanner club={next?.homeTeam ?? a} place="duel" slim />
-      </div>
 
       {next && (
         <section className="w-full py-8">
