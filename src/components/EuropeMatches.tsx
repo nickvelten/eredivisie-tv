@@ -4,6 +4,7 @@ import { Club } from '@/data/types'
 import { EuropeMatch, competitionName, EUROPE_COMPETITIONS } from '@/lib/europe'
 import { formatDutchDate, groupMatchesByDate } from '@/lib/utils'
 import { MatchCard, MatchGrid } from './MatchCard'
+import { tabLink } from '@/lib/tabs'
 
 /** European matches grouped by day, with the competition on each card. There are no match pages for these. */
 export function EuropeMatchList({ matches, heading = 'h2', empty }: { matches: EuropeMatch[]; heading?: 'h2' | 'h3'; empty?: string }) {
@@ -31,14 +32,14 @@ export function EuropeNav({ active, clubs }: { active?: string; clubs: Club[] })
       key={href}
       href={href}
       aria-current={current ? 'page' : undefined}
-      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${current ? 'bg-accent text-white ring-accent' : 'bg-card text-foreground ring-border hover:ring-accent/40'}`}
+      className={tabLink(current)}
     >
       {logo && <Image src={logo} alt="" width={16} height={16} className="h-4 w-4" />}
       {label}
     </Link>
   )
   return (
-    <nav aria-label="Europees voetbal" className="flex flex-wrap gap-2 pt-4">
+    <nav aria-label="Europees voetbal" className="mt-4 flex flex-wrap gap-x-1 border-b border-border">
       {pill('/europees-voetbal', 'Alle Nederlandse clubs', active === undefined)}
       {EUROPE_COMPETITIONS.map((c) => pill(`/europees-voetbal/${c.slug}`, c.name, active === c.slug))}
       {clubs.map((c) => pill(`/europees-voetbal/${c.slug}`, c.shortName, active === c.slug, c.logo))}

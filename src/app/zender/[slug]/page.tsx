@@ -10,6 +10,7 @@ import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { SITE_URL } from '@/lib/structured-data'
 import { relativeDay, shortDay } from '@/lib/seo'
 import { formatDutchDate, formatTime, groupMatchesByDate, isUpcoming } from '@/lib/utils'
+import { tabLink, tabRow } from '@/lib/tabs'
 
 export const revalidate = 300
 export const dynamicParams = false
@@ -54,13 +55,13 @@ export default async function ZenderPage({ params }: { params: Promise<{ slug: s
 
   return (
     <PageShell data={data} breadcrumbs={[{ label: channel.name, href: `/zender/${channel.slug}` }]}>
-      <nav aria-label="Zenders" className="flex flex-wrap gap-2 pt-4">
+      <nav aria-label="Zenders" className={`${tabRow} mt-4`}>
         {CHANNELS.map((c) => (
           <Link
             key={c.slug}
             href={`/zender/${c.slug}`}
             aria-current={c.slug === channel.slug ? 'page' : undefined}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${c.slug === channel.slug ? 'bg-accent text-white ring-accent' : 'bg-card text-foreground ring-border hover:ring-accent/40'}`}
+            className={tabLink(c.slug === channel.slug)}
           >
             {c.name}
           </Link>

@@ -1,4 +1,4 @@
-import { Match, Player } from '@/data/types'
+import { Match, Player, StandingEntry, TopScorer } from '@/data/types'
 
 export const SITE_URL = 'https://eredivisie.tv'
 
@@ -138,4 +138,50 @@ export function playerStructuredData(player: Player, english?: { url: string; cl
     jobTitle: english ? 'Professional footballer' : 'Profvoetballer',
     affiliation: { '@type': 'SportsTeam', name: player.club.name, url: english?.clubUrl ?? `${SITE_URL}/club/${player.club.slug}` },
   }
+}
+
+/** The table as an ItemList of SportsTeams, in order (stand pages). */
+export function standingsStructuredData(standings: StandingEntry[], name: string, url: string, updated?: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    url,
+    ...(updated ? { dateModified: updated } : {}),
+    numberOfItems: standings.length,
+    itemListElement: standings.map((s) => ({
+      '@type': 'ListItem',
+      position: s.position,
+      item: { '@type': 'SportsTeam', name: s.club.name, url: `${SITE_URL}/club/${s.club.slug}`, sport: 'Soccer', logo: s.club.logo },
+    })),
+  }
+}
+
+/** Top scorers as an ItemList of Persons, linked to their player page when there is one. */
+export function scorersStructuredData(scorers: TopScorer[], slugs: Record<string, string>, url: string, updated?: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Topscorers Eredivisie',
+    url,
+    ...(updated ? { dateModified: updated } : {}),
+    itemListElement: scorers.slice(0, 20).map((s, i) => {
+      const slug = s.playerId ? slugs[s.playerId] : undefined
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Person',
+          name: s.name,
+          ...(slug ? { url: `${SITE_URL}/speler/${slug}` } : {}),
+          ...(s.club ? { memberOf: { '@type': 'SportsTeam', name: s.club.name } } : {}),
+        },
+      }
+    }),
+  }
+}
+
+/** ISO date of the most recent finished match: when the table and scorers last changed. */
+export function lastResultDate(matches: Match[]): string | undefined {
+  return matches.filter((m) => m.status === 'finished').map((m) => m.date).sort().at(-1)
 }

@@ -1,6 +1,7 @@
 import { fetchLiveUpdates, fetchEredivisieData } from '@/lib/espn'
 import { claim, pushConfigured, sendToClubs } from '@/lib/push'
 import { formatTime } from '@/lib/utils'
+import { pingIndexNow } from '@/lib/indexnow'
 
 export const dynamic = 'force-dynamic'
 
@@ -18,6 +19,7 @@ export async function GET() {
   const liveById = new Map(live.map((u) => [u.id, u]))
   const now = Date.now()
   const log: string[] = []
+  const changed: string[] = []
 
   for (const m of allMatches) {
     const kickoff = new Date(m.date).getTime()
@@ -47,7 +49,10 @@ export async function GET() {
         tag: `${m.id}-end`,
       })
       log.push(`${m.id} end: ${r.sent}`)
+      changed.push(url, `/club/${m.homeTeam.slug}`, `/club/${m.awayTeam.slug}`)
     }
   }
+  // A new result changes the match, both clubs, the table and the results page
+  if (changed.length > 0) log.push(`indexnow: ${await pingIndexNow([...changed, '/uitslagen', '/stand', '/topscorers'])}`)
   return Response.json({ ok: true, log })
 }

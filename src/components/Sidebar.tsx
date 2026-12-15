@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Club, EredivisieData } from '@/data/types'
 import { KitShirt } from './KitShirt'
+import { BroadcastBadge } from './BroadcastBadge'
 import { playerSlugMap } from '@/lib/players'
 import { formatTime, formatShortDate, isUpcoming } from '@/lib/utils'
 
@@ -138,7 +139,7 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
                         {m.awayTeam.shortName}
                       </span>
                     </span>
-                    {tv && <span className="shrink-0 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">{tv.name}</span>}
+                    {tv && <BroadcastBadge broadcast={{ ...tv, url: undefined }} />}
                   </Link>
                 </li>
               )

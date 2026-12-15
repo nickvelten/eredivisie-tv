@@ -7,7 +7,7 @@ import { enPathFor } from '@/lib/i18n'
 
 const KEY = 'enHintDismissed'
 
-/** A dismissible "View in English" hint for visitors whose browser does not ask for Dutch. No redirect. */
+/** Shown in the competition strip: a dismissible "View in English" hint for visitors whose browser does not ask for Dutch. No redirect. */
 export function EnglishHint() {
   const path = usePathname() ?? '/'
   const [show, setShow] = useState(false)
@@ -34,11 +34,14 @@ export function EnglishHint() {
   }
 
   return (
-    <div lang="en" className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-2.5 text-sm shadow-sm ring-1 ring-border">
-      <Link href={en} hrefLang="en" className="font-semibold text-accent hover:underline">
-        View this page in English →
-      </Link>
-      <button type="button" onClick={dismiss} aria-label="Dismiss" className="text-muted hover:text-foreground">✕</button>
+    // One quiet line under the competition strip instead of a card on top of every page
+    <div lang="en" className="border-t border-border">
+      <div className="mx-auto flex max-w-7xl items-center justify-end gap-3 px-4 py-1 text-xs sm:px-5">
+        <Link href={en} hrefLang="en" className="font-semibold text-foreground underline decoration-1 underline-offset-2 hover:no-underline">
+          View this page in English →
+        </Link>
+        <button type="button" onClick={dismiss} aria-label="Dismiss" className="px-1 text-muted-light hover:text-foreground">✕</button>
+      </div>
     </div>
   )
 }

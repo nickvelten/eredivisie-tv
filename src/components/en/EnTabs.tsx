@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { tabLink, tabRow } from '@/lib/tabs'
 
 type Tab = { label: string; href: string }
 
@@ -19,13 +20,13 @@ export const EN_TABLE_TABS: Tab[] = [
 /** Pill tabs between related English pages. */
 export function EnTabs({ tabs, active, label }: { tabs: Tab[]; active: string; label: string }) {
   return (
-    <nav aria-label={label} className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1 pt-5">
+    <nav aria-label={label} className={`${tabRow} mt-5`}>
       {tabs.map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={t.href === active ? 'page' : undefined}
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${t.href === active ? 'bg-accent text-white' : 'bg-card text-muted ring-1 ring-border hover:text-accent'}`}
+          className={tabLink(t.href === active)}
         >
           {t.label}
         </Link>

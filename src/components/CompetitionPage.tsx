@@ -26,18 +26,31 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
   }
 
   return (
-    <PageShell data={data} breadcrumbs={[{ label: competition.name, href: path }]}>
+    <PageShell
+      data={data}
+      breadcrumbs={[{ label: competition.name, href: path }]}
+      // Own menu and no Eredivisie sidebar: the stand of this competition is on the page itself
+      sidebar={false}
+      nav={[
+        { label: 'Overzicht', href: path },
+        { label: 'Programma', href: `${path}#programma` },
+        ...(competition.standings.length > 0 ? [{ label: 'Stand', href: `${path}#stand` }] : []),
+        { label: 'Uitslagen', href: `${path}#uitslagen` },
+        { label: 'Vragen', href: `${path}#vragen` },
+      ]}
+    >
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcoming.slice(0, 10).flatMap(matchStructuredData)) }} />
       <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">{competition.name} op TV</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted">{intro}</p>
 
+      <div id="programma" />
       {upcoming.length > 0 ? (
         [...groupMatchesByDate(upcoming.slice(0, 20)).entries()].map(([key, list]) => (
           <section key={key} className="w-full pt-8">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-accent">{formatDutchDate(list[0].date)}</h2>
             <MatchGrid>
               {list.map((m) => (
-                <MatchCard key={m.id} match={m} link={false} />
+                <MatchCard key={m.id} match={m} link={false} label={competition.name} />
               ))}
             </MatchGrid>
           </section>
@@ -47,7 +60,7 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
       )}
 
       {competition.standings.length > 0 && (
-        <section className="w-full py-8">
+        <section id="stand" className="w-full py-8">
           <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Stand {competition.name}</h2>
           <div className="overflow-x-auto rounded-xl bg-card shadow-sm ring-1 ring-border">
             <table className="w-full text-sm">
@@ -84,7 +97,7 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
       )}
 
       {played.length > 0 && (
-        <section className="w-full py-8">
+        <section id="uitslagen" className="w-full py-8">
           <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">Laatste uitslagen</h2>
           <MatchGrid>
             {played.map((m) => (
@@ -94,7 +107,9 @@ export function CompetitionView({ data, competition, intro, path }: { data: Ered
         </section>
       )}
 
-      <Faq title="Veelgestelde vragen" items={faq} />
+      <div id="vragen">
+        <Faq title="Veelgestelde vragen" items={faq} />
+      </div>
     </PageShell>
   )
 }

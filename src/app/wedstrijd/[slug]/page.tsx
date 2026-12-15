@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const title = postponed
     ? `${name} uitgesteld: nieuwe datum volgt | Eredivisie.tv`
     : match.status === 'finished' && match.score
-      ? `${name} ${match.score.home}-${match.score.away}: ${highlight ? 'samenvatting, uitslag en doelpunten' : 'uitslag en doelpuntenmakers'} | Eredivisie.tv`
+      ? `${name} ${match.score.home}-${match.score.away}${result.archived ? ` (${formatDutchDate(match.date).replace(/^\w+ /, '')} ${new Date(match.date).getFullYear()})` : ''}: ${highlight ? 'samenvatting, uitslag en doelpunten' : 'uitslag en doelpuntenmakers'} | Eredivisie.tv`
       : `${name} op TV: ${when} op ${tv} | Eredivisie.tv`
   const description = postponed
     ? `${name} (gepland op ${when}) is uitgesteld. Zodra de nieuwe datum bekend is, zie je hier de aftraptijd en zender.`
