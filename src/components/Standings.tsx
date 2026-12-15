@@ -88,7 +88,7 @@ export function Standings({
                 >
                   <td className="relative px-3 py-3 sm:px-4">
                     {/* Zone as a bar on the left edge, like a printed table */}
-                    {dot && <span title={dot.label} aria-label={dot.label} className={`absolute inset-y-1.5 left-0 w-1 rounded-r ${dot.color}`} />}
+                    {dot && <span role="img" title={dot.label} aria-label={dot.label} className={`absolute inset-y-1.5 left-0 w-1 rounded-r ${dot.color}`} />}
                     <span className="font-bold tabular-nums text-muted">{entry.position}</span>
                   </td>
                   <td className="px-2 py-3 sm:px-4">

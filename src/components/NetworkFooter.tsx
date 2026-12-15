@@ -18,7 +18,7 @@ export function NetworkFooter() {
   const others = SITES.filter((s) => s.domain !== SELF)
   return (
     <nav aria-label="Het voetbalnetwerk" className="py-4 text-center text-[13px] leading-relaxed">
-      <span className="opacity-45">Ook van ons: </span>
+      <span className="opacity-70">Ook van ons: </span>
       {others.map((s, n) => (
         <span key={s.domain}>
           {n > 0 && <span aria-hidden="true" className="mx-2 opacity-25">·</span>}
