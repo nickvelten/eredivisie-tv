@@ -11,6 +11,7 @@ import { fetchArchivedMeetings, headToHeadRecord } from '@/lib/head-to-head'
 import { enMetadata, formatAmsTime, formatEnglishDate, ordinal } from '@/lib/i18n'
 import { FaqItem, matchStructuredData } from '@/lib/structured-data'
 import { Club, EredivisieData, Match } from '@/data/types'
+import { isUpcoming } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -30,7 +31,7 @@ async function load(slug: string) {
   const { clubs: [a, b], data } = result
   const [archived, currentYear] = await Promise.all([fetchArchivedMeetings([a, b]), fetchSeasonYear()])
   const meetings = data.allMatches.filter(between(a, b)).sort((x, y) => x.date.localeCompare(y.date))
-  const next = meetings.find((m) => m.status !== 'finished')
+  const next = meetings.find((m) => isUpcoming(m))
   const played = meetings.filter((m) => m.status === 'finished' && m.score)
   const history = [...[...played].reverse(), ...archived]
   return { a, b, data, meetings, next, history, currentYear }

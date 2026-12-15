@@ -11,6 +11,7 @@ import { enMetadata, ordinal, plural } from '@/lib/i18n'
 import { clubTheme } from '@/lib/color'
 import { playerStructuredData, SITE_URL } from '@/lib/structured-data'
 import { Player } from '@/data/types'
+import { isUpcoming } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -67,7 +68,7 @@ export default async function EnPlayer({ params }: Params) {
 
   const teammates = sortSquad(players.filter((p) => p.club.id === club.id && p.id !== player.id && p.position === player.position)).slice(0, 6)
   const nextMatches = data.allMatches
-    .filter((m) => m.status !== 'finished' && (m.homeTeam.id === club.id || m.awayTeam.id === club.id))
+    .filter((m) => isUpcoming(m) && (m.homeTeam.id === club.id || m.awayTeam.id === club.id))
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 3)
   const goalsRank = [...players].sort((a, b) => b.stats.goals - a.stats.goals).findIndex((p) => p.id === player.id) + 1

@@ -38,7 +38,7 @@ export default async function WidgetVandaag() {
             <li key={m.id}>
               <a href={`https://eredivisie.tv/wedstrijd/${m.slug}`} target="_blank" rel="noopener" className="flex items-center gap-2 py-1.5 text-xs hover:text-accent">
                 <span className="w-10 shrink-0 font-bold tabular-nums">
-                  {m.status === 'scheduled' ? formatTime(m.date) : `${m.score?.home ?? 0}-${m.score?.away ?? 0}`}
+                  {m.status === 'postponed' ? 'Uitg.' : m.status === 'scheduled' ? formatTime(m.date) : `${m.score?.home ?? 0}-${m.score?.away ?? 0}`}
                 </span>
                 <Image src={m.homeTeam.logo} alt="" width={14} height={14} className="h-3.5 w-3.5" />
                 <span className="min-w-0 flex-1 truncate font-semibold">

@@ -7,7 +7,7 @@ import { KickoffTime } from './KickoffTime'
 
 function Row({ match }: { match: Match }) {
   const tv = match.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
-  const done = match.status !== 'scheduled' && match.score
+  const done = (match.status === 'live' || match.status === 'finished') && match.score
   return (
     <li>
       <Link href={`/en/match/${match.slug}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 hover:bg-background">

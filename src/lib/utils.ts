@@ -109,3 +109,8 @@ export function weekendDays(): string[] {
 export function formLetter(r: 'W' | 'D' | 'L'): string {
   return r === 'W' ? 'W' : r === 'D' ? 'G' : 'V'
 }
+
+/** Still to be played (or being played): not finished and not postponed. */
+export function isUpcoming(m: { status: 'scheduled' | 'live' | 'finished' | 'postponed' }): boolean {
+  return m.status === 'scheduled' || m.status === 'live'
+}

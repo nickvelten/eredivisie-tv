@@ -32,7 +32,8 @@ export type Match = {
   homeTeam: Club
   awayTeam: Club
   date: string
-  status: 'scheduled' | 'live' | 'finished'
+  /** postponed: ESPN STATUS_POSTPONED or STATUS_CANCELED, the match keeps its old date until it is rescheduled */
+  status: 'scheduled' | 'live' | 'finished' | 'postponed'
   clock?: string // live match clock, e.g. "67'"
   score?: { home: number; away: number }
   venue?: string

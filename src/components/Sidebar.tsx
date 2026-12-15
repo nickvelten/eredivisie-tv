@@ -2,9 +2,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { Club, EredivisieData } from '@/data/types'
 import { KitShirt } from './KitShirt'
-import { WinactieBanner } from './WinactieBanner'
 import { playerSlugMap } from '@/lib/players'
-import { formatTime, formatShortDate } from '@/lib/utils'
+import { formatTime, formatShortDate, isUpcoming } from '@/lib/utils'
 
 export type SidebarOptions = {
   hideStandings?: boolean
@@ -14,7 +13,7 @@ export type SidebarOptions = {
    *  the same table and lists under every page, and the tab bar links to them. */
   showOnMobile?: boolean
   highlightClubIds?: string[]
-  /** Winactie banner: false hides it, a club makes it point to that club's page. */
+  /** Winactie strip at the top of the page (see PageShell): false hides it, a club makes it point to that club's page. */
   winactie?: false | Pick<Club, 'id' | 'shortName' | 'logo'>
 }
 
@@ -35,17 +34,12 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
   const highlight = new Set(options.highlightClubIds ?? [])
   const slugs = options.hideScorers ? new Map<string, string>() : await playerSlugMap()
   const upcoming = allMatches
-    .filter((m) => m.status !== 'finished')
+    .filter((m) => isUpcoming(m))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 6)
 
   return (
     <aside aria-label="Stand en topscorers" className={`${options.showOnMobile ? 'flex' : 'hidden lg:flex'} flex-col gap-5 pb-10 lg:pt-10`}>
-      {options.winactie !== false && (
-        <div className="hidden lg:block">
-          <WinactieBanner place="sidebar" club={options.winactie} compact />
-        </div>
-      )}
       {!options.hideStandings && standings.length > 0 && (
         <section className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <WidgetHeader

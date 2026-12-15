@@ -3,6 +3,7 @@ import { EnShell } from '@/components/en/EnShell'
 import { EnMatchList } from '@/components/en/EnMatchList'
 import { fetchEredivisieData } from '@/lib/espn'
 import { enMetadata } from '@/lib/i18n'
+import { isUpcoming } from '@/lib/utils'
 
 export const revalidate = 300
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = enMetadata({
 export default async function EnFixtures() {
   const data = await fetchEredivisieData()
   const rounds = data.matchweeks
-    .filter((w) => w.matches.some((m) => m.status !== 'finished'))
+    .filter((w) => w.matches.some((m) => isUpcoming(m)))
     .slice(0, 3)
 
   return (

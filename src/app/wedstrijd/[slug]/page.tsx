@@ -14,7 +14,7 @@ import { BroadcastBadge } from '@/components/BroadcastBadge'
 import { MatchCalendarButton } from '@/components/CalendarButtons'
 import { OddsBar, BettingNotice } from '@/components/OddsBar'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formLetter, formatTime } from '@/lib/utils'
+import { formatDutchDate, formLetter, formatTime, isUpcoming } from '@/lib/utils'
 import { Club, EredivisieData, FormResult, Match, Player } from '@/data/types'
 import { SHOW_ODDS } from '@/lib/betting'
 import { fetchMatchDetails } from '@/lib/match-details'
@@ -22,7 +22,6 @@ import { MatchDetailsView } from '@/components/MatchDetailsView'
 import { LiveCentre } from '@/components/LiveCentre'
 import { seasonSlug, stadiumSlug } from '@/lib/espn'
 import { languageAlternates } from '@/lib/i18n'
-import { WinactieBanner } from '@/components/WinactieBanner'
 import { MatchOnward } from '@/components/MatchOnward'
 import { HighlightVideo } from '@/components/HighlightVideo'
 import { highlightFor } from '@/lib/highlights'
@@ -47,12 +46,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const tv = match.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
   const when = `${formatDutchDate(match.date)} om ${formatTime(match.date)}`
   const name = `${match.homeTeam.name} – ${match.awayTeam.name}`
-  const title =
-    match.status === 'finished' && match.score
+  const postponed = match.status === 'postponed'
+  const title = postponed
+    ? `${name} uitgesteld: nieuwe datum volgt | Eredivisie.tv`
+    : match.status === 'finished' && match.score
       ? `${name} ${match.score.home}-${match.score.away}: ${highlight ? 'samenvatting, uitslag en doelpunten' : 'uitslag en doelpuntenmakers'} | Eredivisie.tv`
       : `${name} op TV: ${when} op ${tv} | Eredivisie.tv`
-  const description =
-    match.status === 'finished' && match.score
+  const description = postponed
+    ? `${name} (gepland op ${when}) is uitgesteld. Zodra de nieuwe datum bekend is, zie je hier de aftraptijd en zender.`
+    : match.status === 'finished' && match.score
       ? `${name} eindigde ${formatDutchDate(match.date)} in ${match.score.home}-${match.score.away}. ${highlight ? 'Bekijk de samenvatting, de doelpuntenmakers en het verloop' : 'Bekijk de doelpuntenmakers, kaarten en het verloop'} van de Eredivisie-wedstrijd.`
       : `Waar kijk je ${name}? ${when} live op ${tv}. Aftraptijd, zender, stadion, vorm en voorbeschouwing.`
   const url = `${SITE_URL}/wedstrijd/${match.slug}`
@@ -260,6 +262,7 @@ export default async function MatchPage({ params }: Params) {
           {name}
           {match.status === 'scheduled' && <span className="text-muted"> op TV</span>}
           {match.status === 'finished' && <span className="text-muted">: uitslag</span>}
+          {match.status === 'postponed' && <span className="text-muted">: uitgesteld</span>}
         </h1>
         <ClubsHero
           sides={[
@@ -282,7 +285,7 @@ export default async function MatchPage({ params }: Params) {
               </span>
             </div>
 
-            {match.status !== 'finished' && (
+            {isUpcoming(match) && (
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <MatchCalendarButton matchId={match.id} />
                 {match.odds && match.status === 'scheduled' && <OddsBar odds={match.odds} variant="large" />}
@@ -298,11 +301,6 @@ export default async function MatchPage({ params }: Params) {
         <OnwardStrip clubs={[match.homeTeam, match.awayTeam]} data={data} round={match.round} excludeIds={[match.id]} />
       )}
 
-      {!archived && (
-        <div className="w-full pt-4 lg:hidden">
-          <WinactieBanner club={match.homeTeam} place="wedstrijd" slim />
-        </div>
-      )}
 
       {highlight && <HighlightVideo highlight={highlight} match={match} />}
 
@@ -312,9 +310,9 @@ export default async function MatchPage({ params }: Params) {
 
       {details && <MatchDetailsView details={details} match={match} slugs={slugsById} />}
 
-      {match.status !== 'finished' && <Preview match={match} data={data} players={players} />}
+      {isUpcoming(match) && <Preview match={match} data={data} players={players} />}
 
-      {match.status !== 'finished' && (
+      {isUpcoming(match) && (
         <section className="grid w-full gap-6 py-8 md:grid-cols-2">
           <RecentResults club={match.homeTeam} matches={data.allMatches} current={match} />
           <RecentResults club={match.awayTeam} matches={data.allMatches} current={match} />

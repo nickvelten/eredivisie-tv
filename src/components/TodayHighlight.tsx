@@ -1,4 +1,4 @@
-import { isToday, formatDutchDate, isSameDay } from '@/lib/utils'
+import { isToday, formatDutchDate, isSameDay, isUpcoming } from '@/lib/utils'
 import { MatchCard, MatchGrid } from './MatchCard'
 import { KickoffCountdown } from './KickoffCountdown'
 import { MoreRest, MoreToggle } from './MobileMore'
@@ -57,7 +57,7 @@ export function TodayHighlight({ matches, standings }: { matches: Match[]; stand
   const byImportance = (a: Match, b: Match) => importance(a, rank) - importance(b, rank) || byKickoff(a, b)
   const featuredId = (
     displayMatches.filter((m) => m.status === 'live').sort(byImportance)[0] ??
-    displayMatches.filter((m) => m.status !== 'finished').sort(byImportance)[0]
+    displayMatches.filter((m) => isUpcoming(m)).sort(byImportance)[0]
   )?.id
   const sorted = [...displayMatches].sort((a, b) => {
     if ((a.id === featuredId) !== (b.id === featuredId)) return a.id === featuredId ? -1 : 1

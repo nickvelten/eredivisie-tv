@@ -15,7 +15,7 @@ import { Faq } from '@/components/Faq'
 import { PlayerTile } from '@/components/PlayerTile'
 import { TrophyIcon } from '@/components/Icons'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatShortDate, formLetter, formatTime } from '@/lib/utils'
+import { formatDutchDate, formatShortDate, formLetter, formatTime, isUpcoming } from '@/lib/utils'
 import { FormResult, Match, Club } from '@/data/types'
 import { clubTheme } from '@/lib/color'
 import { remainingSchedule } from '@/lib/table'
@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!result) return { title: 'Club niet gevonden | Eredivisie.tv' }
   const { club, data } = result
   const next = data.allMatches
-    .filter((m) => m.status !== 'finished' && (m.homeTeam.id === club.id || m.awayTeam.id === club.id))
+    .filter((m) => isUpcoming(m) && (m.homeTeam.id === club.id || m.awayTeam.id === club.id))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())[0]
   const tv = next?.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
   const title = next
@@ -154,12 +154,12 @@ export default async function ClubPage({ params }: Params) {
   // Next European match (null: plays in Europe, nothing scheduled; undefined: not in Europe)
   const europe = await fetchEuropeData()
   const europeMatches = europe.dutch.filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
-  const europeNext = europeMatches.length === 0 ? undefined : (europeMatches.find((m) => m.status !== 'finished') ?? null)
+  const europeNext = europeMatches.length === 0 ? undefined : (europeMatches.find((m) => isUpcoming(m)) ?? null)
 
   const clubMatches = data.allMatches
     .filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-  const upcoming = clubMatches.filter((m) => m.status !== 'finished')
+  const upcoming = clubMatches.filter((m) => isUpcoming(m))
   const played = clubMatches.filter((m) => m.status === 'finished').reverse()
   const standing = data.standings.find((s) => s.club.id === club.id)
   const nextMatch = upcoming[0]

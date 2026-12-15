@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Club, EredivisieData, Match } from '@/data/types'
 import { MatchCard, MatchGrid } from './MatchCard'
+import { isUpcoming } from '@/lib/utils'
 
 const plays = (club: Club) => (m: Match) => m.homeTeam.id === club.id || m.awayTeam.id === club.id
 const byDate = (a: Match, b: Match) => a.date.localeCompare(b.date)
@@ -8,7 +9,7 @@ const byDate = (a: Match, b: Match) => a.date.localeCompare(b.date)
 /** The next match of each club (once when they meet) and the rest of the round. */
 export function onwardMatches({ clubs, data, round, excludeIds = [] }: { clubs: Club[]; data: EredivisieData; round?: number; excludeIds?: string[] }) {
   const skip = new Set(excludeIds)
-  const upcoming = data.allMatches.filter((m) => m.status !== 'finished' && !skip.has(m.id)).sort(byDate)
+  const upcoming = data.allMatches.filter((m) => isUpcoming(m) && !skip.has(m.id)).sort(byDate)
 
   // One next match per club; when both clubs meet next, that match shows once
   const next: Match[] = []

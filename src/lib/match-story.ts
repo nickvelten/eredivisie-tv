@@ -1,6 +1,6 @@
 import { Club, EredivisieData, FormResult, Match, MatchEvent, Player, StandingEntry } from '@/data/types'
 import { computeTable } from '@/lib/table'
-import { formatDutchDate, formatTime } from '@/lib/utils'
+import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
 
 /**
  * Written preview and match report, built from the data we already have
@@ -130,7 +130,7 @@ function scorerLabels(goals: MatchEvent[]): string[] {
 }
 
 export function reportStory(match: Match, data: EredivisieData, archived: boolean): string[] {
-  if (match.status !== 'finished' || !match.score) return []
+  if (isUpcoming(match) || !match.score) return []
   const { homeTeam: home, awayTeam: away, score } = match
   const out: string[] = []
   const where = match.venue ? ` in ${match.venue}` : ''

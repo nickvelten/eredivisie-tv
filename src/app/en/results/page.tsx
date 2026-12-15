@@ -30,7 +30,7 @@ export default async function EnResults() {
           <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">
             {w.round ? <Link href={`/en/matchday/${w.round}`} className="hover:text-accent">Matchday {w.round}</Link> : 'Rescheduled matches'}
           </h2>
-          <EnMatchList matches={w.matches.filter((m) => m.status !== 'scheduled')} />
+          <EnMatchList matches={w.matches.filter((m) => m.status === 'live' || m.status === 'finished')} />
         </section>
       ))}
       {rounds.length > 0 && (

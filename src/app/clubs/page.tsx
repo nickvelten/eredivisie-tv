@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
 import { fetchEredivisieData } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
-import { formatShortDate, formatTime } from '@/lib/utils'
+import { formatShortDate, formatTime, isUpcoming } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default async function ClubsPage() {
   const data = await fetchEredivisieData()
   const upcoming = data.allMatches
-    .filter((m) => m.status !== 'finished')
+    .filter((m) => isUpcoming(m))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
   return (

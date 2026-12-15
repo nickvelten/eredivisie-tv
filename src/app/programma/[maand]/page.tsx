@@ -8,7 +8,7 @@ import { fetchMonthMatches, findSeasonMonth, SEASON_MONTHS } from '@/lib/months'
 import { fetchSeasonYear } from '@/lib/espn'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatTime, groupMatchesByDate } from '@/lib/utils'
+import { formatDutchDate, formatTime, groupMatchesByDate, isUpcoming } from '@/lib/utils'
 
 export const revalidate = 3600
 export const dynamicParams = false
@@ -41,7 +41,7 @@ export default async function MonthPage({ params }: Params) {
   if (!month) notFound()
   const [{ data, year, matches }, seasonYear] = await Promise.all([fetchMonthMatches(month), fetchSeasonYear()])
   const label = `${month.slug} ${year}`
-  const upcoming = matches.filter((m) => m.status !== 'finished')
+  const upcoming = matches.filter((m) => isUpcoming(m))
   const finished = matches.filter((m) => m.status === 'finished')
   const days = [...groupMatchesByDate(matches).entries()]
   const index = SEASON_MONTHS.findIndex((m) => m.slug === month.slug)

@@ -6,8 +6,7 @@ import { PageShell } from '@/components/PageShell'
 import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { Faq } from '@/components/Faq'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatTime } from '@/lib/utils'
-import { WinactieBanner } from '@/components/WinactieBanner'
+import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
 import { MatchOnward } from '@/components/MatchOnward'
 import { OnwardStrip } from '@/components/OnwardStrip'
 import { ClubsHero } from '@/components/ClubsHero'
@@ -35,7 +34,7 @@ async function load(slug: string) {
   const { clubs: [a, b], data } = result
   const [archived, currentYear] = await Promise.all([fetchArchivedMeetings([a, b]), fetchSeasonYear()])
   const meetings = data.allMatches.filter(between(a, b)).sort((x, y) => x.date.localeCompare(y.date))
-  const next = meetings.find((m) => m.status !== 'finished')
+  const next = meetings.find((m) => isUpcoming(m))
   const played = meetings.filter((m) => m.status === 'finished' && m.score)
   // Newest first: this season's results, then the archive
   const history = [...[...played].reverse(), ...archived]
@@ -165,9 +164,6 @@ export default async function DuelPage({ params }: Params) {
 
       <OnwardStrip clubs={[a, b]} data={data} round={next?.round} excludeIds={meetings.map((m) => m.id)} />
 
-      <div className="w-full pt-4 lg:hidden">
-        <WinactieBanner club={next?.homeTeam ?? a} place="duel" slim />
-      </div>
 
       {next && (
         <section className="w-full py-8">
