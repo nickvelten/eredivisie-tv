@@ -25,7 +25,7 @@ export function BroadcastBadge({ broadcast }: { broadcast: Broadcast }) {
 
   if (broadcast.url) {
     return (
-      <a href={broadcast.url} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-70">
+      <a href={broadcast.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-6 items-center transition-opacity hover:opacity-70">
         {inner}
       </a>
     )

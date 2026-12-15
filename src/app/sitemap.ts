@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { duelSlug, fetchEredivisieData, fetchStadiums, seasonOptions } from '@/lib/espn'
+import { duelSlug, fetchCompetition, fetchEredivisieData, fetchStadiums, seasonOptions } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 import { CHANNELS } from '@/lib/channels'
 import { GUIDES } from '@/data/guides'
@@ -14,7 +14,7 @@ import { SEASON_MONTHS } from '@/lib/months'
 export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [{ clubs, allMatches, matchweeks }, stadiums, seasons, europe] = await Promise.all([fetchEredivisieData(), fetchStadiums(), seasonOptions(), fetchEuropeData()])
+  const [{ clubs, allMatches, matchweeks }, stadiums, seasons, europe, kkd] = await Promise.all([fetchEredivisieData(), fetchStadiums(), seasonOptions(), fetchEuropeData(), fetchCompetition('ned.2')])
   const finished = allMatches.filter((m) => m.status === 'finished')
   // The date of the most recent result: when standings, scorers and club pages last changed
   const lastResult = finished.reduce<Date>((latest, m) => {
@@ -42,6 +42,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/stand`, lastModified: lastResult },
     { url: `${SITE_URL}/topscorers`, lastModified: lastResult },
     { url: `${SITE_URL}/clubs`, lastModified: lastResult },
+    { url: `${SITE_URL}/speler`, lastModified: lastResult },
+    { url: `${SITE_URL}/stadion`, lastModified: lastResult },
     ...clubs.map((club) => ({ url: `${SITE_URL}/club/${club.slug}`, lastModified: latestFor(club.id) })),
     ...allMatches.map((match) => ({
       url: `${SITE_URL}/wedstrijd/${match.slug}`,
@@ -61,6 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/statistieken`, lastModified: lastResult },
     { url: `${SITE_URL}/vergelijk`, lastModified: lastResult },
     { url: `${SITE_URL}/eerste-divisie`, lastModified: now },
+    ...kkd.standings.map((s) => ({ url: `${SITE_URL}/eerste-divisie/${s.club.slug}`, lastModified: now })),
     { url: `${SITE_URL}/vrouwen-eredivisie`, lastModified: now },
     { url: `${SITE_URL}/knvb-beker`, lastModified: now },
     { url: `${SITE_URL}/widget-insluiten`, lastModified: lastResult },

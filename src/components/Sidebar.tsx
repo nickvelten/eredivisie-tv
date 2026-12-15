@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { Club, EredivisieData } from '@/data/types'
 import { KitShirt } from './KitShirt'
 import { BroadcastBadge } from './BroadcastBadge'
+import { SidebarMyClub } from './SidebarMyClub'
+import { positionDot } from './Standings'
 import { playerSlugMap } from '@/lib/players'
 import { formatTime, formatShortDate, isUpcoming } from '@/lib/utils'
 
@@ -14,6 +16,8 @@ export type SidebarOptions = {
    *  the same table and lists under every page, and the tab bar links to them. */
   showOnMobile?: boolean
   highlightClubIds?: string[]
+  /** Home already shows the favourite club in the content */
+  hideMyClub?: boolean
   /** Winactie strip at the top of the page (see PageShell): false hides it, a club makes it point to that club's page. */
   winactie?: false | Pick<Club, 'id' | 'shortName' | 'logo'>
 }
@@ -21,7 +25,7 @@ export type SidebarOptions = {
 function WidgetHeader({ title, href, linkLabel }: { title: string; href: string; linkLabel: string }) {
   return (
     <div className="flex items-center justify-between border-b border-border px-4 py-3">
-      <h3 className="text-xl font-extrabold leading-tight text-foreground">{title}</h3>
+      <h2 className="text-xl font-extrabold leading-tight text-foreground">{title}</h2>
       <Link href={href} className="text-xs font-semibold text-accent hover:underline">
         {linkLabel}
       </Link>
@@ -41,6 +45,24 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
 
   return (
     <aside aria-label="Stand en topscorers" className={`${options.showOnMobile ? 'flex' : 'hidden lg:flex'} flex-col gap-5 pb-10 lg:pt-10`}>
+      {!options.hideMyClub && <div className="hidden lg:block empty:hidden">
+        <SidebarMyClub
+          rows={standings.map((s) => ({ clubId: s.club.id, position: s.position, points: s.points, form: s.form }))}
+          matches={allMatches
+            .filter((m) => m.status === 'scheduled' || m.status === 'live')
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .slice(0, 40)
+            .map((m) => ({
+              slug: m.slug,
+              date: m.date,
+              homeId: m.homeTeam.id,
+              awayId: m.awayTeam.id,
+              home: { shortName: m.homeTeam.shortName, logo: m.homeTeam.logo },
+              away: { shortName: m.awayTeam.shortName, logo: m.awayTeam.logo },
+              tv: m.broadcasts.find((b) => b.type === 'tv')?.name,
+            }))}
+        />
+      </div>}
       {!options.hideStandings && standings.length > 0 && (
         <section className="overflow-hidden rounded-xl bg-card shadow-sm ring-1 ring-border">
           <WidgetHeader
@@ -64,7 +86,10 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
                 const active = highlight.has(s.club.id)
                 return (
                   <tr key={s.club.id} className={`border-t border-border ${active ? 'bg-accent-light [&_td]:text-foreground' : ''}`}>
-                    <td className="py-1.5 pl-4 pr-1 font-bold tabular-nums text-muted">{s.position}</td>
+                    <td className="relative py-1.5 pl-4 pr-1 font-bold tabular-nums text-muted">
+                      {positionDot(s.position) && <span aria-hidden="true" className={`absolute inset-y-1 left-0 w-[3px] rounded-r ${positionDot(s.position)!.color}`} />}
+                      {s.position}
+                    </td>
                     <td className="px-1 py-1.5">
                       <Link href={`/club/${s.club.slug}`} className="flex items-center gap-2 font-semibold text-foreground hover:text-accent">
                         <KitShirt club={s.club} size={14} />

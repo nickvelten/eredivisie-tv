@@ -28,6 +28,8 @@ const FOOTER_GROUPS: { title: string; links: FooterLink[] }[] = [
       { label: 'Topscorers', href: '/topscorers' },
       { label: 'Statistieken', href: '/statistieken' },
       { label: 'Clubs', href: '/clubs' },
+      { label: 'Spelers', href: '/speler' },
+      { label: 'Stadions', href: '/stadion' },
     ],
   },
   {

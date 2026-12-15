@@ -8,7 +8,7 @@ import { RoundSchedule } from '@/components/RoundSchedule'
 import { Providers } from '@/components/Providers'
 import { MatchdayTicker } from '@/components/MatchdayTicker'
 import { WeekendStrip } from '@/components/WeekendStrip'
-import { isToday } from '@/lib/utils'
+import { isToday, formatDutchDate } from '@/lib/utils'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, organizationStructuredData, SITE_URL, websiteStructuredData } from '@/lib/structured-data'
 import { languageAlternates } from '@/lib/i18n'
@@ -42,9 +42,11 @@ export default async function Home() {
     .flatMap(matchStructuredData)
 
   return (
-    <PageShell data={data} sidebarOptions={{ showOnMobile: true, winactie: false }}>
-        <div className="pt-6 sm:pt-10">
-          <h1 className="text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">
+    <PageShell data={data} sidebarOptions={{ showOnMobile: true, winactie: false, hideMyClub: true }}>
+        {/* Compact masthead: today's date and the title, so the matches come first */}
+        <div className="pt-6 sm:pt-8">
+          <p className="text-sm font-semibold text-muted first-letter:uppercase">{formatDutchDate(new Date().toISOString())}</p>
+          <h1 className="mt-1 text-[1.75rem] font-extrabold leading-[1.05] text-foreground sm:text-4xl">
             Eredivisie op TV: wedstrijden, zenders en stand
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-muted sm:text-base">

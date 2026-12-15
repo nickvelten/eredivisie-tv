@@ -93,9 +93,9 @@ export function RoundSchedule({
         <h3 className="text-sm font-bold uppercase tracking-widest text-accent">{formatDutchDate(matches[0].date)}</h3>
         <div className="h-px flex-1 bg-accent/20" />
       </div>
-      <MatchGrid>
+      <MatchGrid rows>
         {matches.map((match) => (
-          <MatchCard key={match.id} match={match} />
+          <MatchCard key={match.id} match={match} row />
         ))}
       </MatchGrid>
     </div>

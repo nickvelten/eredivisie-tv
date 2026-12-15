@@ -221,6 +221,8 @@ html {
 
 .topbar {
   background: var(--bar);
+  /* Mowing stripes, very faint: the bar reads as a pitch, not a flat colour */
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 72px, transparent 72px 144px);
   color: var(--bar-on);
   --foreground: var(--bar-on);
   --muted: color-mix(in srgb, var(--bar-on) 82%, transparent);
@@ -230,6 +232,12 @@ html {
   --border-color: color-mix(in srgb, var(--bar-on) 28%, transparent);
   --background: color-mix(in srgb, var(--bar-on) 10%, transparent);
   transition: background-color 0.4s ease;
+}
+
+.club-band {
+  /* Band in the favourite club's colour (sidebar 'Mijn club') */
+  background: var(--bar);
+  color: var(--bar-on);
 }
 
 .comp-bar {
@@ -291,4 +299,16 @@ html {
 .form-dot[data-r='D'] {
   background-color: oklch(82.8% 0.189 84.429);
 }
+}
+
+/* Content eases in on every page change (main remounts per page); the header stays put */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+main {
+  animation: page-in 0.28s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  main { animation: none; }
 }

@@ -7,7 +7,8 @@ import { fetchEredivisieData, seasonOptions } from '@/lib/espn'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
 import { StandTabs } from '@/components/StandTabs'
 import { SITE_URL, lastResultDate, standingsStructuredData } from '@/lib/structured-data'
-import { formatDutchDate } from '@/lib/utils'
+import { formatDutchDate, matchesAroundNow } from '@/lib/utils'
+import { LiveStandings } from '@/components/LiveStandings'
 import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 300
@@ -42,6 +43,10 @@ export default async function StandPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(standingsStructuredData(data.standings, `Eredivisie stand ${data.standingsSeason?.label ?? ''}`.trim(), `${SITE_URL}/stand`, updated)) }} />
       <SeasonSwitch options={options} active={options[0].year} basePath="/stand" />
       <StandTabs active="/stand" />
+      <LiveStandings
+        rows={data.standings.map((s) => ({ id: s.club.id, slug: s.club.slug, name: s.club.shortName, logo: s.club.logo, position: s.position, points: s.points, gf: s.goalsFor, ga: s.goalsAgainst, played: s.played }))}
+        fixtures={matchesAroundNow(data.allMatches).map((m) => ({ id: m.id, homeId: m.homeTeam.id, awayId: m.awayTeam.id, status: m.status, score: m.score }))}
+      />
       <Standings standings={data.standings} season={data.standingsSeason} title="Eredivisie stand" as="h1" />
       {leader && runnerUp && (
         <p className="-mt-4 pb-8 text-sm text-muted">
