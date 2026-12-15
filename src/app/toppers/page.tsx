@@ -5,7 +5,7 @@ import { TOPPERS } from '@/data/toppers'
 import { fetchEredivisieData } from '@/lib/espn'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatTime } from '@/lib/utils'
+import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
 
 export const revalidate = 3600
 
@@ -23,7 +23,7 @@ export default async function ToppersPage() {
   const data = await fetchEredivisieData()
   const rows = TOPPERS.map((t) => {
     const next = data.allMatches
-      .filter((m) => m.status !== 'finished' && m.homeTeam.slug !== m.awayTeam.slug && t.clubs.includes(m.homeTeam.slug) && t.clubs.includes(m.awayTeam.slug))
+      .filter((m) => isUpcoming(m) && m.homeTeam.slug !== m.awayTeam.slug && t.clubs.includes(m.homeTeam.slug) && t.clubs.includes(m.awayTeam.slug))
       .sort((a, b) => a.date.localeCompare(b.date))[0]
     const active = t.clubs.filter((s) => data.clubs.some((c) => c.slug === s)).length >= 2
     return { t, next, active }

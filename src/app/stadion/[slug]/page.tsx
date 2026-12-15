@@ -7,6 +7,7 @@ import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { fetchEredivisieData, fetchStadiums } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
+import { isUpcoming } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -33,7 +34,7 @@ export default async function StadionPage({ params }: Params) {
   const stadium = stadiums.find((s) => s.slug === slug)
   if (!stadium) notFound()
   const club = stadium.clubs[0]
-  const upcoming = stadium.matches.filter((m) => m.status !== 'finished').sort((a, b) => a.date.localeCompare(b.date))
+  const upcoming = stadium.matches.filter((m) => isUpcoming(m)).sort((a, b) => a.date.localeCompare(b.date))
   const played = stadium.matches.filter((m) => m.status === 'finished').sort((a, b) => b.date.localeCompare(a.date))
   const homeWins = played.filter((m) => m.homeTeam.id === club?.id && m.score && m.score.home > m.score.away).length
   const jsonLd = {

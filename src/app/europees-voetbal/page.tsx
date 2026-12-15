@@ -6,7 +6,7 @@ import { EuropeMatchList, EuropeNav, ZIGGO_FAQ } from '@/components/EuropeMatche
 import { competitionName, EUROPE_BROADCASTER, EUROPE_COMPETITIONS, fetchEuropeData } from '@/lib/europe'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { FaqItem, SITE_URL } from '@/lib/structured-data'
-import { formatDutchDate, formatTime, isToday } from '@/lib/utils'
+import { formatDutchDate, formatTime, isToday, isUpcoming } from '@/lib/utils'
 
 export const revalidate = 300
 
@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function EuropeesVoetbalPage() {
   const { data, dutch, clubs } = await fetchEuropeData()
   const today = dutch.filter((m) => isToday(m.date))
-  const upcoming = dutch.filter((m) => m.status !== 'finished' && !isToday(m.date))
+  const upcoming = dutch.filter((m) => isUpcoming(m) && !isToday(m.date))
   const played = dutch.filter((m) => m.status === 'finished' && !isToday(m.date)).reverse().slice(0, 12)
   const next = dutch.find((m) => m.status === 'scheduled')
 

@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Match } from '@/data/types'
-import { amsterdamDate, amsterdamDayFromToday, formatDutchDate, formatTime, weekendDays } from '@/lib/utils'
+import { amsterdamDate, amsterdamDayFromToday, formatDutchDate, formatTime, weekendDays, isUpcoming } from '@/lib/utils'
 import { relativeDay, tvOf } from '@/lib/seo'
 
 /**
@@ -17,8 +17,8 @@ export function WeekendStrip({ matches }: { matches: Match[] }) {
   const shown = sorted.find((m) => amsterdamDate(m.date) >= today && (amsterdamDate(m.date) === today || m.status === 'scheduled'))
   if (!shown) return null
   const shownDay = amsterdamDate(shown.date)
-  const anchor = sorted.find((m) => amsterdamDate(m.date) >= today && m.status !== 'finished') ?? shown
-  const later = sorted.filter((m) => amsterdamDate(m.date) > shownDay && m.status !== 'finished')
+  const anchor = sorted.find((m) => amsterdamDate(m.date) >= today && isUpcoming(m)) ?? shown
+  const later = sorted.filter((m) => amsterdamDate(m.date) > shownDay && isUpcoming(m))
   // Same speelronde as the matches on top; without a round number, the next three days
   const lastDay = amsterdamDayFromToday(3)
   const rest = anchor.round ? later.filter((m) => m.round === anchor.round) : later.filter((m) => amsterdamDate(m.date) <= lastDay)

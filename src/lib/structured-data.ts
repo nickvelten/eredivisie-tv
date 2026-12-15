@@ -42,6 +42,7 @@ const EVENT_STATUS: Record<Match['status'], string> = {
   scheduled: 'https://schema.org/EventScheduled',
   live: 'https://schema.org/EventScheduled',
   finished: 'https://schema.org/EventCompleted',
+  postponed: 'https://schema.org/EventPostponed',
 }
 
 /** schema.org SportsEvent plus a BroadcastEvent for the ESPN channel. */

@@ -18,7 +18,7 @@ import {
 } from '@/lib/europe'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { FaqItem, SITE_URL } from '@/lib/structured-data'
-import { amsterdamDate, formatDutchDate, formatTime, isToday } from '@/lib/utils'
+import { amsterdamDate, formatDutchDate, formatTime, isToday, isUpcoming } from '@/lib/utils'
 
 export const revalidate = 300
 
@@ -80,7 +80,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /** The next matchday of a competition: the first upcoming date plus the day after (Tue/Wed, Wed/Thu). */
 function nextMatchday(matches: EuropeMatch[]): EuropeMatch[] {
-  const upcoming = matches.filter((m) => m.status !== 'finished')
+  const upcoming = matches.filter((m) => isUpcoming(m))
   if (upcoming.length === 0) return []
   const first = Date.parse(amsterdamDate(upcoming[0].date))
   return upcoming.filter((m) => Date.parse(amsterdamDate(m.date)) - first <= 86_400_000).slice(0, 40)
@@ -96,7 +96,7 @@ export default async function EuropePage({ params }: Params) {
     const name = r.competition.name
     const today = r.matches.filter((m) => isToday(m.date))
     const todayDutch = today.filter((m) => r.dutch.includes(m))
-    const upcomingDutch = r.dutch.filter((m) => m.status !== 'finished' && !isToday(m.date))
+    const upcomingDutch = r.dutch.filter((m) => isUpcoming(m) && !isToday(m.date))
     const playedDutch = r.dutch.filter((m) => m.status === 'finished' && !isToday(m.date)).reverse().slice(0, 10)
     const rest = (today.length > 0 ? today : nextMatchday(r.matches)).filter((m) => !r.dutch.includes(m))
     const next = r.dutch.find((m) => m.status === 'scheduled')
@@ -152,7 +152,7 @@ export default async function EuropePage({ params }: Params) {
 
   const { club, matches } = r
   const comp = currentCompetitionOf(club, matches)
-  const upcoming = matches.filter((m) => m.status !== 'finished')
+  const upcoming = matches.filter((m) => isUpcoming(m))
   const played = matches.filter((m) => m.status === 'finished').reverse()
   const next = upcoming[0]
   const opponent = (m: EuropeMatch) => (m.homeTeam.id === club.id ? m.awayTeam : m.homeTeam)

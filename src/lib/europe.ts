@@ -1,5 +1,6 @@
 import { Club, EredivisieData, Match } from '@/data/types'
 import { fetchEredivisieData, fetchEventsBetween, transformEvent } from '@/lib/espn'
+import { isUpcoming } from '@/lib/utils'
 
 // UEFA club competitions on ESPN. The qualifying rounds (July and August)
 // are separate ESPN leagues.
@@ -90,7 +91,7 @@ export async function fetchEuropeData(): Promise<EuropeData> {
 /** The competition a club plays in most recently (after a drop from CL to EL, that is the EL). */
 export function currentCompetitionOf(club: Club, matches: EuropeMatch[]): EuropeCompetition | undefined {
   const own = matches.filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
-  const upcoming = own.find((m) => m.status !== 'finished')
+  const upcoming = own.find((m) => isUpcoming(m))
   const latest = upcoming ?? own[own.length - 1]
   return latest ? findEuropeCompetition(latest.competition) : undefined
 }

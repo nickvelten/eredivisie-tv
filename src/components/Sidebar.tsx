@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Club, EredivisieData } from '@/data/types'
 import { KitShirt } from './KitShirt'
 import { playerSlugMap } from '@/lib/players'
-import { formatTime, formatShortDate } from '@/lib/utils'
+import { formatTime, formatShortDate, isUpcoming } from '@/lib/utils'
 
 export type SidebarOptions = {
   hideStandings?: boolean
@@ -34,7 +34,7 @@ export async function Sidebar({ data, options = {} }: { data: EredivisieData; op
   const highlight = new Set(options.highlightClubIds ?? [])
   const slugs = options.hideScorers ? new Map<string, string>() : await playerSlugMap()
   const upcoming = allMatches
-    .filter((m) => m.status !== 'finished')
+    .filter((m) => isUpcoming(m))
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
     .slice(0, 6)
 

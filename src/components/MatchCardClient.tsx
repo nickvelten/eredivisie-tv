@@ -74,6 +74,14 @@ function Team({ club, winner, loser = false, large }: { club: Club; winner: bool
 }
 
 function Centre({ match, flash, large }: { match: Match; flash: number; large: boolean }) {
+  if (match.status === 'postponed') {
+    return (
+      <div className="flex flex-col items-center gap-1">
+        <span className="rounded-lg bg-accent-light px-3 py-1 text-sm font-bold uppercase tracking-wide text-accent">Uitgesteld</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-light">datum volgt</span>
+      </div>
+    )
+  }
   if (match.status === 'scheduled') {
     return (
       <div className="flex flex-col items-center gap-1">
@@ -111,7 +119,7 @@ function Centre({ match, flash, large }: { match: Match; flash: number; large: b
 /** Phone layout: one row per match (time or score, both teams, channel), about a third of the card height. */
 function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Match; homeWins: boolean; awayWins: boolean; hasOdds: boolean; flash: number }) {
   const tv = match.broadcasts.find((b) => b.type === 'tv')
-  const played = match.status !== 'scheduled'
+  const played = match.status === 'live' || match.status === 'finished'
   const live = match.status === 'live'
   const decided = match.status === 'finished' && (homeWins || awayWins)
   const teamRow = (club: Club, score: number | undefined, winner: boolean) => (
@@ -129,7 +137,9 @@ function CompactRow({ match, homeWins, awayWins, hasOdds, flash }: { match: Matc
   return (
     <div className="pointer-events-none relative z-10 flex items-center gap-3 px-3 py-2.5 sm:hidden">
       <div className="flex w-12 shrink-0 flex-col items-center">
-        {match.status === 'scheduled' ? (
+        {match.status === 'postponed' ? (
+          <span className="text-[10px] font-semibold uppercase leading-tight tracking-wider text-accent">Uitg.</span>
+        ) : match.status === 'scheduled' ? (
           <span className="font-display text-lg font-bold leading-none tabular-nums text-accent">{formatTime(match.date)}</span>
         ) : live ? (
           <LiveClock clock={match.clock} small />

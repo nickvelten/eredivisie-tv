@@ -359,6 +359,8 @@ export function transformEvent(event: ESPNEvent): Match {
     status = 'finished'
   } else if (state === 'in') {
     status = 'live'
+  } else if (statusName === 'STATUS_POSTPONED' || statusName === 'STATUS_CANCELED') {
+    status = 'postponed'
   }
 
   const homeTeam = transformClub(home.team)
@@ -372,12 +374,12 @@ export function transformEvent(event: ESPNEvent): Match {
     status,
     clock: status === 'live' ? comp.status.displayClock : undefined,
     score:
-      status !== 'scheduled'
+      status === 'live' || status === 'finished'
         ? { home: parseInt(home.score) || 0, away: parseInt(away.score) || 0 }
         : undefined,
     venue: comp.venue?.fullName,
     city: comp.venue?.address?.city,
-    events: status !== 'scheduled' ? transformDetails(comp.details) : undefined,
+    events: status === 'live' || status === 'finished' ? transformDetails(comp.details) : undefined,
     broadcasts: [
       { name: 'ESPN', type: 'tv' },
       { name: 'ESPN Watch', type: 'online' },

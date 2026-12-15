@@ -1,4 +1,5 @@
 import { Club, FormResult, Match, StandingEntry } from '@/data/types'
+import { isUpcoming } from '@/lib/utils'
 
 export type TableScope = 'all' | 'home' | 'away'
 
@@ -69,7 +70,7 @@ export function computeTable(matches: Match[], clubs: Club[], { scope = 'all', l
 export function remainingSchedule(clubId: string, matches: Match[], standings: StandingEntry[]) {
   const rank = new Map(standings.map((s) => [s.club.id, s.position]))
   const remaining = matches
-    .filter((m) => m.status !== 'finished' && (m.homeTeam.id === clubId || m.awayTeam.id === clubId))
+    .filter((m) => isUpcoming(m) && (m.homeTeam.id === clubId || m.awayTeam.id === clubId))
     .sort((a, b) => a.date.localeCompare(b.date))
   const opponents = remaining.map((m) => (m.homeTeam.id === clubId ? m.awayTeam : m.homeTeam))
   const positions = opponents.map((o) => rank.get(o.id)).filter((p): p is number => p !== undefined)

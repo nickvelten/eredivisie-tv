@@ -10,7 +10,12 @@ export function LiveCentre({ match: initial }: { match: Match }) {
   const match = useLiveMatch(initial)
   return (
     <div className="flex flex-col items-center gap-2">
-      {match.status === 'scheduled' ? (
+      {match.status === 'postponed' ? (
+        <>
+          <span className="rounded-xl bg-accent-light px-4 py-2 text-2xl font-extrabold text-accent sm:text-3xl">Uitgesteld</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-light">Nieuwe datum volgt</span>
+        </>
+      ) : match.status === 'scheduled' ? (
         <>
           <span className="rounded-xl bg-accent-light px-4 py-2 text-3xl font-extrabold tabular-nums text-accent sm:text-4xl">{formatTime(match.date)}</span>
           <KickoffCountdown date={match.date} />

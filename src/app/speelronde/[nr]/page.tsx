@@ -7,7 +7,7 @@ import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { EredivisieData, Match, StandingEntry } from '@/data/types'
 import { PredictMatch, RoundPredictor } from '@/components/RoundPredictor'
-import { formatDutchDate, formatTime } from '@/lib/utils'
+import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
 
 type Params = { params: Promise<{ nr: string }> }
@@ -66,7 +66,7 @@ function preview(matches: Match[], standings: StandingEntry[]): string | null {
 }
 
 function outcome(m: Match): PredictMatch['outcome'] {
-  if (m.status !== 'finished' || !m.score) return undefined
+  if (isUpcoming(m) || !m.score) return undefined
   return m.score.home > m.score.away ? '1' : m.score.home < m.score.away ? '2' : 'X'
 }
 
@@ -80,7 +80,7 @@ export default async function SpeelrondePage({ params }: Params) {
   const next = rounds.find((r) => r > week.round!)
   const rank = new Map(data.standings.map((s) => [s.club.id, s.position]))
   const topper = week.matches
-    .filter((m) => m.status !== 'finished')
+    .filter((m) => isUpcoming(m))
     .sort((a, b) => (rank.get(a.homeTeam.id) ?? 18) + (rank.get(a.awayTeam.id) ?? 18) - ((rank.get(b.homeTeam.id) ?? 18) + (rank.get(b.awayTeam.id) ?? 18)))[0]
   const text = summary(week.matches)
   const finishedCount = week.matches.filter((m) => m.status === 'finished').length

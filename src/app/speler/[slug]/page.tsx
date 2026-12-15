@@ -15,7 +15,7 @@ import { Match, Player } from '@/data/types'
 import { languageAlternates } from '@/lib/i18n'
 import { DetailedStats, fetchDetailedStats, roleOf, surname } from '@/lib/player-stats'
 import { competitionName, fetchEuropeData } from '@/lib/europe'
-import { formatDutchDate } from '@/lib/utils'
+import { formatDutchDate, isUpcoming } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -224,8 +224,8 @@ export default async function PlayerPage({ params }: Params) {
 
   const isClub = (m: { homeTeam: { id: string }; awayTeam: { id: string } }) => m.homeTeam.id === club.id || m.awayTeam.id === club.id
   const upcoming: Array<{ match: Match; label?: string; europe: boolean }> = [
-    ...data.allMatches.filter((m) => m.status !== 'finished' && isClub(m)).map((m) => ({ match: m, label: undefined, europe: false })),
-    ...(europe?.dutch ?? []).filter((m) => m.status !== 'finished' && isClub(m)).map((m) => ({ match: m as Match, label: `${competitionName(m.competition)}, ${formatDutchDate(m.date)}`, europe: true })),
+    ...data.allMatches.filter((m) => isUpcoming(m) && isClub(m)).map((m) => ({ match: m, label: undefined, europe: false })),
+    ...(europe?.dutch ?? []).filter((m) => isUpcoming(m) && isClub(m)).map((m) => ({ match: m as Match, label: `${competitionName(m.competition)}, ${formatDutchDate(m.date)}`, europe: true })),
   ]
     .sort((x, y) => new Date(x.match.date).getTime() - new Date(y.match.date).getTime())
     .slice(0, 3)

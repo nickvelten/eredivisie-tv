@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Matchweek } from '@/data/types'
-import { formatDutchDate, groupMatchesByDate } from '@/lib/utils'
+import { formatDutchDate, groupMatchesByDate, isUpcoming } from '@/lib/utils'
 import { MatchCard, MatchGrid } from './MatchCard'
 import { MoreRest, MoreToggle } from './MobileMore'
 
@@ -18,7 +18,7 @@ function pickWeek(matchweeks: Matchweek[], mode: Mode, excludeIds: Set<string>):
     }
     return null
   }
-  const start = matchweeks.findIndex((w) => w.matches.some((m) => m.status !== 'finished'))
+  const start = matchweeks.findIndex((w) => w.matches.some((m) => isUpcoming(m)))
   if (start < 0) return null
   for (let i = start; i < matchweeks.length; i++) {
     const matches = matchweeks[i].matches.filter((m) => !excludeIds.has(m.id))

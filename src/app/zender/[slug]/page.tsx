@@ -9,7 +9,7 @@ import { CHANNELS, findChannel } from '@/lib/channels'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { SITE_URL } from '@/lib/structured-data'
 import { relativeDay, shortDay } from '@/lib/seo'
-import { formatDutchDate, formatTime, groupMatchesByDate } from '@/lib/utils'
+import { formatDutchDate, formatTime, groupMatchesByDate, isUpcoming } from '@/lib/utils'
 
 export const revalidate = 300
 export const dynamicParams = false
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!channel) return {}
   const data = await fetchEredivisieData()
   const upcoming = data.allMatches
-    .filter((m) => m.status !== 'finished' && m.broadcasts.some((b) => b.type === 'tv' && b.name === channel.name))
+    .filter((m) => isUpcoming(m) && m.broadcasts.some((b) => b.type === 'tv' && b.name === channel.name))
     .sort((a, b) => a.date.localeCompare(b.date))
   const next = upcoming[0]
   const title = next
@@ -46,7 +46,7 @@ export default async function ZenderPage({ params }: { params: Promise<{ slug: s
   if (!channel) notFound()
   const data = await fetchEredivisieData()
   const upcoming = data.allMatches
-    .filter((m) => m.status !== 'finished' && m.broadcasts.some((b) => b.type === 'tv' && b.name === channel.name))
+    .filter((m) => isUpcoming(m) && m.broadcasts.some((b) => b.type === 'tv' && b.name === channel.name))
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 12)
   const days = [...groupMatchesByDate(upcoming)]

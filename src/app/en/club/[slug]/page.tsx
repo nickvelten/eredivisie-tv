@@ -10,6 +10,7 @@ import { enMetadata, ordinal } from '@/lib/i18n'
 import { englishPosition, playersByClub } from '@/lib/players'
 import { PlayerAvatar } from '@/components/PlayerAvatar'
 import { FormResult } from '@/data/types'
+import { isUpcoming } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -49,7 +50,7 @@ export default async function EnClub({ params }: Params) {
   const squad = await playersByClub(club.id)
 
   const own = data.allMatches.filter((m) => m.homeTeam.id === club.id || m.awayTeam.id === club.id)
-  const upcoming = own.filter((m) => m.status !== 'finished').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5)
+  const upcoming = own.filter((m) => isUpcoming(m)).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5)
   const results = own.filter((m) => m.status === 'finished').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5)
   const entry = data.standings.find((s) => s.club.id === club.id)
   const idx = entry ? data.standings.indexOf(entry) : -1

@@ -6,7 +6,7 @@ import { Faq } from '@/components/Faq'
 import { CupRound, fetchCupSeason, fetchEredivisieData } from '@/lib/espn'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
-import { formatDateRange, formatDutchDate, formatTime } from '@/lib/utils'
+import { formatDateRange, formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
 
 export const revalidate = 300
 
@@ -14,13 +14,13 @@ const url = `${SITE_URL}/knvb-beker`
 
 /** The round that is being played now or comes next; else the last one played. */
 function currentRound(rounds: CupRound[]): CupRound | undefined {
-  return rounds.find((r) => r.matches.some((m) => m.status !== 'finished')) ?? rounds[rounds.length - 1]
+  return rounds.find((r) => r.matches.some((m) => isUpcoming(m))) ?? rounds[rounds.length - 1]
 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const rounds = await fetchCupSeason()
   const round = currentRound(rounds)
-  const open = round?.matches.some((m) => m.status !== 'finished')
+  const open = round?.matches.some((m) => isUpcoming(m))
   const title = round
     ? `KNVB Beker op TV: ${round.name.toLowerCase()} ${open ? 'programma' : 'uitslagen'}, zender en speelschema | Eredivisie.tv`
     : 'KNVB Beker op TV: speelschema, zender en uitslagen | Eredivisie.tv'
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BekerPage() {
   const [data, rounds] = await Promise.all([fetchEredivisieData(), fetchCupSeason()])
   const round = currentRound(rounds)
-  const upcoming = rounds.flatMap((r) => r.matches).filter((m) => m.status !== 'finished')
+  const upcoming = rounds.flatMap((r) => r.matches).filter((m) => isUpcoming(m))
   const next = upcoming[0]
   const final = rounds.find((r) => r.name === 'Finale')
   const eredivisieIds = new Set(data.clubs.map((c) => c.id))
@@ -113,7 +113,7 @@ export default async function BekerPage() {
       {rounds.length === 0 && <p className="py-8 text-sm text-muted">ESPN heeft nog geen bekerwedstrijden voor dit seizoen gepubliceerd.</p>}
 
       {ordered.map((r) => {
-        const open = r.matches.filter((m) => m.status !== 'finished')
+        const open = r.matches.filter((m) => isUpcoming(m))
         const played = r.matches.filter((m) => m.status === 'finished')
         // Eredivisie clubs first in a round full of amateur ties
         const rank = (m: (typeof r.matches)[number]) => (eredivisieIds.has(m.homeTeam.id) ? 0 : 1) + (eredivisieIds.has(m.awayTeam.id) ? 0 : 1)

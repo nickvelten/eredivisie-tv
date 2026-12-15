@@ -5,11 +5,11 @@ import { MatchCard, MatchGrid } from './MatchCard'
 import { PageShell } from './PageShell'
 import { Faq } from './Faq'
 import { FaqItem, matchStructuredData } from '@/lib/structured-data'
-import { formatDutchDate, formatTime, groupMatchesByDate } from '@/lib/utils'
+import { formatDutchDate, formatTime, groupMatchesByDate, isUpcoming } from '@/lib/utils'
 
 /** Shared layout for KKD, Vrouwen Eredivisie and KNVB Beker: upcoming matches, results and (for the leagues) the table. */
 export function CompetitionView({ data, competition, intro, path }: { data: EredivisieData; competition: Competition; intro: string; path: string }) {
-  const upcoming = competition.matches.filter((m) => m.status !== 'finished').sort((a, b) => a.date.localeCompare(b.date))
+  const upcoming = competition.matches.filter((m) => isUpcoming(m)).sort((a, b) => a.date.localeCompare(b.date))
   const played = competition.matches.filter((m) => m.status === 'finished').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12)
   const next = upcoming[0]
   const faq: FaqItem[] = [

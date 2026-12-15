@@ -10,7 +10,7 @@ import { ThreeDayGuide } from '@/components/ThreeDayGuide'
 import { RoundSchedule } from '@/components/RoundSchedule'
 import { fetchEredivisieData } from '@/lib/espn'
 import { matchStructuredData, SITE_URL, FaqItem } from '@/lib/structured-data'
-import { formatDutchDate, formatTime, isSameDay, isToday } from '@/lib/utils'
+import { formatDutchDate, formatTime, isSameDay, isToday, isUpcoming } from '@/lib/utils'
 import { languageAlternates } from '@/lib/i18n'
 import { countLabel, matchSummary, shortDay, tvOf } from '@/lib/seo'
 import { fetchEuropeData } from '@/lib/europe'
@@ -53,7 +53,7 @@ export default async function OpTvVandaagPage() {
   // No match today: TodayHighlight shows the next match day, the rest of that round follows
   const nextDayIds = today.length === 0 && next ? data.allMatches.filter((m) => isSameDay(m.date, next.date)).map((m) => m.id) : []
   const nextRound = next ? data.matchweeks.find((w) => w.matches.some((m) => m.id === next.id)) : undefined
-  const restOfRound = nextRound ? nextRound.matches.some((m) => m.status !== 'finished' && !nextDayIds.includes(m.id)) : false
+  const restOfRound = nextRound ? nextRound.matches.some((m) => isUpcoming(m) && !nextDayIds.includes(m.id)) : false
 
   const faq: FaqItem[] = [
     {

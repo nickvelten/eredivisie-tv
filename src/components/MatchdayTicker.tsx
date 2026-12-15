@@ -15,7 +15,7 @@ export function MatchdayTicker({ matches }: { matches: Match[] }) {
   // Phones start with the feed folded; from sm it is always open
   const [open, setOpen] = useState(false)
   const merged = matches.map((m) => (updates[m.id] ? { ...m, ...updates[m.id], score: updates[m.id].score ?? m.score } : m))
-  const active = merged.filter((m) => m.status !== 'scheduled')
+  const active = merged.filter((m) => m.status === 'live' || m.status === 'finished')
   if (active.length === 0) return null
 
   const feed = active

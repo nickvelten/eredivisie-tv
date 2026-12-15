@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { EnShell } from '@/components/en/EnShell'
 import { fetchEredivisieData } from '@/lib/espn'
 import { enMetadata, formatAmsTime, ordinal } from '@/lib/i18n'
+import { isUpcoming } from '@/lib/utils'
 
 export const revalidate = 300
 
@@ -18,7 +19,7 @@ const shortDate = (d: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'E
 
 export default async function EnClubs() {
   const data = await fetchEredivisieData()
-  const upcoming = data.allMatches.filter((m) => m.status !== 'finished').sort((a, b) => a.date.localeCompare(b.date))
+  const upcoming = data.allMatches.filter((m) => isUpcoming(m)).sort((a, b) => a.date.localeCompare(b.date))
 
   return (
     <EnShell nlHref="/clubs" active="/en/clubs">

@@ -8,6 +8,7 @@ import { MatchCard, MatchGrid } from './MatchCard'
 import { KickoffCountdown } from './KickoffCountdown'
 import { ClubCalendarButton } from './CalendarButtons'
 import { PushButton } from './PushButton'
+import { isUpcoming } from '@/lib/utils'
 
 const formColors: Record<FormResult, string> = { W: 'bg-emerald-500', D: 'bg-amber-400', L: 'bg-red-500' }
 const formLabel: Record<FormResult, string> = { W: 'Winst', D: 'Gelijk', L: 'Verlies' }
@@ -21,7 +22,7 @@ export function FavoriteNextMatch({ matches, standings }: { matches: Match[]; st
   if (!favorite) return null
 
   const clubMatches = matches.filter((m) => m.homeTeam.id === favorite.id || m.awayTeam.id === favorite.id)
-  const upcoming = clubMatches.filter((m) => m.status !== 'finished').slice(0, 2)
+  const upcoming = clubMatches.filter((m) => isUpcoming(m)).slice(0, 2)
   const lastResult = [...clubMatches].reverse().find((m) => m.status === 'finished')
   const own = standings.find((s) => s.club.id === favorite.id)
   const around = own
