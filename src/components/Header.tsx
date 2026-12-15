@@ -24,7 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
  * the Eredivisie page navigation below. The bar is brand red, or the
  * favourite club's colour once one is chosen (see --bar in globals.css).
  */
-export function Header({ clubs = [] }: { clubs?: Club[] }) {
+export function Header({ clubs = [], nav = NAV_ITEMS }: { clubs?: Club[]; nav?: NavItem[] }) {
   return (
     <>
       <CompetitionBar />
@@ -48,7 +48,7 @@ export function Header({ clubs = [] }: { clubs?: Club[] }) {
         </div>
         <div className="bg-card/95 backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl items-center px-2 sm:px-3">
-            <NavLinks items={NAV_ITEMS} />
+            <NavLinks items={nav} />
           </div>
         </div>
         <HeaderOffset />

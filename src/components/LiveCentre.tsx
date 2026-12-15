@@ -3,11 +3,23 @@
 import { Match } from '@/data/types'
 import { useLiveMatch } from '@/lib/live-scores'
 import { formatTime } from '@/lib/utils'
+import { useEffect } from 'react'
 import { KickoffCountdown } from './KickoffCountdown'
 
 /** Kickoff time, or the score and clock, in the coloured match hero; follows the live poll. */
 export function LiveCentre({ match: initial }: { match: Match }) {
   const match = useLiveMatch(initial)
+  const live = match.status === 'live'
+  const score = `${match.score?.home ?? 0}-${match.score?.away ?? 0}`
+  // Live score in the browser tab, like FotMob: people keep the tab open in the background
+  useEffect(() => {
+    if (!live) return
+    const original = document.title
+    document.title = `${score} ${match.homeTeam.shortName} – ${match.awayTeam.shortName}${match.clock ? ` (${match.clock})` : ''} | Eredivisie.tv`
+    return () => {
+      document.title = original
+    }
+  }, [live, score, match.clock, match.homeTeam.shortName, match.awayTeam.shortName])
   return (
     <div className="flex flex-col items-center gap-2">
       {match.status === 'postponed' ? (

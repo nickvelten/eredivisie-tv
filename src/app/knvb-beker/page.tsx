@@ -75,7 +75,7 @@ export default async function BekerPage() {
   ]
 
   return (
-    <PageShell data={data} breadcrumbs={[{ label: 'KNVB Beker', href: '/knvb-beker' }]}>
+    <PageShell data={data} breadcrumbs={[{ label: 'KNVB Beker', href: '/knvb-beker' }]} sidebar={false}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcoming.slice(0, 16).flatMap(matchStructuredData)) }} />
 
       <section className="w-full pt-6">

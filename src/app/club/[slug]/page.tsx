@@ -12,6 +12,7 @@ import { SetFavoriteButton } from '@/components/SetFavoriteButton'
 import { PushButton } from '@/components/PushButton'
 import { WinactieBanner } from '@/components/WinactieBanner'
 import { Faq } from '@/components/Faq'
+import { TOPPERS } from '@/data/toppers'
 import { PlayerTile } from '@/components/PlayerTile'
 import { TrophyIcon } from '@/components/Icons'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
@@ -93,7 +94,10 @@ function opponent(match: Match, club: Club): Club {
   return match.homeTeam.id === club.id ? match.awayTeam : match.homeTeam
 }
 
-function clubFaq(club: Club, nextMatch: Match | undefined, upcoming: Match[], position?: number): FaqItem[] {
+type FaqExtras = { clubMatches: Match[]; topScorer?: { name: string; goals: number }; points?: number }
+
+/** Questions differ per club: stadium, derby and top scorer come from the club's own data. */
+function clubFaq(club: Club, nextMatch: Match | undefined, upcoming: Match[], position: number | undefined, extras: FaqExtras): FaqItem[] {
   const items: FaqItem[] = []
   if (nextMatch) {
     const tv = nextMatch.broadcasts.find((b) => b.type === 'tv')?.name ?? 'ESPN'
@@ -127,7 +131,28 @@ function clubFaq(club: Club, nextMatch: Match | undefined, upcoming: Match[], po
   if (position) {
     items.push({
       question: `Waar staat ${club.name} in de Eredivisie?`,
-      answer: `${club.name} staat op dit moment ${position}e in de Eredivisie.`,
+      answer: `${club.name} staat op dit moment ${position}e in de Eredivisie${extras.points !== undefined ? ` met ${extras.points} punten` : ''}.`,
+    })
+  }
+  const home = extras.clubMatches.find((m) => m.homeTeam.id === club.id && m.venue)
+  if (home?.venue) {
+    const nextHome = upcoming.find((m) => m.homeTeam.id === club.id)
+    items.push({
+      question: `In welk stadion speelt ${club.name}?`,
+      answer: `${club.name} speelt thuis in ${home.venue}${home.city ? ` in ${home.city}` : ''}.${nextHome ? ` De volgende thuiswedstrijd is ${formatDutchDate(nextHome.date)} tegen ${nextHome.awayTeam.name}.` : ''}`,
+    })
+  }
+  const derbies = TOPPERS.filter((t) => t.clubs.includes(club.slug))
+  if (derbies.length > 0) {
+    items.push({
+      question: `Wat is de grootste derby van ${club.name}?`,
+      answer: derbies.map((t) => `${t.name}: ${t.intro}`).join(' '),
+    })
+  }
+  if (extras.topScorer) {
+    items.push({
+      question: `Wie is de topscorer van ${club.name}?`,
+      answer: `${extras.topScorer.name} is dit seizoen clubtopscorer van ${club.name} met ${extras.topScorer.goals} doelpunt${extras.topScorer.goals === 1 ? '' : 'en'} in de Eredivisie.`,
     })
   }
   return items
@@ -389,7 +414,7 @@ export default async function ClubPage({ params }: Params) {
           </section>
         )}
 
-        <Faq title={`Veelgestelde vragen over ${club.name}`} items={clubFaq(club, nextMatch, upcoming, standing?.position)} />
+        <Faq title={`Veelgestelde vragen over ${club.name}`} items={clubFaq(club, nextMatch, upcoming, standing?.position, { clubMatches, topScorer: topScorers[0] && { name: topScorers[0].name, goals: topScorers[0].stats.goals }, points: standing?.points })} />
 
         <section className="w-full py-8">
           <h2 className="mb-4 text-3xl font-extrabold leading-tight text-foreground">{club.name} tegen…</h2>

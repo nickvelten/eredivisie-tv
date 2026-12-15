@@ -9,6 +9,7 @@ import { fetchSeasonYear } from '@/lib/espn'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { FaqItem, matchStructuredData, SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime, groupMatchesByDate, isUpcoming } from '@/lib/utils'
+import { tabLink, tabRow } from '@/lib/tabs'
 
 export const revalidate = 3600
 export const dynamicParams = false
@@ -74,13 +75,13 @@ export default async function MonthPage({ params }: Params) {
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Programma', href: '/programma' }, { label: label, href: `/programma/${month.slug}` }]} sidebarOptions={{ hideUpcoming: true }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(upcoming.slice(0, 18).flatMap(matchStructuredData)) }} />
-      <nav aria-label="Maanden" className="flex flex-wrap gap-2 pt-4">
+      <nav aria-label="Maanden" className={`${tabRow} mt-4 capitalize`}>
         {SEASON_MONTHS.map((m) => (
           <Link
             key={m.slug}
             href={`/programma/${m.slug}`}
             aria-current={m.slug === month.slug ? 'page' : undefined}
-            className={`rounded-full px-3 py-1.5 text-sm font-semibold capitalize ring-1 ${m.slug === month.slug ? 'bg-accent text-white ring-accent' : 'bg-card text-foreground ring-border hover:ring-accent/40'}`}
+            className={tabLink(m.slug === month.slug)}
           >
             {m.slug}
           </Link>

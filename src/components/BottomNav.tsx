@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useFavoriteClub } from '@/lib/favorite-club'
+import { useLiveUpdates } from '@/lib/live-scores'
 import { TvIcon } from './Icons'
 
 function HomeIcon() {
@@ -43,8 +44,12 @@ function HeartIcon() {
  * App-style tab bar on phones: the four things people come for, plus their
  * own club. Hidden from the sm breakpoint, where the header nav fits.
  */
-export function BottomNav() {
+export function BottomNav({ liveInitial = false }: { liveInitial?: boolean }) {
   const pathname = usePathname()
+  const updates = useLiveUpdates()
+  // Red dot on Vandaag while a match is being played (polled scores win over the cached page)
+  const polled = Object.values(updates)
+  const live = polled.length > 0 ? polled.some((u) => u.status === 'live') : liveInitial
   const { favorite } = useFavoriteClub()
   const clubHref = favorite ? `/club/${favorite.slug}` : '/clubs'
 
@@ -85,7 +90,12 @@ export function BottomNav() {
                 }}
                 className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${active ? 'text-accent' : 'text-muted'}`}
               >
-                {item.icon}
+                <span className="relative">
+                  {item.icon}
+                  {live && item.href === '/eredivisie-op-tv-vandaag' && (
+                    <span aria-label="Nu live" className="absolute -right-1 -top-0.5 h-2 w-2 rounded-full bg-[#e4002b] ring-2 ring-card" />
+                  )}
+                </span>
                 <span className="max-w-full truncate px-1">{item.label}</span>
               </Link>
             </li>

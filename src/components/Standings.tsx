@@ -53,11 +53,7 @@ export function Standings({
     <section id="stand" className="w-full py-10">
       <div className={`flex flex-wrap items-center gap-3 ${season && !season.isCurrent ? 'mb-2' : 'mb-6'}`}>
         <Heading className="text-2xl font-extrabold text-foreground">{title}</Heading>
-        {season && (
-          <span className="rounded-full bg-accent-light px-3 py-0.5 text-xs font-semibold text-accent">
-            {season.isCurrent ? `Seizoen ${season.label}` : `Eindstand ${season.label}`}
-          </span>
-        )}
+        {season && <span className="font-display text-2xl font-bold text-muted-light">{season.isCurrent ? season.label : `eindstand ${season.label}`}</span>}
       </div>
       {season && !season.isCurrent && (
         <p className="mb-6 text-sm text-muted">

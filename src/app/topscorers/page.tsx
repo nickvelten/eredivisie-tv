@@ -5,7 +5,7 @@ import { TopScorers } from '@/components/TopScorers'
 import { fetchEredivisieData, seasonOptions } from '@/lib/espn'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
 import { fetchAllPlayers } from '@/lib/players'
-import { SITE_URL } from '@/lib/structured-data'
+import { SITE_URL, lastResultDate, scorersStructuredData } from '@/lib/structured-data'
 import { languageAlternates } from '@/lib/i18n'
 
 export const revalidate = 3600
@@ -34,6 +34,7 @@ export default async function TopscorersPage() {
   const playerSlugs = Object.fromEntries(players.map((p) => [p.id, p.slug]))
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Topscorers', href: '/topscorers' }]} sidebarOptions={{ hideScorers: true }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(scorersStructuredData(data.topScorers, playerSlugs, `${SITE_URL}/topscorers`, lastResultDate(data.allMatches))) }} />
       <SeasonSwitch options={options} active={options[0].year} basePath="/topscorers" />
       <TopScorers
         topScorers={data.topScorers}

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { tabLink, tabRow } from '@/lib/tabs'
 
 const DAYS = [
   { label: 'Vandaag', href: '/eredivisie-op-tv-vandaag' },
@@ -9,13 +10,13 @@ const DAYS = [
 
 export function DayTabs({ active }: { active: string }) {
   return (
-    <nav aria-label="Dag" className="flex gap-1 pt-5">
+    <nav aria-label="Dag" className={`${tabRow} mt-5`}>
       {DAYS.map((d) => (
         <Link
           key={d.href}
           href={d.href}
           aria-current={d.href === active ? 'page' : undefined}
-          className={`rounded-full px-3 py-1 text-xs font-semibold ${d.href === active ? 'bg-accent text-white' : 'bg-card text-muted ring-1 ring-border hover:text-accent'}`}
+          className={tabLink(d.href === active)}
         >
           {d.label}
         </Link>

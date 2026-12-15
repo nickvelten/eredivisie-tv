@@ -60,14 +60,8 @@ export const metadata: Metadata = {
   },
   // No canonical here: every indexable page sets its own, and an inherited
   // one would point 404s and other pages at the homepage.
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
-  },
+  // No robots here either: indexable is the default, and an inherited
+  // "index, follow" ended up next to Next's own noindex on the 404 page.
   // Google Search Console: HTML-tag verification, set GOOGLE_SITE_VERIFICATION on Vercel
   verification: process.env.GOOGLE_SITE_VERIFICATION
     ? { google: process.env.GOOGLE_SITE_VERIFICATION }

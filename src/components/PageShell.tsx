@@ -2,12 +2,12 @@ import { ReactNode } from 'react'
 import { EredivisieData } from '@/data/types'
 import { FavoriteClubProvider } from '@/lib/favorite-club'
 import { Header } from './Header'
+import type { NavItem } from './NavLinks'
 import { LiveBar } from './LiveBar'
 import { BottomNav } from './BottomNav'
 import { InstallPrompt } from './InstallPrompt'
 import { Footer } from './Footer'
 import { SiteNotices } from './SiteNotices'
-import { EnglishHint } from './EnglishHint'
 import { Sidebar, SidebarOptions } from './Sidebar'
 import { WinactieBanner } from './WinactieBanner'
 import { Breadcrumbs, Crumb } from './Breadcrumbs'
@@ -25,8 +25,11 @@ export function PageShell({
   sidebar = true,
   sidebarOptions,
   breadcrumbs,
+  nav,
   children,
 }: {
+  /** Own page navigation instead of the Eredivisie menu (other competitions) */
+  nav?: NavItem[]
   data: EredivisieData
   sidebar?: boolean
   sidebarOptions?: SidebarOptions
@@ -40,7 +43,7 @@ export function PageShell({
   return (
     <LiveScoresProvider kickoffs={kickoffs}>
     <FavoriteClubProvider clubs={data.clubs}>
-      <Header clubs={data.clubs} />
+      <Header clubs={data.clubs} nav={nav} />
       <LiveBar matches={nearby} />
       {/* Giveaway strip across the full width, on top of the page instead of in the sidebar (Nick, 15 dec 2026) */}
       {sidebar && sidebarOptions?.winactie !== false && (
@@ -54,7 +57,6 @@ export function PageShell({
         }`}
       >
         <main className="min-w-0">
-          <EnglishHint />
           {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
           {children}
           <SiteNotices />
@@ -64,7 +66,7 @@ export function PageShell({
       <Footer clubs={data.clubs} />
       {/* Room for the fixed tab bar on phones */}
       <div className="h-[calc(3.5rem+env(safe-area-inset-bottom))] sm:hidden" />
-      <BottomNav />
+      <BottomNav liveInitial={nearby.some((m) => m.status === 'live')} />
       <InstallPrompt />
     </FavoriteClubProvider>
     </LiveScoresProvider>
