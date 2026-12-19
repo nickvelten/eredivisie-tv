@@ -1,6 +1,7 @@
 export type Club = {
   id: string
   slug: string // URL-safe short name, e.g. "feyenoord", "go-ahead-eagles"
+  legacySlug?: string // the longer slug in club URLs until November 2026, e.g. "ajax-amsterdam"
   name: string
   shortName: string // e.g. "Feyenoord"
   logo: string

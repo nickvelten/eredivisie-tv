@@ -31,7 +31,8 @@ import { ClubsHero } from '@/components/ClubsHero'
 
 type Params = { params: Promise<{ slug: string }> }
 
-export const revalidate = 300
+// At most an hour; around kickoff the data itself shortens this to minutes (findMatch)
+export const revalidate = 3600
 
 export async function generateStaticParams() {
   const { allMatches } = await fetchEredivisieData()

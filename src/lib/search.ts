@@ -1,4 +1,4 @@
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { fetchAllPlayers } from '@/lib/players'
 import { formatShortDate } from '@/lib/utils'
 
@@ -30,7 +30,7 @@ const PAGES: Array<Pick<SearchItem, 'title' | 'subtitle' | 'href'> & { extra: st
 
 /** Everything the search box can find. Built from cached ESPN data. */
 export async function buildSearchIndex(): Promise<SearchItem[]> {
-  const [data, players] = await Promise.all([fetchEredivisieData(), fetchAllPlayers()])
+  const [data, players] = await Promise.all([fetchEredivisieDataHourly(), fetchAllPlayers()])
   const now = Date.now()
   const day = 86_400_000
 

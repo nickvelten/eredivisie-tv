@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { findPlayer } from '@/lib/players'
 import { PageShell } from '@/components/PageShell'
 import { PlayerAvatar } from '@/components/PlayerAvatar'
@@ -14,7 +14,7 @@ import { ComparePicker } from '@/components/ComparePicker'
 import { Match, Player } from '@/data/types'
 import { languageAlternates } from '@/lib/i18n'
 import { DetailedStats, fetchDetailedStats, roleOf, surname } from '@/lib/player-stats'
-import { competitionName, fetchEuropeData } from '@/lib/europe'
+import { competitionName, fetchEuropeDataHourly } from '@/lib/europe'
 import { formatDutchDate, isUpcoming } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
@@ -196,18 +196,19 @@ function tilesFor(p: Player, d: DetailedStats | null): Tile[] {
 
 export default async function PlayerPage({ params }: Params) {
   const { slug } = await params
-  const [result, data] = await Promise.all([findPlayer(slug), fetchEredivisieData()])
+  const [result, data] = await Promise.all([findPlayer(slug), fetchEredivisieDataHourly()])
   if (!result) notFound()
   const { player, players } = result
   const { club } = player
   const theme = clubTheme(club.color)
 
   const sameLine = players.filter((p) => p.club.id === club.id && p.id !== player.id && p.position === player.position)
-  const [detailed, lineStats, europe] = await Promise.all([
-    fetchDetailedStats(player.id, data.seasonYear),
-    Promise.all(sameLine.map((p) => fetchDetailedStats(p.id, data.seasonYear))),
-    fetchEuropeData().catch(() => null),
+  const [stats, europe] = await Promise.all([
+    fetchDetailedStats([player, ...sameLine].map((p) => p.id), data.seasonYear),
+    fetchEuropeDataHourly().catch(() => null),
   ])
+  const detailed = stats[player.id]
+  const lineStats = sameLine.map((p) => stats[p.id])
   const ownRole = roleOf(player, detailed)
   const maxMinutes = Math.max(1, ...lineStats.map((d) => d?.minutes ?? 0))
   // Most relevant first: same role (centre-back next to centre-back), then playing time

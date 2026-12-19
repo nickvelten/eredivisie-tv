@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { TopScorers } from '@/components/TopScorers'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
-import { fetchEredivisieData, fetchSeasonArchive, parseSeasonSlug, seasonOptions } from '@/lib/espn'
+import { fetchEredivisieDataHourly, fetchSeasonArchive, parseSeasonSlug, seasonOptions } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 
 type Params = { params: Promise<{ seizoen: string }> }
@@ -32,7 +32,7 @@ export default async function TopscorersArchivePage({ params }: Params) {
   const year = parseSeasonSlug(seizoen)
   const options = await seasonOptions()
   if (year && options.find((o) => o.isCurrent)?.year === year) permanentRedirect('/topscorers')
-  const [archive, data] = await Promise.all([year ? fetchSeasonArchive(year) : null, fetchEredivisieData()])
+  const [archive, data] = await Promise.all([year ? fetchSeasonArchive(year) : null, fetchEredivisieDataHourly()])
   if (!archive) notFound()
 
   return (

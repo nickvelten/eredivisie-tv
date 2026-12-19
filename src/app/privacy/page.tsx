@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { PageShell } from '@/components/PageShell'
 import { CONTACT_EMAIL } from '@/components/SiteNotices'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 
 export const metadata: Metadata = {
@@ -51,7 +51,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
 ]
 
 export default async function PrivacyPage() {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Privacy', href: '/privacy' }]}>
       <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Privacy en cookies</h1>

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { MatchCard, MatchGrid } from '@/components/MatchCard'
-import { fetchEredivisieData, fetchStadiums } from '@/lib/espn'
+import { fetchEredivisieDataHourly, fetchStadiums } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { isUpcoming } from '@/lib/utils'
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function StadionPage({ params }: Params) {
   const { slug } = await params
-  const [stadiums, data] = await Promise.all([fetchStadiums(), fetchEredivisieData()])
+  const [stadiums, data] = await Promise.all([fetchStadiums(), fetchEredivisieDataHourly()])
   const stadium = stadiums.find((s) => s.slug === slug)
   if (!stadium) notFound()
   const club = stadium.clubs[0]

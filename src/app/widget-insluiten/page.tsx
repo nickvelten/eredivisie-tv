@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { PageShell } from '@/components/PageShell'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const SNIPPET = `<iframe src="${SITE_URL}/widget/vandaag" title="Eredivisie op TV vandaag" width="320" height="300" style="border:0;border-radius:12px" loading="lazy"></iframe>`
 
 export default async function WidgetInsluitenPage() {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Widget', href: '/widget-insluiten' }]}>
       <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie-widget voor je website</h1>

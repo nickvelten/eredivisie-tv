@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
 import { TOPPERS } from '@/data/toppers'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { SITE_URL } from '@/lib/structured-data'
 import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ToppersPage() {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   const rows = TOPPERS.map((t) => {
     const next = data.allMatches
       .filter((m) => isUpcoming(m) && m.homeTeam.slug !== m.awayTeam.slug && t.clubs.includes(m.homeTeam.slug) && t.clubs.includes(m.awayTeam.slug))

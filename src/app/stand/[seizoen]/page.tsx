@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { Standings } from '@/components/Standings'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
-import { fetchEredivisieData, fetchSeasonArchive, parseSeasonSlug, seasonOptions } from '@/lib/espn'
+import { fetchEredivisieDataHourly, fetchSeasonArchive, parseSeasonSlug, seasonOptions } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 
 type Params = { params: Promise<{ seizoen: string }> }
@@ -34,7 +34,7 @@ export default async function StandArchivePage({ params }: Params) {
   const year = parseSeasonSlug(seizoen)
   const options = await seasonOptions()
   if (year && options.find((o) => o.isCurrent)?.year === year) permanentRedirect('/stand')
-  const [archive, data] = await Promise.all([year ? fetchSeasonArchive(year) : null, fetchEredivisieData()])
+  const [archive, data] = await Promise.all([year ? fetchSeasonArchive(year) : null, fetchEredivisieDataHourly()])
   if (!archive) notFound()
   const champion = archive.standings[0]
 

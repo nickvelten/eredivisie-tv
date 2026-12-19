@@ -4,7 +4,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { PlayerAvatar } from '@/components/PlayerAvatar'
 import { ComparePicker } from '@/components/ComparePicker'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL } from '@/lib/structured-data'
 import { Player, PlayerStats } from '@/data/types'
@@ -56,7 +56,7 @@ export default async function CompareDuoPage({ params }: Params) {
   const canonical = [pair[0].slug, pair[1].slug].sort().join('-vs-')
   if (duo !== canonical) permanentRedirect(`/vergelijk/${canonical}`)
   const [a, b] = pair
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   const perGame = (p: Player) => (p.stats.appearances ? ((p.stats.goals + p.stats.assists) / p.stats.appearances).toFixed(2) : '0.00')
 
   return (

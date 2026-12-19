@@ -1,5 +1,5 @@
 import { findTopper } from '@/data/toppers'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { clubHeroColor, distinctColors } from '@/lib/hero-color'
 import { ogCard, OG_SIZE } from '@/lib/og'
 import { formatDutchDate, formatTime, isUpcoming } from '@/lib/utils'
@@ -11,7 +11,7 @@ export const contentType = 'image/png'
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const topper = findTopper((await params).slug)
   if (!topper) return ogCard({ title: 'Eredivisie op TV' })
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   const next = data.allMatches
     .filter((m) => isUpcoming(m) && m.homeTeam.slug !== m.awayTeam.slug && topper.clubs.includes(m.homeTeam.slug) && topper.clubs.includes(m.awayTeam.slug))
     .sort((a, b) => a.date.localeCompare(b.date))[0]

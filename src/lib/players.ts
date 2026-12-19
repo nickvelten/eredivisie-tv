@@ -1,5 +1,6 @@
 import { Club, Player, PlayerPosition, PlayerStats } from '@/data/types'
-import { fetchEredivisieData, slugify } from '@/lib/espn'
+import { fetchClubs, slugify } from '@/lib/espn'
+import { reportFeedFailure, sharedData } from '@/lib/shared-data'
 
 const ESPN_API = 'https://site.api.espn.com/apis'
 const LEAGUE = 'ned.1'
@@ -153,11 +154,15 @@ async function fetchRoster(club: Club): Promise<Player[]> {
     const res = await fetch(`${ESPN_API}/site/v2/sports/soccer/${LEAGUE}/teams/${club.id}/roster`, {
       next: { revalidate: REVALIDATE },
     })
-    if (!res.ok) return []
+    if (!res.ok) {
+      reportFeedFailure(res.status)
+      return []
+    }
     const data: { athletes?: ESPNAthlete[] } = await res.json()
     return (data.athletes ?? []).map((a) => transformAthlete(a, club))
   } catch (error) {
     console.error(`ESPN roster failed for ${club.name}:`, error)
+    reportFeedFailure()
     return []
   }
 }
@@ -165,8 +170,10 @@ async function fetchRoster(club: Club): Promise<Player[]> {
 const POSITION_ORDER: PlayerPosition[] = ['Keeper', 'Verdediger', 'Middenvelder', 'Aanvaller', 'Speler']
 
 /** Every Eredivisie player with season stats. Slugs are made unique across the league. */
-export async function fetchAllPlayers(): Promise<Player[]> {
-  const { clubs } = await fetchEredivisieData()
+export const fetchAllPlayers = sharedData('players', REVALIDATE, loadAllPlayers)
+
+async function loadAllPlayers(): Promise<Player[]> {
+  const clubs = await fetchClubs()
   const rosters = await Promise.all(clubs.map(fetchRoster))
   const players = rosters.flat()
 

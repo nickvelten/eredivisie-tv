@@ -6,7 +6,7 @@ import { MatchCard, MatchGrid } from '@/components/MatchCard'
 import { Faq } from '@/components/Faq'
 import { Match } from '@/data/types'
 import { findTopper, Topper, TOPPERS } from '@/data/toppers'
-import { duelSlug, fetchEredivisieData, fetchSeasonYear, seasonLabel } from '@/lib/espn'
+import { duelSlug, fetchEredivisieDataHourly, fetchSeasonYear, seasonLabel } from '@/lib/espn'
 import { fetchArchivedMeetings, headToHeadRecord } from '@/lib/head-to-head'
 import { ClubsHero } from '@/components/ClubsHero'
 import { HeadToHead } from '@/components/HeadToHead'
@@ -27,7 +27,7 @@ export function generateStaticParams() {
 const between = (topper: Topper) => (m: Match) => m.homeTeam.slug !== m.awayTeam.slug && topper.clubs.includes(m.homeTeam.slug) && topper.clubs.includes(m.awayTeam.slug)
 
 async function load(topper: Topper) {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   const current = data.allMatches.filter(between(topper)).sort((a, b) => a.date.localeCompare(b.date))
   const [archived, currentYear] = await Promise.all([fetchArchivedMeetings(topper.clubs.map((slug) => ({ id: '', slug }))), fetchSeasonYear()])
   const history = archived.filter(between(topper))

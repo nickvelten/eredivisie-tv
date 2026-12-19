@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
@@ -41,7 +41,7 @@ function ranked(players: Player[], stat: keyof PlayerStats, keepersOnly = false,
 }
 
 export default async function StatistiekenPage() {
-  const [data, players] = await Promise.all([fetchEredivisieData(), fetchAllPlayers()])
+  const [data, players] = await Promise.all([fetchEredivisieDataHourly(), fetchAllPlayers()])
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Statistieken', href: '/statistieken' }]} sidebarOptions={{ hideScorers: true }}>
       <h1 className="pt-6 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie statistieken</h1>

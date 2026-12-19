@@ -1,5 +1,6 @@
 import { Club, EredivisieData, Match } from '@/data/types'
-import { fetchEredivisieData, fetchEventsBetween, transformEvent } from '@/lib/espn'
+import { fetchEredivisieData, fetchEredivisieDataHourly, fetchEventsBetween, transformEvent } from '@/lib/espn'
+import { sharedData } from '@/lib/shared-data'
 import { isUpcoming } from '@/lib/utils'
 
 // UEFA club competitions on ESPN. The qualifying rounds (July and August)
@@ -43,7 +44,20 @@ export function isDutchMatch(m: Match, clubIds: Set<string>): boolean {
 /** European matches of this season. Eredivisie clubs keep the Eredivisie club object (name, slug, logo). */
 export async function fetchEuropeData(): Promise<EuropeData> {
   const data = await fetchEredivisieData()
-  const from = new Date(Date.UTC(data.seasonYear, 5, 15))
+  return combine(data, await europeMatches(data.seasonYear))
+}
+
+/** The same, at most an hour old. */
+export async function fetchEuropeDataHourly(): Promise<EuropeData> {
+  const data = await fetchEredivisieDataHourly()
+  return combine(data, await europeMatchesHourly(data.seasonYear))
+}
+
+const europeMatches = sharedData('europe', 300, loadEuropeMatches)
+const europeMatchesHourly = sharedData('europe', 3600, loadEuropeMatches)
+
+async function loadEuropeMatches(seasonYear: number): Promise<EuropeMatch[]> {
+  const from = new Date(Date.UTC(seasonYear, 5, 15))
   const to = new Date()
   to.setUTCDate(to.getUTCDate() + DAYS_AHEAD)
 
@@ -54,7 +68,6 @@ export async function fetchEuropeData(): Promise<EuropeData> {
     })
   )
 
-  const byId = new Map(data.clubs.map((c) => [c.id, c]))
   const seen = new Set<string>()
   const all: EuropeMatch[] = []
   for (const m of perCompetition.flat()) {
@@ -62,8 +75,6 @@ export async function fetchEuropeData(): Promise<EuropeData> {
     seen.add(m.id)
     all.push({
       ...m,
-      homeTeam: byId.get(m.homeTeam.id) ?? m.homeTeam,
-      awayTeam: byId.get(m.awayTeam.id) ?? m.awayTeam,
       round: undefined,
       odds: undefined,
       broadcasts: [
@@ -72,7 +83,16 @@ export async function fetchEuropeData(): Promise<EuropeData> {
       ],
     })
   }
-  all.sort((a, b) => a.date.localeCompare(b.date))
+  return all.sort((a, b) => a.date.localeCompare(b.date))
+}
+
+function combine(data: EredivisieData, matches: EuropeMatch[]): EuropeData {
+  const byId = new Map(data.clubs.map((c) => [c.id, c]))
+  const all = matches.map((m) => ({
+    ...m,
+    homeTeam: byId.get(m.homeTeam.id) ?? m.homeTeam,
+    awayTeam: byId.get(m.awayTeam.id) ?? m.awayTeam,
+  }))
 
   const ids = new Set(byId.keys())
   const dutch = all.filter((m) => isDutchMatch(m, ids))

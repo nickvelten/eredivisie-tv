@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Barlow_Condensed, Barlow_Semi_Condensed, Geist } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchClubs } from '@/lib/espn'
 import { FAVORITE_COOKIE } from '@/lib/favorite-cookie'
 import { clubTheme } from '@/lib/color'
 import { ScrollReset } from '@/components/ScrollReset'
@@ -80,7 +80,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const { clubs } = await fetchEredivisieData()
+  const clubs = await fetchClubs()
   const themes = Object.fromEntries(
     clubs.map((club) => {
       const t = clubTheme(club.color)
