@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
 import { ComparePicker } from '@/components/ComparePicker'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default async function VergelijkPage() {
-  const [data, players] = await Promise.all([fetchEredivisieData(), fetchAllPlayers()])
+  const [data, players] = await Promise.all([fetchEredivisieDataHourly(), fetchAllPlayers()])
   // Suggested comparisons: the top scorers against each other
   const top = [...players].sort((a, b) => b.stats.goals - a.stats.goals).slice(0, 6)
   const pairs: Array<[typeof top[number], typeof top[number]]> = []

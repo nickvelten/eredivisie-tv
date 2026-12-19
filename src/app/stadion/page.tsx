@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
-import { fetchEredivisieData, fetchStadiums } from '@/lib/espn'
+import { fetchEredivisieDataHourly, fetchStadiums } from '@/lib/espn'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { formatShortDate, formatTime, isUpcoming } from '@/lib/utils'
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 /** Hub for the stadium pages: one row per Eredivisie stadium with its club and next match. */
 export default async function StadionsPage() {
-  const [stadiums, data] = await Promise.all([fetchStadiums(), fetchEredivisieData()])
+  const [stadiums, data] = await Promise.all([fetchStadiums(), fetchEredivisieDataHourly()])
   const ids = new Set(data.clubs.map((c) => c.id))
   const list = stadiums
     .filter((s) => s.clubs[0] && ids.has(s.clubs[0].id))

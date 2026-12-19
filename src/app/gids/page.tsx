@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { GUIDES } from '@/data/guides'
 import { CHANNELS } from '@/lib/channels'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 }
 
 export default async function GidsIndex() {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Gidsen', href: '/gids' }]}>
       <h1 className="pt-4 text-[2rem] font-extrabold leading-[1.05] text-foreground sm:text-5xl">Eredivisie kijken</h1>

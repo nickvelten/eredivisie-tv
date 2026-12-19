@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL } from '@/lib/structured-data'
 
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
  * listed; the rest are noindex until their debut.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [players, { allMatches }] = await Promise.all([fetchAllPlayers(), fetchEredivisieData()])
+  const [players, { allMatches }] = await Promise.all([fetchAllPlayers(), fetchEredivisieDataHourly()])
   const lastResultFor = (clubId: string) =>
     allMatches
       .filter((m) => m.status === 'finished' && (m.homeTeam.id === clubId || m.awayTeam.id === clubId))

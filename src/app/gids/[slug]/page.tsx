@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import { PageShell } from '@/components/PageShell'
 import { Providers } from '@/components/Providers'
 import { Faq } from '@/components/Faq'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { findGuide, GUIDES } from '@/data/guides'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { SITE_URL } from '@/lib/structured-data'
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const guide = findGuide((await params).slug)
   if (!guide) notFound()
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   const others = GUIDES.filter((g) => g.slug !== guide.slug)
   const article = {
     '@context': 'https://schema.org',

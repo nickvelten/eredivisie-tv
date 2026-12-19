@@ -1,4 +1,5 @@
 import { Player } from '@/data/types'
+import { reportFeedFailure, sharedData } from '@/lib/shared-data'
 
 const CORE_API = 'https://sports.core.api.espn.com/v2/sports/soccer/leagues'
 const REVALIDATE = 3600
@@ -43,12 +44,15 @@ interface CoreStats {
   splits?: { categories?: Array<{ name: string; stats?: Array<{ name: string; value?: number }> }> }
 }
 
-export async function fetchDetailedStats(playerId: string, seasonYear: number, league = 'ned.1'): Promise<DetailedStats | null> {
+async function loadDetailedStats(playerId: string, seasonYear: number, league = 'ned.1'): Promise<DetailedStats | null> {
   try {
     const res = await fetch(`${CORE_API}/${league}/seasons/${seasonYear}/types/1/athletes/${playerId}/statistics`, {
       next: { revalidate: REVALIDATE },
     })
-    if (!res.ok) return null
+    if (!res.ok) {
+      reportFeedFailure(res.status)
+      return null
+    }
     const data: CoreStats = await res.json()
     const cats = data.splits?.categories ?? []
     if (cats.length === 0) return null
@@ -86,8 +90,18 @@ export async function fetchDetailedStats(playerId: string, seasonYear: number, l
     }
   } catch (error) {
     console.error(`ESPN core stats failed for athlete ${playerId}:`, error)
+    reportFeedFailure()
     return null
   }
+}
+
+const sharedStats = sharedData('detailed-stats', REVALIDATE, async (seasonYear: number, ids: string) =>
+  Object.fromEntries(await Promise.all(ids.split(',').map(async (id) => [id, await loadDetailedStats(id, seasonYear)] as const)))
+)
+
+/** Detailed statistics of a group of players, by player id. Everyone in the group shares one cache entry, whatever the order. */
+export async function fetchDetailedStats(playerIds: string[], seasonYear: number): Promise<Record<string, DetailedStats | null>> {
+  return playerIds.length > 0 ? sharedStats(seasonYear, [...playerIds].sort().join(',')) : {}
 }
 
 /** Per 90 minutes, or 0 without minutes. */

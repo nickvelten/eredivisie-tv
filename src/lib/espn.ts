@@ -1,6 +1,7 @@
 import { Match, MatchEvent, Matchweek, StandingEntry, Odds, TopScorer, TopAssister, FormResult, SeasonInfo, EredivisieData, Club } from '@/data/types'
 import { formatDateRange } from '@/lib/utils'
 import { luminance } from '@/lib/color'
+import { reportFeedFailure, sharedData } from '@/lib/shared-data'
 
 const ESPN_API = 'https://site.api.espn.com/apis'
 const LEAGUE = 'ned.1'
@@ -149,12 +150,14 @@ async function fetchScoreboardMonth(month: string, league: string = LEAGUE): Pro
     const res = await fetch(url, { next: { revalidate: isPast ? REVALIDATE_PAST : REVALIDATE_LIVE } })
     if (!res.ok) {
       console.error(`ESPN scoreboard ${month} failed: ${res.status}`)
+      reportFeedFailure(res.status)
       return []
     }
     const data: ESPNScoreboardResponse = await res.json()
     return data.events ?? []
   } catch (error) {
     console.error(`ESPN scoreboard ${month} failed:`, error)
+    reportFeedFailure()
     return []
   }
 }
@@ -307,20 +310,17 @@ const CLUB_NAME_OVERRIDES: Record<string, string> = {
   '148': 'PSV',
 }
 
-// Club URLs used the ESPN display name until November 2026
-// ("/club/ajax-amsterdam"). Old slug -> current slug, for permanent redirects.
-const LEGACY_CLUB_SLUGS = new Map<string, string>()
-
 function transformClub(team: ESPNTeam): Club {
   const name = CLUB_NAME_OVERRIDES[team.id] ?? team.displayName
   const shortName = CLUB_NAME_OVERRIDES[team.id] ?? team.shortDisplayName ?? team.abbreviation
   // Same short, readable slug as in match and duel URLs: "ajax", "psv", "go-ahead-eagles"
   const slug = slugify(shortName)
   const legacy = slugify(team.displayName)
-  if (legacy !== slug) LEGACY_CLUB_SLUGS.set(legacy, slug)
   return {
     id: team.id,
     slug,
+    // Old club URLs redirect permanently. Part of the data, because cached data does not pass through here again
+    legacySlug: legacy !== slug ? legacy : undefined,
     name,
     shortName,
     logo: getTeamLogo(team),
@@ -458,10 +458,14 @@ async function fetchLeadersForSeason(year: number): Promise<{ topScorers: TopSco
   const url = `${ESPN_API}/site/v3/sports/soccer/${LEAGUE}/leaders?season=${year}&seasontype=1`
   try {
     const res = await fetch(url, { next: { revalidate: REVALIDATE } })
-    if (!res.ok) return { topScorers: [], topAssisters: [] }
+    if (!res.ok) {
+      reportFeedFailure(res.status)
+      return { topScorers: [], topAssisters: [] }
+    }
     return transformLeaders(await res.json())
   } catch (error) {
     console.error('ESPN leaders failed:', error)
+    reportFeedFailure()
     return { topScorers: [], topAssisters: [] }
   }
 }
@@ -470,10 +474,14 @@ async function fetchStandingsForSeason(year: number): Promise<StandingEntry[]> {
   const url = `${ESPN_API}/v2/sports/soccer/${LEAGUE}/standings?season=${year}`
   try {
     const res = await fetch(url, { next: { revalidate: REVALIDATE } })
-    if (!res.ok) return []
+    if (!res.ok) {
+      reportFeedFailure(res.status)
+      return []
+    }
     return transformStandings(await res.json())
   } catch (error) {
     console.error('ESPN standings failed:', error)
+    reportFeedFailure()
     return []
   }
 }
@@ -557,28 +565,33 @@ function assignChannels(matches: Match[], standings: StandingEntry[]): Match[] {
 
 // --- Main fetch function ---
 
-export async function fetchSeasonYear(): Promise<number> {
+async function loadSeasonYear(): Promise<number> {
   const now = new Date()
   const fallback = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1
   try {
     const res = await fetch(`${ESPN_API}/site/v2/sports/soccer/${LEAGUE}/scoreboard`, { next: { revalidate: REVALIDATE } })
-    if (!res.ok) return fallback
+    if (!res.ok) {
+      reportFeedFailure(res.status)
+      return fallback
+    }
     const data: ESPNScoreboardResponse = await res.json()
     return data.leagues?.[0]?.season?.year ?? fallback
   } catch (error) {
     console.error('ESPN season lookup failed:', error)
+    reportFeedFailure()
     return fallback
   }
 }
 
+export const fetchSeasonYear = sharedData('season-year', REVALIDATE_PAST, loadSeasonYear)
+
 const DAYS_AHEAD = 42 // ~6 rounds ahead, bridges international and winter breaks
 
-export async function fetchEredivisieData(): Promise<EredivisieData> {
-  const seasonYear = await fetchSeasonYear()
+async function loadEredivisieData(): Promise<EredivisieData> {
+  const seasonYear = await loadSeasonYear()
 
   // Whole season so far (Eredivisie starts in August; July is a safe lower
-  // bound) plus the upcoming weeks. Past months are cached for a day, so
-  // this is only a handful of live requests per revalidation.
+  // bound) plus the upcoming weeks.
   const from = new Date(Date.UTC(seasonYear, 6, 1))
   const to = new Date()
   to.setUTCDate(to.getUTCDate() + DAYS_AHEAD)
@@ -629,23 +642,45 @@ export async function fetchEredivisieData(): Promise<EredivisieData> {
   return { seasonYear, matchweeks, standings, allMatches: enrichedMatches, clubs, topScorers, topAssisters, standingsSeason, leadersSeason }
 }
 
+/** The whole Eredivisie, at most 5 minutes old. For pages about today, the programme and the table. */
+export const fetchEredivisieData = sharedData('eredivisie', REVALIDATE_LIVE, loadEredivisieData)
+
+/** The same data, at most an hour old. For the many pages that do not follow a live match (players, duels, stadiums). */
+export const fetchEredivisieDataHourly = sharedData('eredivisie', REVALIDATE, loadEredivisieData)
+
+/** Only the clubs. They change once a season, so the layout can use this without shortening any page's lifetime. */
+export const fetchClubs = sharedData('clubs', REVALIDATE_PAST, async () => (await fetchEredivisieDataHourly()).clubs)
+
 // Convenience lookups for detail pages
 /** Finds a club by its slug, or by the longer slug used in older URLs and calendar feeds. */
 export async function findClubBySlug(slug: string): Promise<{ club: Club; data: EredivisieData } | null> {
   const data = await fetchEredivisieData()
-  const current = LEGACY_CLUB_SLUGS.get(slug) ?? slug
-  const club = data.clubs.find((c) => c.slug === current)
+  const club = data.clubs.find((c) => c.slug === slug) ?? data.clubs.find((c) => c.legacySlug === slug)
   return club ? { club, data } : null
+}
+
+const DAY_MS = 86_400_000
+
+/** Finished, or still more than a day away: nothing on its page changes by the minute. */
+export function isSettled(match: Pick<Match, 'status' | 'date'>): boolean {
+  return match.status === 'finished' || new Date(match.date).getTime() - Date.now() > DAY_MS
 }
 
 /**
  * Finds a match by its slug, or by the bare ESPN id used in older URLs.
  * Falls back to the season archive, so results from earlier seasons get a page too.
+ * Only a match around its kickoff uses the 5-minute data; the rest can do with hourly.
  */
 export async function findMatch(slugOrId: string): Promise<{ match: Match; data: EredivisieData; archived: boolean } | null> {
-  const data = await fetchEredivisieData()
   const id = slugOrId.match(/(\d+)$/)?.[1]
-  const current = data.allMatches.find((m) => m.slug === slugOrId) ?? (id ? data.allMatches.find((m) => m.id === id) : undefined)
+  const find = (d: EredivisieData) => d.allMatches.find((m) => m.slug === slugOrId) ?? (id ? d.allMatches.find((m) => m.id === id) : undefined)
+  const data = await fetchEredivisieDataHourly()
+  const current = find(data)
+  if (current && !isSettled(current)) {
+    const fresh = await fetchEredivisieData()
+    const match = find(fresh)
+    if (match) return { match, data: fresh, archived: false }
+  }
   if (current) return { match: current, data, archived: false }
   if (!id) return null
   for (const option of await seasonOptions()) {
@@ -658,8 +693,7 @@ export async function findMatch(slugOrId: string): Promise<{ match: Match; data:
 }
 
 export async function findClubByKey(key: string): Promise<Club | null> {
-  const data = await fetchEredivisieData()
-  return data.clubs.find((c) => clubKey(c) === key) ?? null
+  return (await fetchClubs()).find((c) => clubKey(c) === key) ?? null
 }
 
 // --- Duels (club vs club pages) ---
@@ -670,7 +704,7 @@ export function duelSlug(a: Club, b: Club): string {
 }
 
 export async function findDuel(slug: string): Promise<{ clubs: [Club, Club]; data: EredivisieData } | null> {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   for (const a of data.clubs) {
     for (const b of data.clubs) {
       if (a.id < b.id && duelSlug(a, b) === slug) {
@@ -723,7 +757,12 @@ export type SeasonArchive = {
 export async function fetchSeasonArchive(year: number): Promise<SeasonArchive | null> {
   const options = await seasonOptions()
   if (!options.some((o) => o.year === year && !o.isCurrent)) return null
+  return sharedSeasonArchive(year)
+}
 
+const sharedSeasonArchive = sharedData('season-archive', REVALIDATE_PAST, loadSeasonArchive)
+
+async function loadSeasonArchive(year: number): Promise<SeasonArchive> {
   const [events, standings, leaders] = await Promise.all([
     fetchEventsBetween(new Date(Date.UTC(year, 6, 1)), new Date(Date.UTC(year + 1, 5, 30))),
     fetchStandingsForSeason(year),
@@ -765,7 +804,7 @@ export type Stadium = { slug: string; name: string; city?: string; clubs: Club[]
 
 /** Stadiums derived from the home matches in the fetched window; the club that plays most home games there comes first. */
 export async function fetchStadiums(): Promise<Stadium[]> {
-  const { allMatches } = await fetchEredivisieData()
+  const { allMatches } = await fetchEredivisieDataHourly()
   const map = new Map<string, Stadium & { counts: Map<string, number> }>()
   for (const m of allMatches) {
     if (!m.venue) continue
@@ -798,8 +837,10 @@ export type Competition = {
 /** Recent and upcoming matches (and the table, where there is one) of another Dutch competition. */
 const COMPETITION_NAMES = { 'ned.2': 'Eerste Divisie', 'ned.w.1': 'Vrouwen Eredivisie', 'ned.cup': 'KNVB Beker' } as const
 
-export async function fetchCompetition(league: keyof typeof COMPETITION_NAMES): Promise<Competition> {
-  const season = await fetchSeasonYear()
+export const fetchCompetition = sharedData('competition', REVALIDATE_LIVE, loadCompetition)
+
+async function loadCompetition(league: keyof typeof COMPETITION_NAMES): Promise<Competition> {
+  const season = await loadSeasonYear()
   const from = new Date()
   from.setUTCDate(from.getUTCDate() - 28)
   const to = new Date()
@@ -808,9 +849,16 @@ export async function fetchCompetition(league: keyof typeof COMPETITION_NAMES): 
     fetchEventsBetween(from, to, league),
     league !== 'ned.cup'
       ? fetch(`${ESPN_API}/v2/sports/soccer/${league}/standings?season=${season}`, { next: { revalidate: REVALIDATE } })
-          .then((r) => (r.ok ? r.json() : null))
+          .then((r) => {
+            if (r.ok) return r.json()
+            reportFeedFailure(r.status)
+            return null
+          })
           .then((d) => (d ? transformStandings(d) : []))
-          .catch(() => [])
+          .catch(() => {
+            reportFeedFailure()
+            return []
+          })
       : Promise.resolve([] as StandingEntry[]),
   ])
   const matches = events.map(transformEvent).map((m) => ({
@@ -840,8 +888,10 @@ const CUP_ROUNDS: Record<string, string> = {
 }
 
 /** Every KNVB Beker match ESPN lists for the current season, grouped by ESPN's round, oldest round first. */
-export async function fetchCupSeason(): Promise<CupRound[]> {
-  const season = await fetchSeasonYear()
+export const fetchCupSeason = sharedData('cup-season', REVALIDATE_LIVE, loadCupSeason)
+
+async function loadCupSeason(): Promise<CupRound[]> {
+  const season = await loadSeasonYear()
   const events = await fetchEventsBetween(new Date(Date.UTC(season, 6, 1)), new Date(Date.UTC(season + 1, 5, 30)), 'ned.cup')
   const rounds = new Map<string, Match[]>()
   for (const event of events) {

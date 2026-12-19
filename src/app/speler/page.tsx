@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { PageShell } from '@/components/PageShell'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL } from '@/lib/structured-data'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
@@ -24,7 +24,7 @@ const ORDER: PlayerPosition[] = ['Keeper', 'Verdediger', 'Middenvelder', 'Aanval
 
 /** Hub for the player pages. Only players with minutes this season: the rest are noindex until their debut. */
 export default async function SpelersPage() {
-  const [data, players] = await Promise.all([fetchEredivisieData(), fetchAllPlayers()])
+  const [data, players] = await Promise.all([fetchEredivisieDataHourly(), fetchAllPlayers()])
   const played = players.filter((p) => p.stats.appearances > 0)
   const clubs = [...data.clubs].sort((a, b) => a.name.localeCompare(b.name))
 

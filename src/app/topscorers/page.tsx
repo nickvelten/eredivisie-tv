@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { OG_DEFAULT_IMAGES } from '@/lib/og'
 import { PageShell } from '@/components/PageShell'
 import { TopScorers } from '@/components/TopScorers'
-import { fetchEredivisieData, seasonOptions } from '@/lib/espn'
+import { fetchEredivisieDataHourly, seasonOptions } from '@/lib/espn'
 import { SeasonSwitch } from '@/components/SeasonSwitch'
 import { fetchAllPlayers } from '@/lib/players'
 import { SITE_URL, lastResultDate, scorersStructuredData } from '@/lib/structured-data'
@@ -11,7 +11,7 @@ import { languageAlternates } from '@/lib/i18n'
 export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await fetchEredivisieData()
+  const data = await fetchEredivisieDataHourly()
   const season = (data.leadersSeason)?.label ?? ''
   const top = data.topScorers[0]
   const title = top
@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TopscorersPage() {
   const options = await seasonOptions()
-  const [data, players] = await Promise.all([fetchEredivisieData(), fetchAllPlayers()])
+  const [data, players] = await Promise.all([fetchEredivisieDataHourly(), fetchAllPlayers()])
   const playerSlugs = Object.fromEntries(players.map((p) => [p.id, p.slug]))
   return (
     <PageShell data={data} breadcrumbs={[{ label: 'Topscorers', href: '/topscorers' }]} sidebarOptions={{ hideScorers: true }}>

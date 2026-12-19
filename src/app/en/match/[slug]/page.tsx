@@ -10,7 +10,8 @@ import { MatchEvent } from '@/data/types'
 
 type Params = { params: Promise<{ slug: string }> }
 
-export const revalidate = 300
+// At most an hour; around kickoff the data itself shortens this to minutes (findMatch)
+export const revalidate = 3600
 
 // Rendered on first request, then cached: no need to prebuild every match twice
 export function generateStaticParams() {

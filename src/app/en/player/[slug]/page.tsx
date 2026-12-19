@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { EnShell } from '@/components/en/EnShell'
 import { EnMatchList } from '@/components/en/EnMatchList'
 import { PlayerAvatar } from '@/components/PlayerAvatar'
-import { fetchEredivisieData } from '@/lib/espn'
+import { fetchEredivisieDataHourly } from '@/lib/espn'
 import { englishNationality, englishPosition, findPlayer, sortSquad } from '@/lib/players'
 import { enMetadata, ordinal, plural } from '@/lib/i18n'
 import { clubTheme } from '@/lib/color'
@@ -58,7 +58,7 @@ function Stat({ label, value }: { label: string; value: number | string }) {
 
 export default async function EnPlayer({ params }: Params) {
   const { slug } = await params
-  const [result, data] = await Promise.all([findPlayer(slug), fetchEredivisieData()])
+  const [result, data] = await Promise.all([findPlayer(slug), fetchEredivisieDataHourly()])
   if (!result) notFound()
   const { player, players } = result
   const { club, stats } = player

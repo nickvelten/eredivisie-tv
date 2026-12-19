@@ -1,4 +1,5 @@
 import { Match } from '@/data/types'
+import { isSettled } from '@/lib/espn'
 
 const ESPN_API = 'https://site.api.espn.com/apis'
 
@@ -69,10 +70,10 @@ function num(v: string | undefined): number | undefined {
  * ESPN's summary endpoint. Returns null when ESPN has nothing yet (line-ups
  * appear about an hour before kickoff).
  */
-export async function fetchMatchDetails(match: Pick<Match, 'id' | 'status'>, league = 'ned.1'): Promise<MatchDetails | null> {
+export async function fetchMatchDetails(match: Pick<Match, 'id' | 'status' | 'date'>, league = 'ned.1'): Promise<MatchDetails | null> {
   try {
     const res = await fetch(`${ESPN_API}/site/v2/sports/soccer/${league}/summary?event=${match.id}`, {
-      next: { revalidate: match.status === 'finished' ? 86400 : 120 },
+      next: { revalidate: match.status === 'finished' ? 86400 : isSettled(match) ? 3600 : 120 },
     })
     if (!res.ok) return null
     const data: ESPNSummary = await res.json()
